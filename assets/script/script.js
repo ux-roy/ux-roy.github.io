@@ -1020,11 +1020,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const animationStatusKey = 'animation_hidden';
 
     const updateAnimationState = (isHidden, fromUserGesture = false) => {
-        const logo = document.querySelector('.site-logo');
-
         if (isHidden) {
             document.documentElement.classList.add('motion-hidden');
-            if (logo) logo.classList.remove('logo-animate');
             if (animationToggle) {
                 const textSpan = animationToggle.querySelector('.menu-item-text');
                 const iconSpan = animationToggle.querySelector('.menu-item-icon');
@@ -1044,7 +1041,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
-            if (window.__bgAbstractLines && typeof window.__bgAbstractLines.stop === 'function') {
+            if (window.__bgLiquidBubbles && typeof window.__bgLiquidBubbles.stop === 'function') {
+                window.__bgLiquidBubbles.stop();
+            } else if (window.__bgAbstractLines && typeof window.__bgAbstractLines.stop === 'function') {
                 window.__bgAbstractLines.stop();
             }
 
@@ -1053,7 +1052,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } else {
             document.documentElement.classList.remove('motion-hidden');
-            if (logo) logo.classList.add('logo-animate');
             if (animationToggle) {
                 const textSpan = animationToggle.querySelector('.menu-item-text');
                 const iconSpan = animationToggle.querySelector('.menu-item-icon');
@@ -1064,7 +1062,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             calmAudio.setEffectEnabled(true, fromUserGesture);
 
-            if (window.__bgAbstractLines && typeof window.__bgAbstractLines.start === 'function') {
+            if (window.__bgLiquidBubbles && typeof window.__bgLiquidBubbles.start === 'function') {
+                window.__bgLiquidBubbles.start();
+            } else if (window.__bgAbstractLines && typeof window.__bgAbstractLines.start === 'function') {
                 window.__bgAbstractLines.start();
             }
 
@@ -1967,9 +1967,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // -------------------------------------------------------------------------
-    // Whole Canvas Abstract Form Lines Animation (Monochrome / Silver / Slate)
+    // Liquid Bubbles Background Canvas Animation with Cursor Touch Burst
     // -------------------------------------------------------------------------
-    const initAbstractLinesBackground = () => {
+    const initLiquidBubblesBackground = () => {
         const canvas = document.getElementById('bg-abstract-canvas');
         if (!canvas) return null;
 
@@ -1984,17 +1984,188 @@ document.addEventListener('DOMContentLoaded', () => {
         let lastTimestamp = 0;
         let time = 0;
 
-        // Interactive mouse & scroll dynamics
-        const mouse = { x: -1000, y: -1000, strength: 0 };
-        const targetMouse = { x: -1000, y: -1000, active: false };
-        let mouseTiltX = 0;
-        let mouseTiltY = 0;
+        // Pointer tracking for cursor touch & burst
+        const mouse = { x: -1000, y: -1000, active: false };
+        const lastMouse = { x: -1000, y: -1000 };
         let mouseInactivityTimer = null;
         let scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
         let targetScrollY = scrollY;
 
         // Theme tracking
         let isDarkTheme = document.documentElement.getAttribute('data-theme') === 'dark';
+
+        // Web Audio subtle pop synthesis (pleasant, ultra-soft bubble pop)
+        let audioCtx = null;
+        let lastPopSoundTime = 0;
+        const playPopSound = (pitchMultiplier = 1) => {
+            const isMotionHidden = document.documentElement.classList.contains('motion-hidden');
+            if (isMotionHidden) return;
+            const now = performance.now();
+            if (now - lastPopSoundTime < 40) return; // Rate-limit to prevent acoustic crowding
+            lastPopSoundTime = now;
+
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) {
+                        audioCtx = new AudioContextClass();
+                    }
+                }
+                if (!audioCtx || audioCtx.state !== 'running') return;
+
+                const t = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                const startFreq = (460 + Math.random() * 150) * pitchMultiplier;
+                const endFreq = (120 + Math.random() * 45) * pitchMultiplier;
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(startFreq, t);
+                osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t + 0.038);
+
+                gain.gain.setValueAtTime(0.0001, t);
+                gain.gain.linearRampToValueAtTime(0.022, t + 0.004);
+                gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.042);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(t);
+                osc.stop(t + 0.045);
+            } catch (err) {
+                // Ignore audio errors gracefully
+            }
+        };
+
+        const tryResumeAudio = () => {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+        };
+
+        // Active bubbles and burst effects
+        const bubbles = [];
+        const bursts = [];
+
+        // Helper: distance squared from point (px, py) to line segment (x1, y1) -> (x2, y2)
+        const distToSegmentSq = (px, py, x1, y1, x2, y2) => {
+            const l2 = (x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1);
+            if (l2 === 0) {
+                const dx = px - x1;
+                const dy = py - y1;
+                return dx * dx + dy * dy;
+            }
+            let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
+            t = Math.max(0, Math.min(1, t));
+            const projX = x1 + t * (x2 - x1);
+            const projY = y1 + t * (y2 - y1);
+            const dx = px - projX;
+            const dy = py - projY;
+            return dx * dx + dy * dy;
+        };
+
+        // Create a single bubble
+        const createBubble = (initialY = null) => {
+            const depth = Math.random(); // 0 (far background) to 1 (near foreground)
+            // Bigger orange liquid bubbles: radii from ~18px to 54px
+            const r = 18 + depth * 28 + Math.random() * 8;
+            const x = Math.random() * (width || window.innerWidth || 800);
+            const y = initialY !== null ? initialY : (height + r + Math.random() * 60);
+
+            // Upward drift speed: larger bubbles float with graceful buoyancy
+            const vy = -(0.28 + depth * 0.38 + Math.random() * 0.20);
+            const vx = (Math.random() - 0.5) * 0.25;
+
+            return {
+                x,
+                y,
+                r,
+                baseR: r,
+                vx,
+                vy,
+                depth,
+                // Liquid surface tension wobble properties
+                wobblePhase: Math.random() * Math.PI * 2,
+                wobbleSpeed: 1.6 + Math.random() * 1.6,
+                wobbleAmount: 0.08 + Math.random() * 0.06,
+                seed: Math.random() * Math.PI * 2,
+                // Horizontal sway
+                swayPhase: Math.random() * Math.PI * 2,
+                swaySpeed: 0.5 + Math.random() * 0.7,
+                swayAmp: 0.40 + Math.random() * 0.70,
+                // Touch hit margin
+                touchMargin: 8,
+                // Optical properties
+                opacity: 0.22 + depth * 0.26
+            };
+        };
+
+        // Initialize bubble population
+        const setupBubbles = () => {
+            bubbles.length = 0;
+            const area = width * height;
+            // Responsive count for bigger bubbles: between 16 (mobile) and 38 (desktop)
+            const count = Math.max(16, Math.min(38, Math.floor(area / 44000)));
+
+            for (let i = 0; i < count; i++) {
+                // Distribute evenly vertically across canvas on init
+                const initialY = Math.random() * (height + 100);
+                bubbles.push(createBubble(initialY));
+            }
+        };
+
+        // Trigger burst / blast on cursor touch
+        const burstBubble = (b, index) => {
+            // Remove bubble from active list
+            bubbles.splice(index, 1);
+
+            // Generate blast particles (liquid droplets)
+            const particleCount = Math.floor(10 + b.depth * 8); // 10 to 18 droplets
+            const droplets = [];
+            for (let i = 0; i < particleCount; i++) {
+                const angle = (Math.PI * 2 * i) / particleCount + (Math.random() - 0.5) * 0.5;
+                const speed = 2.0 + Math.random() * 4.0 + b.depth * 1.5;
+                droplets.push({
+                    x: b.x,
+                    y: b.y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    r: 1.5 + Math.random() * 2.2 * (b.r / 30),
+                    baseR: 1.5 + Math.random() * 2.2 * (b.r / 30),
+                    drag: 0.935,
+                    gravity: 0.06
+                });
+            }
+
+            bursts.push({
+                x: b.x,
+                y: b.y,
+                r: b.r,
+                maxRingR: b.r * (2.1 + Math.random() * 0.4),
+                droplets,
+                duration: 440, // ms
+                elapsed: 0,
+                opacity: b.opacity,
+                depth: b.depth
+            });
+
+            // Trigger soft pleasant bubble pop audio
+            playPopSound(1.1 - b.depth * 0.35);
+
+            // Schedule a new bubble to enter from bottom after a brief natural gap
+            setTimeout(() => {
+                if (isRunning && bubbles.length < 38) {
+                    bubbles.push(createBubble());
+                }
+            }, 120 + Math.random() * 450);
+        };
 
         const resize = () => {
             width = window.innerWidth;
@@ -2006,6 +2177,20 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.setTransform(1, 0, 0, 1, 0, 0);
             ctx.scale(dpr, dpr);
 
+            if (bubbles.length === 0) {
+                setupBubbles();
+            } else {
+                // Ensure proper count if resized between desktop / mobile
+                const area = width * height;
+                const targetCount = Math.max(16, Math.min(38, Math.floor(area / 44000)));
+                while (bubbles.length < targetCount) {
+                    bubbles.push(createBubble(Math.random() * height));
+                }
+                while (bubbles.length > targetCount + 4) {
+                    bubbles.pop();
+                }
+            }
+
             if (!isRunning) {
                 render(lastTimestamp || performance.now());
             }
@@ -2016,158 +2201,261 @@ document.addEventListener('DOMContentLoaded', () => {
             isDarkTheme = attr === 'dark' || (!attr && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
         };
 
-        // Render one full frame of the unified 3D abstract lines form spanning the whole viewpoint
+        // Render one full frame
         const render = (timestamp) => {
             if (lastTimestamp === 0) lastTimestamp = timestamp;
             const delta = Math.min((timestamp - lastTimestamp) / 1000, 0.1);
             lastTimestamp = timestamp;
-            // Calibrated slow, meditative speed
-            time += delta * 0.40;
+            time += delta;
 
             ctx.clearRect(0, 0, width, height);
 
-            // Interpolate mouse coordinates and strength
-            mouse.x += (targetMouse.x - mouse.x) * 0.08;
-            mouse.y += (targetMouse.y - mouse.y) * 0.08;
-            mouse.strength += ((targetMouse.active ? 1 : 0) - mouse.strength) * 0.06;
-
-            // Global 3D perspective tilt from mouse position (gentle easing)
-            const targetTiltX = targetMouse.active ? (targetMouse.x / width - 0.5) * 0.35 : 0;
-            const targetTiltY = targetMouse.active ? (targetMouse.y / height - 0.5) * 0.25 : 0;
-            mouseTiltX += (targetTiltX - mouseTiltX) * 0.03;
-            mouseTiltY += (targetTiltY - mouseTiltY) * 0.03;
-
-            // Interpolate scroll position for vertical parallax depth
+            // Scroll parallax easing
             scrollY += (targetScrollY - scrollY) * 0.08;
-            const scrollParallax = scrollY * 0.10;
+            const scrollDelta = (targetScrollY - scrollY) * 0.05;
 
-            const isMobile = width < 768;
-            const lineCount = isMobile ? 38 : 58;
-            const stepX = Math.max(26, Math.min(42, width / 42));
-            const pointCount = Math.ceil((width + 120) / stepX) + 1;
-            const startX = -60;
+            // Fetch dynamic accent color from CSS
+            const accentRGB = getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').trim() || '226, 114, 58';
 
-            // Pre-calculate spline points for all lines in the unified 3D abstract form
-            const linesData = [];
+            // Check collision with cursor path (from lastMouse to mouse)
+            const hasCursor = mouse.active && mouse.x >= -50 && mouse.y >= -50;
+            const checkCollision = hasCursor;
+            const mX = mouse.x;
+            const mY = mouse.y;
+            const lastMX = lastMouse.x >= -50 ? lastMouse.x : mX;
+            const lastMY = lastMouse.y >= -50 ? lastMouse.y : mY;
 
-            for (let i = 0; i < lineCount; i++) {
-                // Normalized position across the form's cross-section (-1 at top/back, +1 at bottom/front)
-                const v = (i - (lineCount - 1) / 2) / ((lineCount - 1) / 2);
-                const bundleFactor = 1 - 0.35 * (v * v); // Center lines have slightly more presence
+            // 1. Update and Draw Active Liquid Bubbles
+            for (let i = bubbles.length - 1; i >= 0; i--) {
+                const b = bubbles[i];
 
+                // Position update
+                b.y += b.vy;
+                // Horizontal sinusoidal liquid sway
+                const sway = Math.sin(time * b.swaySpeed + b.swayPhase) * b.swayAmp;
+                b.x += b.vx + sway;
+                // Subtle scroll parallax
+                b.y -= scrollDelta * (0.2 + b.depth * 0.4);
+
+                // Liquid surface tension harmonic wobble
+                const wobble = Math.sin(time * b.wobbleSpeed + b.wobblePhase);
+                const rx = b.r * (1 + wobble * b.wobbleAmount);
+                const ry = b.r * (1 - wobble * b.wobbleAmount);
+
+                // Cursor proximity interaction & blast check
+                let proximityDist = 9999;
+                let touched = false;
+
+                if (checkCollision) {
+                    const hitDistSq = distToSegmentSq(b.x, b.y, lastMX, lastMY, mX, mY);
+                    const touchThreshold = b.r + b.touchMargin;
+
+                    if (hitDistSq <= touchThreshold * touchThreshold) {
+                        touched = true;
+                    } else {
+                        // Proximity elastic deformation
+                        const dx = b.x - mX;
+                        const dy = b.y - mY;
+                        proximityDist = Math.sqrt(dx * dx + dy * dy);
+                        if (proximityDist < b.r + 45) {
+                            // Gentle liquid push-away before contact
+                            const pushForce = (1 - proximityDist / (b.r + 45)) * 1.5;
+                            b.x += (dx / proximityDist) * pushForce;
+                            b.y += (dy / proximityDist) * pushForce;
+                        }
+                    }
+                }
+
+                if (touched) {
+                    burstBubble(b, i);
+                    continue;
+                }
+
+                // If bubble drifted above top viewport, respawn at bottom
+                if (b.y < -b.r - 20) {
+                    bubbles[i] = createBubble();
+                    continue;
+                }
+
+                // Keep horizontal bounds wrapping gracefully
+                if (b.x < -b.r - 10) b.x = width + b.r + 5;
+                if (b.x > width + b.r + 10) b.x = -b.r - 5;
+
+                // --- Draw the Liquid Bubble ---
+                const alpha = b.opacity;
+                ctx.save();
+                ctx.translate(b.x, b.y);
+
+                // Fluid tilt aligned with horizontal sway and drift
+                const tilt = Math.sin(time * b.swaySpeed + b.swayPhase) * 0.12 + (b.vx * 0.35);
+                ctx.rotate(tilt);
+
+                const baseR = b.r;
+                const pointCount = 12;
                 const pts = [];
-                let avgZ = 0;
+                const tWobble = time * b.wobbleSpeed + b.wobblePhase;
+                const wobble1 = b.wobbleAmount;
+                const wobble2 = wobble1 * 0.65;
+                const wobble3 = wobble1 * 0.40;
 
-                for (let p = 0; p < pointCount; p++) {
-                    const px = startX + p * stepX;
-                    const u = px / width; // 0 to 1 across canvas
+                // Build organic liquid contour with multi-harmonic surface tension ripples
+                for (let k = 0; k < pointCount; k++) {
+                    const angle = (k / pointCount) * Math.PI * 2;
+                    // Harmonics: 2-lobe surface tension + 3-lobe liquid ripple + 1-lobe buoyancy breathing
+                    const h1 = Math.sin(2 * angle + tWobble) * wobble1;
+                    const h2 = Math.cos(3 * angle - tWobble * 0.85 + b.seed) * wobble2;
+                    const h3 = Math.sin(angle + time * 1.1) * wobble3;
 
-                    // Centerline elevation spanning across the whole viewport with breathing wave harmonics
-                    const yCenter = (height * 0.5) + scrollParallax
-                        + (height * 0.18) * Math.sin(u * 2.6 + time * 0.32 + mouseTiltY)
-                        + (height * 0.09) * Math.cos(u * 4.4 - time * 0.22);
+                    let rad = baseR * (1 + h1 + h2 + h3);
 
-                    // Form cross-sectional radius: dynamically expands to span 75%-95% of viewport height
-                    const formRadius = (height * 0.38) * (1 + 0.22 * Math.sin(u * 2.1 + time * 0.26 + 1.0))
-                        + (isMobile ? 30 : 60);
-
-                    // 3D twist along the length of the form, creating a sweeping ribbon manifold
-                    const twist = u * Math.PI * 1.65 + time * 0.36 + mouseTiltX;
-                    const localAngle = twist + v * 0.52;
-
-                    // 3D cross-section coordinate offsets
-                    const y3D = v * formRadius * Math.cos(localAngle);
-                    const z3D = v * formRadius * Math.sin(localAngle);
-                    avgZ += z3D;
-
-                    // Multi-frequency harmonic surface ripples
-                    const w1 = Math.sin(u * 4.6 + time * 0.62 + i * 0.042) * (isMobile ? 18 : 30);
-                    const w2 = Math.cos(u * 8.2 - time * 0.44 + i * 0.072) * (isMobile ? 10 : 18);
-                    const w3 = Math.sin(u * 2.4 + time * 0.24 + v * 0.65) * (isMobile ? 14 : 24);
-                    const breathe = 1 + 0.10 * Math.sin(time * 0.28 + u * 1.6);
-
-                    const ySurface = yCenter + y3D + (w1 + w2 + w3) * breathe;
-
-                    // Perspective projection (camera at z = 850)
-                    const cameraDist = 850;
-                    const perspectiveScale = cameraDist / (cameraDist - z3D * 0.55);
-                    let py = yCenter + (ySurface - yCenter) * perspectiveScale;
-
-                    // Fluid interactive mouse deflection (gentle & subtle)
-                    if (mouse.strength > 0.005) {
-                        const dx = px - mouse.x;
-                        const dy = py - mouse.y;
-                        const distSq = dx * dx + dy * dy;
-                        const maxDist = 240;
-                        if (distSq < maxDist * maxDist) {
-                            const dist = Math.sqrt(distSq);
-                            const force = Math.cos((dist / maxDist) * (Math.PI * 0.5));
-                            const ripple = Math.sin((dist / maxDist) * Math.PI * 2 - time * 1.5) * 8;
-                            const push = (dy >= 0 ? 1 : -1) * force * force * 24;
-                            py += (push + ripple * force) * mouse.strength;
+                    // Elastic fluid indentation when cursor approaches
+                    if (checkCollision && proximityDist < baseR + 55) {
+                        const worldAngle = angle + tilt;
+                        const ptX = b.x + Math.cos(worldAngle) * rad;
+                        const ptY = b.y + Math.sin(worldAngle) * rad;
+                        const distToCursor = Math.hypot(ptX - mX, ptY - mY);
+                        if (distToCursor < 42) {
+                            const indent = (1 - distToCursor / 42) * (baseR * 0.24);
+                            rad -= indent;
                         }
                     }
 
-                    pts.push({ x: px, y: py });
+                    pts.push({
+                        x: Math.cos(angle) * rad,
+                        y: Math.sin(angle) * rad
+                    });
                 }
 
-                avgZ /= pointCount;
-                linesData.push({ pts, avgZ, v, bundleFactor });
+                // Smooth organic spline contour through midpoints
+                ctx.beginPath();
+                const midX0 = (pts[0].x + pts[pointCount - 1].x) * 0.5;
+                const midY0 = (pts[0].y + pts[pointCount - 1].y) * 0.5;
+                ctx.moveTo(midX0, midY0);
+                for (let p = 0; p < pointCount; p++) {
+                    const next = pts[(p + 1) % pointCount];
+                    const midX = (pts[p].x + next.x) * 0.5;
+                    const midY = (pts[p].y + next.y) * 0.5;
+                    ctx.quadraticCurveTo(pts[p].x, pts[p].y, midX, midY);
+                }
+                ctx.closePath();
+
+                // Liquid Body - Soft Translucent Radial Gradient (Brand Orange)
+                const grad = ctx.createRadialGradient(-baseR * 0.25, -baseR * 0.25, baseR * 0.06, 0, 0, baseR);
+                if (isDarkTheme) {
+                    grad.addColorStop(0, `rgba(255, 240, 225, ${0.03 * alpha})`);
+                    grad.addColorStop(0.50, `rgba(240, 140, 75, ${0.12 * alpha})`);
+                    grad.addColorStop(0.82, `rgba(226, 114, 58, ${0.26 * alpha})`);
+                    grad.addColorStop(1, `rgba(245, 130, 60, ${0.40 * alpha})`);
+                } else {
+                    grad.addColorStop(0, `rgba(255, 255, 255, ${0.08 * alpha})`);
+                    grad.addColorStop(0.50, `rgba(250, 165, 110, ${0.10 * alpha})`);
+                    grad.addColorStop(0.82, `rgba(226, 114, 58, ${0.22 * alpha})`);
+                    grad.addColorStop(1, `rgba(215, 95, 40, ${0.35 * alpha})`);
+                }
+                ctx.fillStyle = grad;
+                ctx.fill();
+
+                // Fluid Outer Membrane (Surface tension boundary stroke)
+                ctx.lineWidth = Math.max(0.8, 1.0 + b.depth * 0.7);
+                ctx.strokeStyle = isDarkTheme
+                    ? `rgba(250, 150, 85, ${0.45 * alpha})`
+                    : `rgba(226, 114, 58, ${0.36 * alpha})`;
+                ctx.stroke();
+
+                // Soft Diffused Liquid Specular Sheen (Natural softbox highlight, no hard lines)
+                const specX = -baseR * 0.30;
+                const specY = -baseR * 0.30;
+                const specR = baseR * 0.42;
+                const specGrad = ctx.createRadialGradient(specX, specY, 0, specX, specY, specR);
+                specGrad.addColorStop(0, `rgba(255, 255, 255, ${0.65 * alpha})`);
+                specGrad.addColorStop(0.45, `rgba(255, 235, 215, ${0.25 * alpha})`);
+                specGrad.addColorStop(1, 'rgba(255, 225, 200, 0)');
+
+                ctx.beginPath();
+                ctx.arc(specX, specY, specR, 0, Math.PI * 2);
+                ctx.fillStyle = specGrad;
+                ctx.fill();
+
+                // Tiny crisp micro-pinpoint gleam
+                ctx.beginPath();
+                ctx.arc(specX * 1.05, specY * 1.05, Math.max(1.0, baseR * 0.06), 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${0.85 * alpha})`;
+                ctx.fill();
+
+                ctx.restore();
             }
 
-            // Sort lines by depth (draw farthest background lines first, closest foreground lines last)
-            linesData.sort((a, b) => a.avgZ - b.avgZ);
+            // Update lastMouse tracking
+            lastMouse.x = mX;
+            lastMouse.y = mY;
 
-            // Render all lines in the unified 3D abstract form with lighter, delicate visibility
-            for (let l = 0; l < linesData.length; l++) {
-                const line = linesData[l];
-                const pts = line.pts;
-                // Normalized depth: -1 (deep background) to +1 (immediate foreground)
-                const normZ = Math.max(-1, Math.min(1, line.avgZ / (height * 0.38 + 60)));
-                const zWeight = (normZ + 1) * 0.5; // 0 to 1
+            // 2. Update and Draw Burst Effects (Shockwave, Droplets, Pop Flash)
+            const deltaMs = delta * 1000;
+            for (let j = bursts.length - 1; j >= 0; j--) {
+                const burst = bursts[j];
+                burst.elapsed += deltaMs;
+                const progress = Math.min(1, burst.elapsed / burst.duration);
 
-                let r, g, b, baseAlpha, lineWidth;
-
-                if (isDarkTheme) {
-                    // Dark Mode: Soft silver & luminous pearl slate with light, delicate visibility
-                    r = Math.round(135 + zWeight * (240 - 135));
-                    g = Math.round(150 + zWeight * (245 - 150));
-                    b = Math.round(175 + zWeight * (255 - 175));
-                    baseAlpha = (0.015 + zWeight * 0.075) * line.bundleFactor;
-                    lineWidth = 0.65 + zWeight * 0.45;
-                } else {
-                    // Light Mode: Delicate architectural graphite & subtle ink slate
-                    r = Math.round(95 - zWeight * (95 - 24));
-                    g = Math.round(108 - zWeight * (108 - 30));
-                    b = Math.round(124 - zWeight * (124 - 42));
-                    baseAlpha = (0.010 + zWeight * 0.045) * line.bundleFactor;
-                    lineWidth = 0.65 + zWeight * 0.40;
+                if (progress >= 1) {
+                    bursts.splice(j, 1);
+                    continue;
                 }
 
-                // Render continuous smooth spline using quadratic curve through midpoints
+                ctx.save();
+
+                // A. Instant pop flash at burst center (subtle warm glow)
+                if (progress < 0.25) {
+                    const flashProgress = progress / 0.25;
+                    const flashOpacity = (1 - flashProgress) * 0.45 * burst.opacity;
+                    const flashRadius = burst.r * (1 + flashProgress * 0.8);
+                    const flashGrad = ctx.createRadialGradient(burst.x, burst.y, 0, burst.x, burst.y, flashRadius);
+                    flashGrad.addColorStop(0, `rgba(255, 220, 180, ${flashOpacity})`);
+                    flashGrad.addColorStop(1, 'rgba(255, 160, 90, 0)');
+
+                    ctx.beginPath();
+                    ctx.arc(burst.x, burst.y, flashRadius, 0, Math.PI * 2);
+                    ctx.fillStyle = flashGrad;
+                    ctx.fill();
+                }
+
+                // B. Expanding Brand Orange Liquid Shockwave Ring (soft opacity)
+                const ringEase = 1 - Math.pow(1 - progress, 2); // easeOutQuad
+                const currentRingR = burst.r + (burst.maxRingR - burst.r) * ringEase;
+                const ringOpacity = (1 - progress) * 0.45 * burst.opacity;
+                const ringWidth = Math.max(0.5, (1 - progress) * 2.0);
+
                 ctx.beginPath();
-                ctx.moveTo(pts[0].x, pts[0].y);
-                for (let j = 0; j < pts.length - 1; j++) {
-                    const p0 = pts[j];
-                    const p1 = pts[j + 1];
-                    const midX = (p0.x + p1.x) * 0.5;
-                    const midY = (p0.y + p1.y) * 0.5;
-                    ctx.quadraticCurveTo(p0.x, p0.y, midX, midY);
-                }
-                ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
-
-                // Horizontal stroke gradient to softly feather opacity at viewport borders
-                const strokeGrad = ctx.createLinearGradient(0, 0, width, 0);
-                strokeGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0)`);
-                strokeGrad.addColorStop(0.12, `rgba(${r}, ${g}, ${b}, ${baseAlpha * 0.85})`);
-                strokeGrad.addColorStop(0.50, `rgba(${r}, ${g}, ${b}, ${baseAlpha})`);
-                strokeGrad.addColorStop(0.88, `rgba(${r}, ${g}, ${b}, ${baseAlpha * 0.85})`);
-                strokeGrad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
-
-                ctx.strokeStyle = strokeGrad;
-                ctx.lineWidth = lineWidth;
-                ctx.lineCap = 'round';
+                ctx.arc(burst.x, burst.y, currentRingR, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(226, 114, 58, ${ringOpacity})`;
+                ctx.lineWidth = ringWidth;
                 ctx.stroke();
+
+                // C. Liquid Orange Droplets Splashing Outward
+                for (let k = 0; k < burst.droplets.length; k++) {
+                    const d = burst.droplets[k];
+                    d.x += d.vx;
+                    d.y += d.vy;
+                    d.vx *= d.drag;
+                    d.vy = d.vy * d.drag + d.gravity;
+
+                    const dropR = Math.max(0.4, d.baseR * (1 - progress * 0.65));
+                    const dropAlpha = (1 - progress) * burst.opacity * 0.65;
+
+                    ctx.beginPath();
+                    ctx.arc(d.x, d.y, dropR, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(235, 125, 60, ${dropAlpha})`;
+                    ctx.fill();
+
+                    // Tiny droplet glint
+                    if (dropR > 1.0) {
+                        ctx.beginPath();
+                        ctx.arc(d.x - dropR * 0.3, d.y - dropR * 0.3, dropR * 0.35, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(255, 255, 255, ${dropAlpha * 0.8})`;
+                        ctx.fill();
+                    }
+                }
+
+                ctx.restore();
             }
         };
 
@@ -2199,18 +2487,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Pointer, Scroll & Visibility Event Listeners
         const onPointerMove = (e) => {
-            targetMouse.x = e.clientX;
-            targetMouse.y = e.clientY;
-            targetMouse.active = true;
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+            mouse.active = true;
+
+            tryResumeAudio();
 
             if (mouseInactivityTimer) clearTimeout(mouseInactivityTimer);
             mouseInactivityTimer = setTimeout(() => {
-                targetMouse.active = false;
-            }, 2500);
+                mouse.active = false;
+            }, 3000);
+        };
+
+        const onPointerDown = (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+            mouse.active = true;
+            tryResumeAudio();
         };
 
         const onPointerLeave = () => {
-            targetMouse.active = false;
+            mouse.active = false;
+            mouse.x = -1000;
+            mouse.y = -1000;
+            lastMouse.x = -1000;
+            lastMouse.y = -1000;
         };
 
         const onScroll = () => {
@@ -2244,6 +2545,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         window.addEventListener('resize', onResize, { passive: true });
         window.addEventListener('pointermove', onPointerMove, { passive: true });
+        window.addEventListener('pointerdown', onPointerDown, { passive: true });
         window.addEventListener('pointerleave', onPointerLeave, { passive: true });
         window.addEventListener('pointerup', onPointerLeave, { passive: true });
         window.addEventListener('scroll', onScroll, { passive: true });
@@ -2283,12 +2585,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const controller = { start, stop, resize, render };
-        window.__bgAbstractLines = controller;
+        window.__bgLiquidBubbles = controller;
+        window.__bgAbstractLines = controller; // For backward compatibility with existing toggle hooks
         return controller;
     };
 
-    // Initialize background abstract lines canvas animation
-    initAbstractLinesBackground();
+    // Initialize background liquid bubbles canvas animation
+    initLiquidBubblesBackground();
 
 });
 

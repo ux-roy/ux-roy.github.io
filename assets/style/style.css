@@ -230,7 +230,7 @@ html.has-custom-cursor #project-video {
     }
 }
 
-/* Abstract Lines Background Canvas */
+/* Liquid Bubbles Background Canvas */
 .bg-abstract-canvas {
     position: fixed;
     top: 0;
@@ -308,7 +308,7 @@ html.motion-hidden .bg-abstract-canvas {
     gap: 5px;
     cursor: pointer;
     z-index: 1000;
-    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .hamburger-menu:active {
@@ -328,38 +328,6 @@ html.motion-hidden .bg-abstract-canvas {
 .hamburger-menu.open .hamburger-line {
     background-color: var(--accent-color);
     opacity: 1;
-}
-
-/* Keyframe for reverse loading animation */
-@keyframes reverseLoader {
-
-    0%,
-    100% {
-        transform: scaleX(1);
-    }
-
-    50% {
-        transform: scaleX(0.35);
-    }
-}
-
-/* Hover state (closed) - staggered loading animation (starts after scale up transition) */
-.hamburger-menu:not(.open):hover .hamburger-line:nth-child(1) {
-    animation: reverseLoader 0.9s infinite ease-in-out;
-    animation-delay: 0.3s;
-    transform-origin: left;
-}
-
-.hamburger-menu:not(.open):hover .hamburger-line:nth-child(2) {
-    animation: reverseLoader 1.2s infinite ease-in-out;
-    animation-delay: 0.5s;
-    transform-origin: right;
-}
-
-.hamburger-menu:not(.open):hover .hamburger-line:nth-child(3) {
-    animation: reverseLoader 1.0s infinite ease-in-out;
-    animation-delay: 0.4s;
-    transform-origin: left;
 }
 
 /* Open state - Cross Icon */
@@ -506,11 +474,11 @@ html.motion-hidden .bg-abstract-canvas {
 @media (hover: hover) {
 
     .logo-link:hover .site-logo {
-        transform: scale(1.08);
+        transform: none;
     }
 
     .hamburger-menu:hover {
-        transform: scale(1.15);
+        transform: none;
     }
 }
 
@@ -519,41 +487,12 @@ html.motion-hidden .bg-abstract-canvas {
 .site-logo {
     width: 46px;
     height: auto;
-    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    transition: opacity 0.3s ease;
 }
 
 .site-logo path {
-    stroke-dasharray: 1;
+    stroke-dasharray: none;
     stroke-dashoffset: 0;
-    transition: stroke-dashoffset 0.8s ease;
-}
-
-@keyframes logoDraw {
-    0% {
-        stroke-dashoffset: 1;
-    }
-
-    33.3% {
-        stroke-dashoffset: 0;
-    }
-
-    66.6% {
-        stroke-dashoffset: 0;
-    }
-
-    100% {
-        stroke-dashoffset: 1;
-    }
-}
-
-.site-logo.logo-animate path {
-    stroke-dashoffset: 1;
-    animation: logoDraw 9s ease-in-out infinite;
-}
-
-.logo-link:hover .site-logo.logo-animate path,
-.site-logo.logo-animate:hover path {
-    animation-play-state: paused;
 }
 
 .logo-menu {
@@ -2995,7 +2934,7 @@ dialog.modal.open .modal-content {
         }
 
         #mobile-header .hamburger-menu:hover {
-            transform: scale(1.05);
+            transform: none;
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
         }
     }
