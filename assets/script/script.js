@@ -121,6 +121,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hamburgerDropdown.classList.toggle('active');
             const isExpanded = hamburgerDropdown.classList.contains('active');
             hamburgerMenu.setAttribute('aria-expanded', isExpanded);
+            hamburgerMenu.setAttribute('aria-label', isExpanded ? 'Close menu' : 'Open menu');
             hamburgerMenu.classList.toggle('open', isExpanded);
 
             // Hide/Show navigation panel with the hamburger menu toggle on mobile
@@ -144,6 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const wasActive = hamburgerDropdown.classList.contains('active');
                 hamburgerDropdown.classList.remove('active');
                 hamburgerMenu.setAttribute('aria-expanded', 'false');
+                hamburgerMenu.setAttribute('aria-label', 'Open menu');
                 hamburgerMenu.classList.remove('open');
 
                 // Restore navigation panel visibility if menu was closed
@@ -332,6 +334,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     hamburgerDropdown.classList.remove('active');
                     if (hamburgerMenu) {
                         hamburgerMenu.setAttribute('aria-expanded', 'false');
+                        hamburgerMenu.setAttribute('aria-label', 'Open menu');
                         hamburgerMenu.classList.remove('open');
                     }
                     // Restore navigation panel visibility if we auto-closed it on scroll
@@ -483,6 +486,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     hamburgerDropdown.classList.remove('active');
                     if (hamburgerMenu) {
                         hamburgerMenu.setAttribute('aria-expanded', 'false');
+                        hamburgerMenu.setAttribute('aria-label', 'Open menu');
                         hamburgerMenu.classList.remove('open');
                     }
                 }
@@ -1096,6 +1100,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 hamburgerDropdown.classList.remove('active');
                 if (hamburgerMenu) {
                     hamburgerMenu.setAttribute('aria-expanded', 'false');
+                    hamburgerMenu.setAttribute('aria-label', 'Open menu');
                     hamburgerMenu.classList.remove('open');
                 }
             }
@@ -2103,7 +2108,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Touch hit margin
                 touchMargin: 8,
                 // Optical properties
-                opacity: 0.22 + depth * 0.26
+                opacity: 0.16 + depth * 0.20
             };
         };
 
@@ -2216,6 +2221,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Fetch dynamic accent color from CSS
             const accentRGB = getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').trim() || '226, 114, 58';
+            const accentLightRGB = getComputedStyle(document.documentElement).getPropertyValue('--accent-light-rgb').trim() || '255, 216, 188';
 
             // Check collision with cursor path (from lastMouse to mouse)
             const hasCursor = mouse.active && mouse.x >= -50 && mouse.y >= -50;
@@ -2339,47 +2345,46 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 ctx.closePath();
 
-                // Liquid Body - Soft Translucent Radial Gradient (Brand Orange)
+                // Liquid Body - Soft Translucent Radial Gradient (Unified Subtle Brand Palette with accent-light #ffd8bc)
+                const dotColorRGB = accentLightRGB;
                 const grad = ctx.createRadialGradient(-baseR * 0.25, -baseR * 0.25, baseR * 0.06, 0, 0, baseR);
                 if (isDarkTheme) {
-                    grad.addColorStop(0, `rgba(255, 240, 225, ${0.03 * alpha})`);
-                    grad.addColorStop(0.50, `rgba(240, 140, 75, ${0.12 * alpha})`);
-                    grad.addColorStop(0.82, `rgba(226, 114, 58, ${0.26 * alpha})`);
-                    grad.addColorStop(1, `rgba(245, 130, 60, ${0.40 * alpha})`);
+                    grad.addColorStop(0, `rgba(${dotColorRGB}, ${0.04 * alpha})`);
+                    grad.addColorStop(0.70, `rgba(${accentRGB}, ${0.08 * alpha})`);
+                    grad.addColorStop(1, `rgba(${accentRGB}, ${0.18 * alpha})`);
                 } else {
-                    grad.addColorStop(0, `rgba(255, 255, 255, ${0.08 * alpha})`);
-                    grad.addColorStop(0.50, `rgba(250, 165, 110, ${0.10 * alpha})`);
-                    grad.addColorStop(0.82, `rgba(226, 114, 58, ${0.22 * alpha})`);
-                    grad.addColorStop(1, `rgba(215, 95, 40, ${0.35 * alpha})`);
+                    grad.addColorStop(0, `rgba(${dotColorRGB}, ${0.06 * alpha})`);
+                    grad.addColorStop(0.70, `rgba(${accentRGB}, ${0.06 * alpha})`);
+                    grad.addColorStop(1, `rgba(${accentRGB}, ${0.16 * alpha})`);
                 }
                 ctx.fillStyle = grad;
                 ctx.fill();
 
                 // Fluid Outer Membrane (Surface tension boundary stroke)
-                ctx.lineWidth = Math.max(0.8, 1.0 + b.depth * 0.7);
+                ctx.lineWidth = Math.max(0.8, 1.0 + b.depth * 0.6);
                 ctx.strokeStyle = isDarkTheme
-                    ? `rgba(250, 150, 85, ${0.45 * alpha})`
-                    : `rgba(226, 114, 58, ${0.36 * alpha})`;
+                    ? `rgba(${accentRGB}, ${0.25 * alpha})`
+                    : `rgba(${accentRGB}, ${0.20 * alpha})`;
                 ctx.stroke();
 
-                // Soft Diffused Liquid Specular Sheen (Natural softbox highlight, no hard lines)
+                // Specular sheen inside bubbles matched to accent-light: #ffd8bc (RGB 255, 216, 188)
                 const specX = -baseR * 0.30;
                 const specY = -baseR * 0.30;
-                const specR = baseR * 0.42;
+                const specR = baseR * 0.30;
                 const specGrad = ctx.createRadialGradient(specX, specY, 0, specX, specY, specR);
-                specGrad.addColorStop(0, `rgba(255, 255, 255, ${0.65 * alpha})`);
-                specGrad.addColorStop(0.45, `rgba(255, 235, 215, ${0.25 * alpha})`);
-                specGrad.addColorStop(1, 'rgba(255, 225, 200, 0)');
+                specGrad.addColorStop(0, `rgba(${dotColorRGB}, ${0.60 * alpha})`);
+                specGrad.addColorStop(0.50, `rgba(${dotColorRGB}, ${0.20 * alpha})`);
+                specGrad.addColorStop(1, `rgba(${dotColorRGB}, 0)`);
 
                 ctx.beginPath();
                 ctx.arc(specX, specY, specR, 0, Math.PI * 2);
                 ctx.fillStyle = specGrad;
                 ctx.fill();
 
-                // Tiny crisp micro-pinpoint gleam
+                // Crisp micro-pinpoint gleam / dot inside bubble matched to accent-light: #ffd8bc
                 ctx.beginPath();
-                ctx.arc(specX * 1.05, specY * 1.05, Math.max(1.0, baseR * 0.06), 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(255, 255, 255, ${0.85 * alpha})`;
+                ctx.arc(specX * 1.05, specY * 1.05, Math.max(1.0, baseR * 0.05), 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${dotColorRGB}, ${0.80 * alpha})`;
                 ctx.fill();
 
                 ctx.restore();
@@ -2403,14 +2408,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 ctx.save();
 
-                // A. Instant pop flash at burst center (subtle warm glow)
+                // A. Instant pop flash at burst center (matched to accent-light #ffd8bc)
+                const burstDotRGB = accentLightRGB;
                 if (progress < 0.25) {
                     const flashProgress = progress / 0.25;
-                    const flashOpacity = (1 - flashProgress) * 0.45 * burst.opacity;
+                    const flashOpacity = (1 - flashProgress) * 0.35 * burst.opacity;
                     const flashRadius = burst.r * (1 + flashProgress * 0.8);
                     const flashGrad = ctx.createRadialGradient(burst.x, burst.y, 0, burst.x, burst.y, flashRadius);
-                    flashGrad.addColorStop(0, `rgba(255, 220, 180, ${flashOpacity})`);
-                    flashGrad.addColorStop(1, 'rgba(255, 160, 90, 0)');
+                    flashGrad.addColorStop(0, `rgba(${burstDotRGB}, ${flashOpacity})`);
+                    flashGrad.addColorStop(1, `rgba(${accentRGB}, 0)`);
 
                     ctx.beginPath();
                     ctx.arc(burst.x, burst.y, flashRadius, 0, Math.PI * 2);
@@ -2418,19 +2424,19 @@ document.addEventListener('DOMContentLoaded', () => {
                     ctx.fill();
                 }
 
-                // B. Expanding Brand Orange Liquid Shockwave Ring (soft opacity)
+                // B. Expanding Brand Liquid Shockwave Ring (soft opacity)
                 const ringEase = 1 - Math.pow(1 - progress, 2); // easeOutQuad
                 const currentRingR = burst.r + (burst.maxRingR - burst.r) * ringEase;
-                const ringOpacity = (1 - progress) * 0.45 * burst.opacity;
-                const ringWidth = Math.max(0.5, (1 - progress) * 2.0);
+                const ringOpacity = (1 - progress) * 0.35 * burst.opacity;
+                const ringWidth = Math.max(0.5, (1 - progress) * 1.8);
 
                 ctx.beginPath();
                 ctx.arc(burst.x, burst.y, currentRingR, 0, Math.PI * 2);
-                ctx.strokeStyle = `rgba(226, 114, 58, ${ringOpacity})`;
+                ctx.strokeStyle = `rgba(${accentRGB}, ${ringOpacity})`;
                 ctx.lineWidth = ringWidth;
                 ctx.stroke();
 
-                // C. Liquid Orange Droplets Splashing Outward
+                // C. Liquid Droplets Splashing Outward
                 for (let k = 0; k < burst.droplets.length; k++) {
                     const d = burst.droplets[k];
                     d.x += d.vx;
@@ -2439,18 +2445,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     d.vy = d.vy * d.drag + d.gravity;
 
                     const dropR = Math.max(0.4, d.baseR * (1 - progress * 0.65));
-                    const dropAlpha = (1 - progress) * burst.opacity * 0.65;
+                    const dropAlpha = (1 - progress) * burst.opacity * 0.50;
 
                     ctx.beginPath();
                     ctx.arc(d.x, d.y, dropR, 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(235, 125, 60, ${dropAlpha})`;
+                    ctx.fillStyle = `rgba(${accentRGB}, ${dropAlpha})`;
                     ctx.fill();
 
-                    // Tiny droplet glint
+                    // Tiny droplet glint matched to accent-light #ffd8bc
                     if (dropR > 1.0) {
                         ctx.beginPath();
                         ctx.arc(d.x - dropR * 0.3, d.y - dropR * 0.3, dropR * 0.35, 0, Math.PI * 2);
-                        ctx.fillStyle = `rgba(255, 255, 255, ${dropAlpha * 0.8})`;
+                        ctx.fillStyle = `rgba(${burstDotRGB}, ${dropAlpha * 0.75})`;
                         ctx.fill();
                     }
                 }
