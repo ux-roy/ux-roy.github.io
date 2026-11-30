@@ -1,3 +1,32 @@
+// Safe localStorage helper to prevent Safari SecurityError / QuotaExceededError in Private Mode, file:// origin, and storage quotas
+const safeStorage = {
+    getItem: (key) => {
+        try {
+            return window.localStorage ? window.localStorage.getItem(key) : null;
+        } catch {
+            return null;
+        }
+    },
+    setItem: (key, value) => {
+        try {
+            if (window.localStorage) {
+                window.localStorage.setItem(key, value);
+            }
+        } catch {
+            // Ignore storage errors when site data is restricted
+        }
+    },
+    removeItem: (key) => {
+        try {
+            if (window.localStorage) {
+                window.localStorage.removeItem(key);
+            }
+        } catch {
+            // Ignore storage errors
+        }
+    }
+};
+
 document.addEventListener('DOMContentLoaded', () => {
     const tabButtons = document.querySelectorAll('.panel-link, .mobile-nav-btn');
     const tabContents = document.querySelectorAll('.tab-content');
@@ -404,12 +433,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Theme Toggle Logic
     const themeToggle = document.getElementById('theme-toggle');
-    let savedTheme = null;
-    try {
-        savedTheme = localStorage.getItem('theme');
-    } catch {
-        // Ignore storage errors when site data is restricted
-    }
+    const savedTheme = safeStorage.getItem('theme');
     const initialTheme = savedTheme || 'dark'; // Defaults to dark theme
 
     // Function to update theme appearance (meta tags and toggle icon/text)
@@ -474,11 +498,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
 
                 document.documentElement.setAttribute('data-theme', newTheme);
-                try {
-                    localStorage.setItem('theme', newTheme);
-                } catch {
-                    // Theme still applies even if storage is unavailable
-                }
+                safeStorage.setItem('theme', newTheme);
                 updateThemeAppearance(newTheme);
 
                 // Close menu after selection
@@ -1079,10 +1099,10 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // Apply initial animation state (Play Effect active by default)
-    let isAnimationHidden = localStorage.getItem(animationStatusKey) === 'true';
-    if (localStorage.getItem('play_effect_initialized') !== 'v2') {
-        localStorage.setItem('play_effect_initialized', 'v2');
-        localStorage.setItem(animationStatusKey, 'false');
+    let isAnimationHidden = safeStorage.getItem(animationStatusKey) === 'true';
+    if (safeStorage.getItem('play_effect_initialized') !== 'v2') {
+        safeStorage.setItem('play_effect_initialized', 'v2');
+        safeStorage.setItem(animationStatusKey, 'false');
         isAnimationHidden = false;
     }
     updateAnimationState(isAnimationHidden, false);
@@ -1093,7 +1113,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const newState = !isCurrentlyHidden;
 
             updateAnimationState(newState, true);
-            localStorage.setItem(animationStatusKey, newState);
+            safeStorage.setItem(animationStatusKey, newState);
 
             // Close dropdown
             if (hamburgerDropdown) {
@@ -1336,8 +1356,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const closeModalBtn = document.querySelector('.close-modal');
 
     const openModal = (videoUrl) => {
-        if (modal && projectVideo && videoSource) {
-            videoSource.src = videoUrl;
+        if (modal && projectVideo) {
+            if (videoSource) {
+                videoSource.src = videoUrl;
+            }
+            projectVideo.src = videoUrl;
             projectVideo.style.display = 'block';
             calmAudio.setMediaPaused(true, true);
             projectVideo.load();
@@ -1354,6 +1377,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (projectVideo) {
             projectVideo.pause();
             projectVideo.currentTime = 0;
+            projectVideo.removeAttribute('src');
+            if (videoSource) {
+                videoSource.removeAttribute('src');
+            }
+            projectVideo.load();
+            projectVideo.style.display = 'none';
         }
         calmAudio.setMediaPaused(false, true);
     };
@@ -1535,8 +1564,11 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
 
-        window.addEventListener('mousemove', handlePointerMove, { passive: true });
-        window.addEventListener('pointermove', handlePointerMove, { passive: true });
+        if (window.PointerEvent) {
+            window.addEventListener('pointermove', handlePointerMove, { passive: true });
+        } else {
+            window.addEventListener('mousemove', handlePointerMove, { passive: true });
+        }
 
         // Multi-level viewport listeners for Safari entry, exit, and tab switching
         window.addEventListener('mouseleave', deactivateCursor);
@@ -2631,7 +2663,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Check initial motion state
         const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const isExplicitlyActive = localStorage.getItem('animation_hidden') === 'false';
+        const isExplicitlyActive = safeStorage.getItem('animation_hidden') === 'false';
         const isInitiallyHidden = document.documentElement.classList.contains('motion-hidden');
 
         if (!isInitiallyHidden && (!prefersReducedMotion || isExplicitlyActive)) {
@@ -2783,7 +2815,7 @@ if (!isStandalone && pwaInstallBtn) {
 }
 
 const isMobile = window.innerWidth <= 768;
-const isFirstTime = !localStorage.getItem('pwa_prompt_shown');
+const isFirstTime = !safeStorage.getItem('pwa_prompt_shown');
 
 window.addEventListener('beforeinstallprompt', (e) => {
     // Prevent the mini-infobar from appearing on mobile
@@ -2798,7 +2830,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
 
     // Auto-prompt on first mobile load
     if (isMobile && isFirstTime && !isStandalone) {
-        localStorage.setItem('pwa_prompt_shown', 'true');
+        safeStorage.setItem('pwa_prompt_shown', 'true');
         setTimeout(() => {
             showPWAInstallModal();
         }, 3000);
@@ -2807,7 +2839,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
 
 // For mobile Safari: beforeinstallprompt never fires, so we trigger modal manually after page load
 if (isMobile && isFirstTime && !isStandalone && isSafari) {
-    localStorage.setItem('pwa_prompt_shown', 'true');
+    safeStorage.setItem('pwa_prompt_shown', 'true');
     window.addEventListener('load', () => {
         setTimeout(() => {
             showPWAInstallModal();
