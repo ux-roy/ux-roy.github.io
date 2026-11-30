@@ -84,7 +84,7 @@ body {
     width: 100vw;
     height: 100vh;
     pointer-events: none;
-    z-index: 99997;
+    z-index: 999997;
     opacity: 0;
     transition: opacity 0.2s ease;
 }
@@ -93,41 +93,43 @@ body {
     position: fixed;
     top: 0;
     left: 0;
-    width: 4px;
-    height: 4px;
+    width: 6px;
+    height: 6px;
     background-color: var(--cursor-color);
     border-radius: 50%;
     pointer-events: none;
-    z-index: 99999;
-    -webkit-transform: translate3d(-50%, -50%, 0);
-    transform: translate3d(-50%, -50%, 0);
+    z-index: 999999;
+    -webkit-transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%);
     -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
+    isolation: isolate;
     will-change: left, top, opacity;
     opacity: 0;
     user-select: none;
     -webkit-user-select: none;
-    box-shadow: 0 0 10px rgba(var(--cursor-rgb), 0.5);
-    transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.25, 1, 0.5, 1), -webkit-transform 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+    box-shadow: 0 0 10px rgba(var(--cursor-rgb), 0.65);
+    transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 #custom-cursor-ring {
     position: fixed;
     top: 0;
     left: 0;
-    width: 14px;
-    height: 14px;
-    border: 1.5px solid rgba(var(--cursor-rgb), 0.6);
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid rgba(var(--cursor-rgb), 0.65);
     border-radius: 50%;
     pointer-events: none;
-    z-index: 99998;
-    -webkit-transform: translate3d(-50%, -50%, 0);
-    transform: translate3d(-50%, -50%, 0);
+    z-index: 999998;
+    -webkit-transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%);
     -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
+    isolation: isolate;
     will-change: left, top, opacity;
     opacity: 0;
-    box-shadow: 0 0 12px rgba(var(--cursor-rgb), 0.15);
+    box-shadow: 0 0 12px rgba(var(--cursor-rgb), 0.2);
     transition: opacity 0.2s ease, width 0.25s cubic-bezier(0.25, 1, 0.5, 1), height 0.25s cubic-bezier(0.25, 1, 0.5, 1), border-color 0.25s ease, background-color 0.2s ease;
 }
 
@@ -147,77 +149,121 @@ body.cursor-hover #custom-cursor-trail {
 
 /* Click State (only on default mouse cursor, not on mouse interaction) */
 body.cursor-click:not(.cursor-hover) #custom-cursor-dot {
-    -webkit-transform: translate3d(-50%, -50%, 0) scale(1.25);
-    transform: translate3d(-50%, -50%, 0) scale(1.25);
+    -webkit-transform: translate(-50%, -50%) scale(1.25);
+    transform: translate(-50%, -50%) scale(1.25);
 }
 
 body.cursor-click:not(.cursor-hover) #custom-cursor-ring {
-    width: 10px;
-    height: 10px;
+    width: 12px;
+    height: 12px;
     border-color: var(--cursor-color);
     background-color: rgba(var(--cursor-rgb), 0.25);
 }
 
-/* Hide native cursor on default areas (including meta tags & stat badges) so only the circle cursor appears */
+/* Hide native cursor on default areas (including meta tags & stat badges) only when custom cursor is active */
 html.has-custom-cursor,
 html.has-custom-cursor body,
 html.has-custom-cursor .meta-pill,
 html.has-custom-cursor .stat-badge,
+html.has-custom-cursor .project-stats-row,
 html.has-custom-cursor #project-video {
     cursor: none !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
 
-    /* Active only on default mouse cursor areas (including meta tags & stat badges) */
-    html,
-    body,
-    .meta-pill,
-    .stat-badge,
-    #project-video {
+    /* Active only when custom cursor is enabled */
+    html.has-custom-cursor,
+    html.has-custom-cursor body,
+    html.has-custom-cursor .meta-pill,
+    html.has-custom-cursor .stat-badge,
+    html.has-custom-cursor .project-stats-row,
+    html.has-custom-cursor #project-video {
         cursor: none !important;
     }
 
-    /* Interactive elements retain natural pointer cursor during mouse interaction */
+    /* Interactive elements retain natural pointer cursor during mouse interaction (Safari & Cross-Browser) */
     a,
+    a *,
     button,
+    button *,
     input,
     textarea,
     select,
     [role="button"],
+    [role="button"] *,
     .process-hotspot,
+    .process-hotspot *,
     .process-node,
+    .process-node *,
     .menu-item,
+    .menu-item *,
     .panel-link,
+    .panel-link *,
     .mobile-nav-btn,
+    .mobile-nav-btn *,
     .logo-trigger,
+    .logo-trigger *,
     .hamburger-menu,
+    .hamburger-menu *,
     .tab-btn,
+    .tab-btn *,
     .filter-chip,
+    .filter-chip *,
     .btn,
+    .btn *,
     .btn-outline,
+    .btn-outline *,
     .expand-btn,
+    .expand-btn *,
     .return-btn,
+    .return-btn *,
     .nav-link,
+    .nav-link *,
     .open-project-modal,
+    .open-project-modal *,
     .close-modal,
+    .close-modal *,
     .nav-btn,
+    .nav-btn *,
     .contact-value,
+    .contact-value *,
     .social-icon-btn,
+    .social-icon-btn *,
     .back-to-top,
+    .back-to-top *,
     .pwa-install,
-    .logo-link {
+    .pwa-install *,
+    .pwa-install-close,
+    .pwa-install-close *,
+    .safari-install-close,
+    .safari-install-close *,
+    .pwa-btn-dismiss,
+    .pwa-btn-dismiss *,
+    .pwa-btn-install,
+    .pwa-btn-install *,
+    .carousel-controls button,
+    .carousel-controls button *,
+    .logo-link,
+    .logo-link * {
         cursor: pointer !important;
     }
 
     input,
     textarea {
-        cursor: text;
+        cursor: text !important;
     }
 
     /* Hide tail vanishing effect when stop effect is active (circle + dot cursor remains visible) */
     html.motion-hidden #custom-cursor-trail {
         display: none !important;
+    }
+}
+
+/* Safari WebKit cursor visibility assurance */
+@supports (-webkit-hyphens: none) {
+    body.cursor-hover {
+        cursor: auto;
     }
 }
 
@@ -1676,16 +1722,16 @@ h3 {
     flex-shrink: 0;
 }
 
-.project-card {
+.project-banner-card {
     position: relative;
     background: var(--card-bg);
     border-radius: 20px;
     border: 1px solid var(--accent-light);
-    padding: 34px 28px 26px 28px;
+    padding: 28px;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-[data-theme="dark"] .project-card {
+[data-theme="dark"] .project-banner-card {
     background: #171a23;
     border-color: rgba(255, 255, 255, 0.09);
 }
@@ -1816,55 +1862,108 @@ h3 {
 }
 
 .project-stats-row {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 12px;
+    gap: 0;
     flex-wrap: wrap;
-    padding-left: 18px;
+    padding: 6px 14px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    width: fit-content;
+    max-width: 100%;
+    user-select: none;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="dark"] .project-stats-row {
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.26);
+}
+
+[data-theme="light"] .project-stats-row {
+    background-color: rgba(0, 0, 0, 0.05);
+    border-color: rgba(0, 0, 0, 0.18);
+}
+
+.project-stats-row:hover,
+[data-theme="dark"] .project-stats-row:hover {
+    border-color: rgba(255, 255, 255, 0.45);
+    background-color: rgba(255, 255, 255, 0.13);
+}
+
+[data-theme="light"] .project-stats-row:hover {
+    border-color: rgba(0, 0, 0, 0.35);
+    background-color: rgba(0, 0, 0, 0.08);
 }
 
 .stat-badge {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
-    background-color: rgba(var(--accent-rgb), 0.03);
-    border: 1px solid var(--accent-light);
-    border-radius: 50px;
+    gap: 6px;
+    padding: 2px 14px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
     user-select: none;
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.2s ease;
 }
 
-[data-theme="light"] .stat-badge {
-    background-color: rgba(var(--accent-rgb), 0.03);
-    border-color: rgba(var(--accent-rgb), 0.22);
+.stat-badge:first-child {
+    padding-left: 0;
 }
 
-.stat-badge:hover {
-    border-color: rgba(var(--accent-rgb), 0.32);
-    background-color: rgba(var(--accent-rgb), 0.06);
+.stat-badge:last-child {
+    padding-right: 0;
 }
 
-[data-theme="light"] .stat-badge:hover {
-    background-color: rgba(var(--accent-rgb), 0.06);
-    border-color: rgba(var(--accent-rgb), 0.38);
+.stat-badge:not(:last-child) {
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+[data-theme="dark"] .stat-badge:not(:last-child) {
+    border-right-color: rgba(255, 255, 255, 0.18);
+}
+
+[data-theme="light"] .stat-badge:not(:last-child) {
+    border-right-color: rgba(0, 0, 0, 0.12);
 }
 
 .stat-val {
     font-family: var(--font-body);
-    font-size: 1.1rem;
+    font-size: 0.95rem;
     font-weight: 700;
     color: var(--text-primary);
     line-height: 1;
     letter-spacing: -0.01em;
+    white-space: nowrap;
 }
 
 .stat-lbl {
     font-family: var(--font-body);
-    font-size: 1rem;
+    font-size: 0.85rem;
     font-weight: 400;
     color: var(--text-secondary);
     line-height: 1;
+    white-space: nowrap;
+    transition: color 0.25s ease;
+}
+
+[data-theme="dark"] .stat-lbl {
+    color: #e2e8f0;
+}
+
+[data-theme="light"] .stat-lbl {
+    color: #334155;
+}
+
+.project-stats-row:hover .stat-lbl,
+[data-theme="dark"] .project-stats-row:hover .stat-lbl {
+    color: #ffffff;
+}
+
+[data-theme="light"] .project-stats-row:hover .stat-lbl {
+    color: #0f172a;
 }
 
 .project-details-grid {
@@ -1973,36 +2072,6 @@ h3 {
 
 .project-actions .btn-outline:active {
     transform: scale(0.97);
-}
-
-.project-year {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 12px;
-    background-color: rgba(var(--accent-rgb), 0.04);
-    border: 1px solid var(--accent-light);
-    border-radius: 100px;
-    font-size: 0.88rem;
-    font-weight: 500;
-    color: var(--text-secondary);
-    letter-spacing: 0.5px;
-    margin-left: auto;
-    user-select: none;
-    white-space: nowrap;
-    transition: all 0.25s ease;
-}
-
-.project-year-icon {
-    width: 15px;
-    height: 15px;
-    color: var(--accent-color);
-    flex-shrink: 0;
-}
-
-.project-year time {
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
 }
 
 .carousel-controls {
@@ -2571,7 +2640,7 @@ dialog.modal.open .modal-content {
     }
 
     .project-stats-row {
-        padding-left: 14px;
+        padding: 5px 12px;
     }
 
     .project-desc-text {
@@ -2584,7 +2653,7 @@ dialog.modal.open .modal-content {
 
     .project-details-grid {
         grid-template-columns: 1fr;
-        gap: 24px;
+        gap: 20px;
     }
 
     .contact-layout {
@@ -2681,7 +2750,6 @@ dialog.modal.open .modal-content {
     }
 
     .project-stats-row,
-    .project-year,
     .contact-qr-wrapper {
         display: none !important;
     }
@@ -3070,7 +3138,7 @@ dialog.modal.open .modal-content {
         grid-template-columns: 1fr;
     }
 
-    .project-card {
+    .project-banner-card {
         padding: 24px 18px 20px 18px;
         border-radius: 14px;
     }
@@ -3108,25 +3176,26 @@ dialog.modal.open .modal-content {
     }
 
     .project-stats-row {
-        gap: 8px;
+        padding: 4px 10px;
+        gap: 0;
     }
 
     .stat-badge {
-        padding: 5px 10px;
-        gap: 6px;
+        padding: 2px 8px;
+        gap: 5px;
     }
 
     .stat-val {
-        font-size: 0.88rem;
+        font-size: 0.85rem;
     }
 
     .stat-lbl {
-        font-size: 0.78rem;
+        font-size: 0.76rem;
     }
 
     .detail-title {
         font-size: 1.1rem;
-        margin-bottom: 12px;
+        margin-bottom: 8px;
     }
 
     .slide-counter {
@@ -3179,7 +3248,7 @@ dialog.modal.open .modal-content {
         font-size: 1.3rem;
     }
 
-    .project-card {
+    .project-banner-card {
         padding: 20px 10px;
     }
 }
@@ -3812,7 +3881,7 @@ html.motion-hidden .btn-outline:hover,
 html.motion-hidden .nav-btn:hover,
 html.motion-hidden .filter-chip:hover,
 html.motion-hidden .tab-btn:hover,
-html.motion-hidden .project-card:hover,
+html.motion-hidden .project-banner-card:hover,
 html.motion-hidden .quick-card:hover,
 html.motion-hidden .expand-btn:hover,
 html.motion-hidden .expand-btn:active,
@@ -3904,7 +3973,7 @@ html.motion-hidden .process-pulse-ring {
     .nav-btn:hover,
     .filter-chip:hover,
     .tab-btn:hover,
-    .project-card:hover,
+    .project-banner-card:hover,
     .quick-card:hover,
     .expand-btn:hover,
     .expand-btn:active,

@@ -1415,7 +1415,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Check for pointer device (exclude pure touch devices like mobile phones)
     const isTouchOnlyDevice = () => {
         try {
-            return window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+            const hasTouchOnly = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+            const hasCoarseOnly = window.matchMedia && !window.matchMedia('(pointer: fine)').matches && navigator.maxTouchPoints > 2;
+            return hasTouchOnly || hasCoarseOnly;
         } catch (e) {
             return false;
         }
@@ -1476,25 +1478,39 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         // Event Delegation for Hover Target Detection (with safety type checks - video excluded so custom cursor stays visible)
-        const interactiveSelector = 'a, button, input, textarea, select, [role="button"], .process-hotspot, .process-node, .logo-trigger, .logo-link, .hamburger-menu, .menu-item, .panel-link, .mobile-nav-btn, .btn-outline, .open-project-modal, .carousel-controls, .slide-counter, .nav-btn, .expand-btn, .return-btn, .contact-value, .social-icon-btn, .pwa-install, .back-to-top, .tab-btn, .filter-chip, .btn, .nav-link, .close-modal, .safari-install-close, .pwa-install-close, .pwa-btn-dismiss, .pwa-btn-install';
+        const interactiveSelector = 'a, button, input, textarea, select, [role="button"], .process-hotspot, .process-node, .logo-trigger, .logo-link, .hamburger-menu, .menu-item, .panel-link, .mobile-nav-btn, .btn-outline, .open-project-modal, .nav-btn, .expand-btn, .return-btn, .contact-value, .social-icon-btn, .pwa-install, .back-to-top, .tab-btn, .filter-chip, .btn, .nav-link, .close-modal, .safari-install-close, .pwa-install-close, .pwa-btn-dismiss, .pwa-btn-install';
 
         const handlePointerMove = (e) => {
             mouseX = e.clientX;
             mouseY = e.clientY;
 
-            if (!isCursorActive) {
+            if (!isCursorActive || !document.body.classList.contains('cursor-active')) {
                 isCursorActive = true;
                 document.body.classList.add('cursor-active');
-                ringX = mouseX;
-                ringY = mouseY;
-                dotX = mouseX;
-                dotY = mouseY;
-                lastMouseX = mouseX;
-                lastMouseY = mouseY;
+                if (ringX === -100) {
+                    ringX = mouseX;
+                    ringY = mouseY;
+                    dotX = mouseX;
+                    dotY = mouseY;
+                    lastMouseX = mouseX;
+                    lastMouseY = mouseY;
+                }
             }
 
-            // Self-heal hover state if pointer has moved away from interactive elements
-            if (e.target && (!e.target.closest || !e.target.closest(interactiveSelector))) {
+            // Immediately evaluate hover state on pointer move (handles Safari dropped mouseout)
+            const targetEl = e.target;
+            const isHoveringInteractive = !!(targetEl && targetEl.closest && targetEl.closest(interactiveSelector));
+
+            if (isHoveringInteractive) {
+                if (!document.body.classList.contains('cursor-hover')) {
+                    document.body.classList.add('cursor-hover');
+                    if (ctx && cursorTrail) {
+                        ctx.clearRect(0, 0, cursorTrail.width, cursorTrail.height);
+                    }
+                    trailHistory.length = 0;
+                    particles.length = 0;
+                }
+            } else {
                 if (document.body.classList.contains('cursor-hover')) {
                     document.body.classList.remove('cursor-hover');
                 }
@@ -1503,19 +1519,69 @@ document.addEventListener('DOMContentLoaded', () => {
             startRenderLoop();
         };
 
+        const activateCursor = () => {
+            isCursorActive = true;
+            if (!document.body.classList.contains('cursor-active')) {
+                document.body.classList.add('cursor-active');
+            }
+            startRenderLoop();
+        };
+
+        const deactivateCursor = (e) => {
+            if (!e || !e.relatedTarget) {
+                isCursorActive = false;
+                document.body.classList.remove('cursor-active');
+                document.body.classList.remove('cursor-hover');
+            }
+        };
+
         window.addEventListener('mousemove', handlePointerMove, { passive: true });
         window.addEventListener('pointermove', handlePointerMove, { passive: true });
 
-        window.addEventListener('mouseleave', () => {
+        // Multi-level viewport listeners for Safari entry, exit, and tab switching
+        window.addEventListener('mouseleave', deactivateCursor);
+        document.addEventListener('mouseleave', deactivateCursor);
+        document.documentElement.addEventListener('mouseleave', deactivateCursor);
+
+        window.addEventListener('mouseenter', activateCursor);
+        document.addEventListener('mouseenter', activateCursor);
+        document.documentElement.addEventListener('mouseenter', activateCursor);
+
+        window.addEventListener('focus', activateCursor);
+        window.addEventListener('blur', () => {
             isCursorActive = false;
             document.body.classList.remove('cursor-active');
+            document.body.classList.remove('cursor-hover');
         });
 
-        window.addEventListener('mouseenter', () => {
-            isCursorActive = true;
-            document.body.classList.add('cursor-active');
-            startRenderLoop();
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                activateCursor();
+            } else {
+                isCursorActive = false;
+                document.body.classList.remove('cursor-active');
+                document.body.classList.remove('cursor-hover');
+            }
         });
+
+        // Re-evaluate hover target when scrolling (especially useful on Safari)
+        window.addEventListener('scroll', () => {
+            if (mouseX >= 0 && mouseY >= 0 && isCursorActive) {
+                const el = document.elementFromPoint(mouseX, mouseY);
+                if (el) {
+                    const isOver = !!(el.closest && el.closest(interactiveSelector));
+                    if (isOver) {
+                        if (!document.body.classList.contains('cursor-hover')) {
+                            document.body.classList.add('cursor-hover');
+                        }
+                    } else {
+                        if (document.body.classList.contains('cursor-hover')) {
+                            document.body.classList.remove('cursor-hover');
+                        }
+                    }
+                }
+            }
+        }, { passive: true });
 
         window.addEventListener('mousedown', () => {
             document.body.classList.add('cursor-click');
