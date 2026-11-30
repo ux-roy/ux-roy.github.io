@@ -1221,7 +1221,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Case Study View Switcher Logic (Desktop Only)
     const worksSection = document.getElementById('works');
-    const viewToggleBtns = document.querySelectorAll('.view-toggle-btn');
     const viewsWrapper = worksSection ? worksSection.querySelector('.case-study-views-wrapper') : null;
     let isViewTransitioning = false;
 
@@ -1244,14 +1243,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Check if user prefers reduced motion or motion is hidden
         const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-                                document.documentElement.classList.contains('motion-hidden');
-
-        // Update toggle buttons active state immediately for instant feedback
-        viewToggleBtns.forEach(btn => {
-            const isActive = btn.getAttribute('data-view') === view;
-            btn.classList.toggle('active', isActive);
-            btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-        });
+            document.documentElement.classList.contains('motion-hidden');
 
         // Fast switch for reduced motion or fallback
         if (isReducedMotion || !currentCarousel || !nextCarousel || !viewsWrapper) {
@@ -1311,16 +1303,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 180);
     };
 
-    viewToggleBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            const view = btn.getAttribute('data-view');
-            if (view) setWorksView(view);
-        });
-    });
-
     // Quick Card Expand to Banner View Buttons
-    const quickExpandBtns = document.querySelectorAll('.quick-card-expand-btn');
-    quickExpandBtns.forEach(btn => {
+    const expandBtns = document.querySelectorAll('.expand-btn');
+    expandBtns.forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
             const projectIndex = parseInt(btn.getAttribute('data-project-index'), 10);
@@ -1330,9 +1315,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Banner Card Minimize to Quick Cards View Buttons
-    const bannerMinimizeBtns = document.querySelectorAll('.banner-card-minimize-btn');
-    bannerMinimizeBtns.forEach(btn => {
+    // Banner Card Return to Quick Cards View Buttons
+    const returnBtns = document.querySelectorAll('.return-btn');
+    returnBtns.forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
             const projectIndex = parseInt(btn.getAttribute('data-project-index'), 10);
@@ -1356,7 +1341,7 @@ document.addEventListener('DOMContentLoaded', () => {
             projectVideo.style.display = 'block';
             calmAudio.setMediaPaused(true, true);
             projectVideo.load();
-            projectVideo.play().catch(() => {});
+            projectVideo.play().catch(() => { });
 
             modal.classList.add('open');
         }
@@ -1491,7 +1476,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         // Event Delegation for Hover Target Detection (with safety type checks - video excluded so custom cursor stays visible)
-        const interactiveSelector = 'a, button, input, textarea, select, [role="button"], .process-hotspot, .process-node, .logo-trigger, .logo-link, .hamburger-menu, .menu-item, .panel-link, .mobile-nav-btn, .btn-outline, .open-project-modal, .carousel-controls, .slide-counter, .nav-btn, .view-toggle-btn, .quick-card-expand-btn, .banner-card-minimize-btn, .contact-value, .social-icon-btn, .pwa-install, .back-to-top, .tab-btn, .filter-chip, .btn, .nav-link, .close-modal, .safari-install-close, .pwa-install-close, .pwa-btn-dismiss, .pwa-btn-install';
+        const interactiveSelector = 'a, button, input, textarea, select, [role="button"], .process-hotspot, .process-node, .logo-trigger, .logo-link, .hamburger-menu, .menu-item, .panel-link, .mobile-nav-btn, .btn-outline, .open-project-modal, .carousel-controls, .slide-counter, .nav-btn, .expand-btn, .return-btn, .contact-value, .social-icon-btn, .pwa-install, .back-to-top, .tab-btn, .filter-chip, .btn, .nav-link, .close-modal, .safari-install-close, .pwa-install-close, .pwa-btn-dismiss, .pwa-btn-install';
 
         const handlePointerMove = (e) => {
             mouseX = e.clientX;
@@ -2051,7 +2036,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
             if (audioCtx && audioCtx.state === 'suspended') {
-                audioCtx.resume().catch(() => {});
+                audioCtx.resume().catch(() => { });
             }
         };
 

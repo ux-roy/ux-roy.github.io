@@ -196,9 +196,8 @@ html.has-custom-cursor #project-video {
     .filter-chip,
     .btn,
     .btn-outline,
-    .view-toggle-btn,
-    .quick-card-expand-btn,
-    .banner-card-minimize-btn,
+    .expand-btn,
+    .return-btn,
     .nav-link,
     .open-project-modal,
     .close-modal,
@@ -919,11 +918,13 @@ h3 {
         opacity: 0.85;
         stroke-width: 2.5px;
     }
+
     60% {
         transform: scale(1.65);
         opacity: 0.3;
         stroke-width: 1.5px;
     }
+
     100% {
         transform: scale(1.95);
         opacity: 0;
@@ -984,8 +985,8 @@ h3 {
     opacity: 0;
     visibility: hidden;
     transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-                transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-                visibility 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     z-index: 30;
     -webkit-backdrop-filter: blur(20px) saturate(180%);
     backdrop-filter: blur(20px) saturate(180%);
@@ -1260,61 +1261,49 @@ h3 {
     flex-direction: column;
 }
 
-.case-study-view-toggle {
+.case-study-actions-group {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 3px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--accent-light);
-    border-radius: 9px;
+    gap: 12px;
     margin-top: 20px;
+    flex-wrap: wrap;
 }
 
-[data-theme="dark"] .case-study-view-toggle {
-    background: #171a23;
-    border-color: rgba(255, 255, 255, 0.09);
-}
-
-[data-theme="light"] .case-study-view-toggle {
-    background: #ffffff;
-    border-color: rgba(0, 0, 0, 0.08);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-}
-
-.view-toggle-btn {
-    width: 34px;
-    height: 34px;
+.view-all-projects-btn {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    background: transparent;
-    border: 1.5px solid transparent;
-    border-radius: 6px;
-    color: var(--text-secondary);
-    opacity: 0.55;
-    cursor: pointer;
+    gap: 8px;
+    height: 42px;
+    padding: 0 16px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 9px;
+    white-space: nowrap;
+    color: var(--text-primary);
+    background: rgba(var(--accent-rgb), 0.05);
+    border: 1px solid var(--accent-light);
     transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.view-toggle-btn svg {
-    display: block;
-    width: 18px;
-    height: 18px;
+[data-theme="dark"] .view-all-projects-btn {
+    background: #171a23;
+    border-color: rgba(255, 255, 255, 0.12);
 }
 
-.view-toggle-btn:hover {
-    opacity: 0.9;
-    color: var(--text-primary);
-    background: rgba(var(--accent-rgb), 0.06);
+[data-theme="light"] .view-all-projects-btn {
+    background: #ffffff;
+    border-color: rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
-.view-toggle-btn.active {
-    opacity: 1;
-    color: var(--accent-color);
+.view-all-projects-btn:hover {
+    transform: translateY(-2px);
     border-color: var(--accent-color);
-    background: rgba(var(--accent-rgb), 0.08);
+    color: var(--accent-color);
+    background: rgba(var(--accent-rgb), 0.1);
 }
+
 
 /* View switching display rules on desktop */
 .case-study-views-wrapper {
@@ -1323,11 +1312,12 @@ h3 {
 }
 
 @media screen and (min-width: 769px) {
+
     .quick-display-carousel,
     .banner-display-carousel {
         transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-                    transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
-                    filter 0.3s ease;
+            transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+            filter 0.3s ease;
         will-change: opacity, transform, filter;
     }
 
@@ -1383,6 +1373,7 @@ h3 {
             transform: translateY(14px) scale(0.995);
             filter: blur(3px);
         }
+
         100% {
             opacity: 1;
             transform: translateY(0) scale(1);
@@ -1468,98 +1459,112 @@ h3 {
     letter-spacing: -0.01em;
 }
 
-.quick-card-expand-btn,
-.banner-card-minimize-btn {
+/* ========================================================================= */
+/* Case Study Expand & Return Action Buttons (Theme-Comfortable)             */
+/* ========================================================================= */
+.expand-btn,
+.return-btn {
+    position: absolute;
+    z-index: 10;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 50%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     flex-shrink: 0;
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 2px 8px var(--shadow-color);
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+        background-color 0.25s ease,
+        border-color 0.25s ease,
+        color 0.25s ease,
+        box-shadow 0.25s ease;
 }
 
-.quick-card-expand-btn {
-    position: absolute;
+.expand-btn {
     top: 14px;
     right: 14px;
-    z-index: 10;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    border-radius: 50%;
-    background: rgba(15, 17, 23, 0.8);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: #ffffff;
-    opacity: 0.95;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
-[data-theme="dark"] .quick-card-expand-btn,
-[data-theme="light"] .quick-card-expand-btn {
-    background: rgba(15, 17, 23, 0.8);
-    border-color: rgba(255, 255, 255, 0.2);
-    color: #ffffff;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
-}
-
-.banner-card-minimize-btn {
-    position: absolute;
+.return-btn {
     top: 24px;
     right: 24px;
-    z-index: 10;
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border-radius: 6px;
-    background: transparent;
-    border: 1px solid var(--text-secondary);
-    color: var(--text-secondary);
-    opacity: 0.65;
 }
 
-.quick-card-expand-btn svg,
-.banner-card-minimize-btn svg {
+/* Light Theme Styling */
+[data-theme="light"] .expand-btn,
+[data-theme="light"] .return-btn {
+    background: rgba(255, 255, 255, 0.92);
+    border-color: rgba(0, 0, 0, 0.12);
+    color: #1a1a1a;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.10), 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+[data-theme="light"] .expand-btn:hover,
+[data-theme="light"] .return-btn:hover {
+    background: #ffffff;
+    color: var(--accent-color);
+    border-color: var(--accent-color);
+    transform: scale(1.08);
+    box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.26);
+}
+
+[data-theme="light"] .expand-btn:active,
+[data-theme="light"] .return-btn:active {
+    transform: scale(0.95);
+    background: rgba(245, 245, 245, 0.95);
+}
+
+/* Dark Theme Styling */
+[data-theme="dark"] .expand-btn,
+[data-theme="dark"] .return-btn {
+    background: rgba(23, 26, 35, 0.85);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #F8FAFC;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="dark"] .expand-btn:hover,
+[data-theme="dark"] .return-btn:hover {
+    background: rgba(36, 41, 54, 0.95);
+    color: var(--accent-color);
+    border-color: var(--accent-color);
+    transform: scale(1.08);
+    box-shadow: 0 4px 16px rgba(var(--accent-rgb), 0.38);
+}
+
+[data-theme="dark"] .expand-btn:active,
+[data-theme="dark"] .return-btn:active {
+    transform: scale(0.95);
+    background: rgba(23, 26, 35, 0.95);
+}
+
+.expand-btn svg,
+.return-btn svg {
     display: block;
     width: 16px;
     height: 16px;
     stroke: currentColor;
+    stroke-width: 2.2;
     transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.quick-card-expand-btn:hover {
-    opacity: 1;
-    background: rgba(15, 17, 23, 0.95);
-    color: var(--accent-color);
-    border-color: var(--accent-color);
-    transform: scale(1.08);
-    box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.35);
+.expand-btn:hover svg,
+.return-btn:hover svg {
+    transform: scale(1.06);
 }
 
-.banner-card-minimize-btn:hover {
-    opacity: 1;
-    color: var(--accent-color);
-    background: rgba(var(--accent-rgb), 0.08);
-    border-color: rgba(var(--accent-rgb), 0.35);
-    transform: scale(1.08);
-}
-
-.quick-card-expand-btn:hover svg,
-.banner-card-minimize-btn:hover svg {
-    transform: scale(1.05);
-}
-
-.quick-card-expand-btn:active,
-.banner-card-minimize-btn:active {
-    transform: scale(0.95);
-}
-
-.quick-card-expand-btn:focus-visible,
-.banner-card-minimize-btn:focus-visible {
+.expand-btn:focus-visible,
+.return-btn:focus-visible {
     outline: 2px solid var(--accent-color);
     outline-offset: 2px;
-    opacity: 1;
 }
 
 .quick-card-subtitle {
@@ -2613,16 +2618,13 @@ dialog.modal.open .modal-content {
 }
 
 @media screen and (max-width: 768px) {
-    /* Hide Quick Display and View Switcher on mobile (Desktop only feature) */
-    .case-study-view-toggle {
-        display: none !important;
-    }
 
+    /* Hide Quick Display and return button on mobile (Desktop only feature) */
     .quick-display-carousel {
         display: none !important;
     }
 
-    .banner-card-minimize-btn {
+    .return-btn {
         display: none !important;
     }
 
@@ -3463,6 +3465,7 @@ dialog.modal.open .modal-content {
 }
 
 @media (hover: hover) {
+
     [data-tooltip]:hover::after,
     [data-tooltip]:focus-visible::after {
         opacity: 1;
@@ -3709,6 +3712,7 @@ dialog.safari-install-modal.open .safari-install-content {
 
 /* Mobile Responsiveness: Floating sheet docked towards bottom for natural thumb reach */
 @media (max-width: 640px) {
+
     .pwa-install-modal,
     .safari-install-modal {
         align-items: flex-end;
@@ -3810,10 +3814,10 @@ html.motion-hidden .filter-chip:hover,
 html.motion-hidden .tab-btn:hover,
 html.motion-hidden .project-card:hover,
 html.motion-hidden .quick-card:hover,
-html.motion-hidden .quick-card-expand-btn:hover,
-html.motion-hidden .quick-card-expand-btn:active,
-html.motion-hidden .banner-card-minimize-btn:hover,
-html.motion-hidden .banner-card-minimize-btn:active,
+html.motion-hidden .expand-btn:hover,
+html.motion-hidden .expand-btn:active,
+html.motion-hidden .return-btn:hover,
+html.motion-hidden .return-btn:active,
 html.motion-hidden .meta-pill:hover,
 html.motion-hidden .stat-badge:hover,
 html.motion-hidden .skill-category:hover,
@@ -3902,10 +3906,10 @@ html.motion-hidden .process-pulse-ring {
     .tab-btn:hover,
     .project-card:hover,
     .quick-card:hover,
-    .quick-card-expand-btn:hover,
-    .quick-card-expand-btn:active,
-    .banner-card-minimize-btn:hover,
-    .banner-card-minimize-btn:active,
+    .expand-btn:hover,
+    .expand-btn:active,
+    .return-btn:hover,
+    .return-btn:active,
     .meta-pill:hover,
     .stat-badge:hover,
     .skill-category:hover,
