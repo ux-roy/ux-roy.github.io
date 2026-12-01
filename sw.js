@@ -1,9 +1,9 @@
-const CACHE_NAME = 'ux-roy-portfolio-v53';
+const CACHE_NAME = 'ux-roy-portfolio-v54';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './assets/style/style.css?v=52',
-  './assets/script/script.js?v=42',
+  './assets/style/style.css?v=53',
+  './assets/script/script.js?v=44',
   './manifest.json',
   './assets/image/pwa-icon.png',
   './assets/image/pwa-icon.png?v=2',

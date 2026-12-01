@@ -13,6 +13,10 @@
     --font-body: 'Poppins', sans-serif;
     --font-section: 'Lora', serif;
     --bg-text-stroke: rgba(0, 0, 0, 0.05);
+    --topo-line-rgb: 28, 25, 23;
+    --topo-line-alpha: 0.065;
+    --topo-index-alpha: 0.11;
+    --topo-accent-alpha: 0.22;
     --panel-bg: rgba(255, 255, 255, 0.08);
     --shadow-color: rgba(0, 0, 0, 0.12);
     --border-color: rgba(0, 0, 0, 0.10);
@@ -46,6 +50,10 @@
     --cursor-color: #E2723A;
     --cursor-rgb: 226, 114, 58;
     --bg-text-stroke: rgba(255, 255, 255, 0.05);
+    --topo-line-rgb: 226, 232, 240;
+    --topo-line-alpha: 0.06;
+    --topo-index-alpha: 0.105;
+    --topo-accent-alpha: 0.24;
     --panel-bg: rgba(255, 255, 255, 0.08);
     --shadow-color: rgba(0, 0, 0, 0.6);
     --border-color: rgba(255, 255, 255, 0.08);
@@ -277,7 +285,7 @@ html.has-custom-cursor #project-video {
     }
 }
 
-/* Liquid Bubbles Background Canvas */
+/* Topographic Contour Background Canvas */
 .bg-abstract-canvas {
     position: fixed;
     top: 0;

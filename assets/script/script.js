@@ -1065,8 +1065,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
-            if (window.__bgLiquidBubbles && typeof window.__bgLiquidBubbles.stop === 'function') {
-                window.__bgLiquidBubbles.stop();
+            if (window.__bgTopoPattern && typeof window.__bgTopoPattern.stop === 'function') {
+                window.__bgTopoPattern.stop();
             } else if (window.__bgAbstractLines && typeof window.__bgAbstractLines.stop === 'function') {
                 window.__bgAbstractLines.stop();
             }
@@ -1086,8 +1086,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             calmAudio.setEffectEnabled(true, fromUserGesture);
 
-            if (window.__bgLiquidBubbles && typeof window.__bgLiquidBubbles.start === 'function') {
-                window.__bgLiquidBubbles.start();
+            if (window.__bgTopoPattern && typeof window.__bgTopoPattern.start === 'function') {
+                window.__bgTopoPattern.start();
             } else if (window.__bgAbstractLines && typeof window.__bgAbstractLines.start === 'function') {
                 window.__bgAbstractLines.start();
             }
@@ -2055,205 +2055,184 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // -------------------------------------------------------------------------
-    // Liquid Bubbles Background Canvas Animation with Cursor Touch Burst
+    // Topographic Contour Background Canvas Animation (Theme-Adaptive)
     // -------------------------------------------------------------------------
-    const initLiquidBubblesBackground = () => {
+    const initTopographicBackground = () => {
         const canvas = document.getElementById('bg-abstract-canvas');
         if (!canvas) return null;
 
         const ctx = canvas.getContext('2d', { alpha: true });
         if (!ctx) return null;
 
+        // Compact 3D Simplex Noise generator for organic topographic elevation
+        const createSimplex3D = () => {
+            const F3 = 1 / 3;
+            const G3 = 1 / 6;
+            const grad3 = [
+                [1, 1, 0], [-1, 1, 0], [1, -1, 0], [-1, -1, 0],
+                [1, 0, 1], [-1, 0, 1], [1, 0, -1], [-1, 0, -1],
+                [0, 1, 1], [0, -1, 1], [0, 1, -1], [0, -1, -1]
+            ];
+            const p = [
+                151, 160, 137, 91, 90, 15, 131, 13, 201, 95, 96, 53, 194, 233, 7, 225,
+                140, 36, 103, 30, 69, 142, 8, 99, 37, 240, 21, 10, 23, 190, 6, 148,
+                247, 120, 234, 75, 0, 26, 197, 62, 94, 252, 219, 203, 117, 35, 11, 32,
+                57, 177, 33, 88, 237, 149, 56, 87, 174, 20, 125, 136, 171, 168, 68, 175,
+                74, 165, 71, 134, 139, 48, 27, 166, 77, 146, 158, 231, 83, 111, 229, 122,
+                60, 211, 133, 230, 220, 105, 92, 41, 55, 46, 245, 40, 244, 102, 143, 54,
+                65, 25, 63, 161, 1, 216, 80, 73, 209, 76, 132, 187, 208, 89, 18, 169,
+                200, 196, 135, 130, 116, 188, 159, 86, 164, 100, 109, 198, 173, 186, 3, 64,
+                52, 217, 226, 250, 124, 123, 5, 202, 38, 147, 118, 126, 255, 82, 85, 212,
+                207, 206, 59, 227, 47, 16, 58, 17, 182, 189, 28, 42, 223, 183, 170, 213,
+                119, 248, 152, 2, 44, 154, 163, 70, 221, 153, 101, 155, 167, 43, 172, 9,
+                129, 22, 39, 253, 19, 98, 108, 110, 79, 113, 224, 232, 178, 185, 112, 104,
+                218, 246, 97, 228, 251, 34, 242, 193, 238, 210, 144, 12, 191, 179, 162, 241,
+                81, 51, 145, 235, 249, 14, 239, 107, 49, 192, 214, 31, 181, 199, 106, 157,
+                184, 84, 204, 176, 115, 121, 50, 45, 127, 4, 150, 254, 138, 236, 205, 93,
+                222, 114, 67, 29, 24, 72, 243, 141, 128, 195, 78, 66, 215, 61, 156, 180
+            ];
+            const perm = new Uint8Array(512);
+            const permMod12 = new Uint8Array(512);
+            for (let i = 0; i < 512; i++) {
+                perm[i] = p[i & 255];
+                permMod12[i] = perm[i] % 12;
+            }
+
+            return (xin, yin, zin) => {
+                let n0, n1, n2, n3;
+                const s = (xin + yin + zin) * F3;
+                const i = Math.floor(xin + s);
+                const j = Math.floor(yin + s);
+                const k = Math.floor(zin + s);
+                const t = (i + j + k) * G3;
+                const x0 = xin - (i - t);
+                const y0 = yin - (j - t);
+                const z0 = zin - (k - t);
+
+                let i1, j1, k1, i2, j2, k2;
+                if (x0 >= y0) {
+                    if (y0 >= z0) {
+                        i1 = 1; j1 = 0; k1 = 0; i2 = 1; j2 = 1; k2 = 0;
+                    } else if (x0 >= z0) {
+                        i1 = 1; j1 = 0; k1 = 0; i2 = 1; j2 = 0; k2 = 1;
+                    } else {
+                        i1 = 0; j1 = 0; k1 = 1; i2 = 1; j2 = 0; k2 = 1;
+                    }
+                } else {
+                    if (y0 < z0) {
+                        i1 = 0; j1 = 0; k1 = 1; i2 = 0; j2 = 1; k2 = 1;
+                    } else if (x0 < z0) {
+                        i1 = 0; j1 = 1; k1 = 0; i2 = 0; j2 = 1; k2 = 1;
+                    } else {
+                        i1 = 0; j1 = 1; k1 = 0; i2 = 1; j2 = 1; k2 = 0;
+                    }
+                }
+
+                const x1 = x0 - i1 + G3;
+                const y1 = y0 - j1 + G3;
+                const z1 = z0 - k1 + G3;
+                const x2 = x0 - i2 + 2 * G3;
+                const y2 = y0 - j2 + 2 * G3;
+                const z2 = z0 - k2 + 2 * G3;
+                const x3 = x0 - 1 + 3 * G3;
+                const y3 = y0 - 1 + 3 * G3;
+                const z3 = z0 - 1 + 3 * G3;
+
+                const ii = i & 255;
+                const jj = j & 255;
+                const kk = k & 255;
+
+                let t0 = 0.6 - x0 * x0 - y0 * y0 - z0 * z0;
+                if (t0 < 0) n0 = 0;
+                else {
+                    const g0 = grad3[permMod12[ii + perm[jj + perm[kk]]]];
+                    t0 *= t0;
+                    n0 = t0 * t0 * (g0[0] * x0 + g0[1] * y0 + g0[2] * z0);
+                }
+
+                let t1 = 0.6 - x1 * x1 - y1 * y1 - z1 * z1;
+                if (t1 < 0) n1 = 0;
+                else {
+                    const g1 = grad3[permMod12[ii + i1 + perm[jj + j1 + perm[kk + k1]]]];
+                    t1 *= t1;
+                    n1 = t1 * t1 * (g1[0] * x1 + g1[1] * y1 + g1[2] * z1);
+                }
+
+                let t2 = 0.6 - x2 * x2 - y2 * y2 - z2 * z2;
+                if (t2 < 0) n2 = 0;
+                else {
+                    const g2 = grad3[permMod12[ii + i2 + perm[jj + j2 + perm[kk + k2]]]];
+                    t2 *= t2;
+                    n2 = t2 * t2 * (g2[0] * x2 + g2[1] * y2 + g2[2] * z2);
+                }
+
+                let t3 = 0.6 - x3 * x3 - y3 * y3 - z3 * z3;
+                if (t3 < 0) n3 = 0;
+                else {
+                    const g3 = grad3[permMod12[ii + 1 + perm[jj + 1 + perm[kk + 1]]]];
+                    t3 *= t3;
+                    n3 = t3 * t3 * (g3[0] * x3 + g3[1] * y3 + g3[2] * z3);
+                }
+
+                return 32 * (n0 + n1 + n2 + n3);
+            };
+        };
+
+        const simplex3D = createSimplex3D();
+
         let width = 0;
         let height = 0;
         let dpr = 1;
+        let cellSize = 14;
+        let cols = 0;
+        let rows = 0;
+        let field = new Float32Array(0);
+
         let animFrameId = null;
         let isRunning = false;
         let lastTimestamp = 0;
         let time = 0;
 
-        // Pointer tracking for cursor touch & burst
+        // Subtle pointer ripple & scroll parallax state
         const mouse = { x: -1000, y: -1000, active: false };
-        const lastMouse = { x: -1000, y: -1000 };
+        let smoothMouseX = -1000;
+        let smoothMouseY = -1000;
+        let cursorStrength = 0;
         let mouseInactivityTimer = null;
         let scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
         let targetScrollY = scrollY;
 
-        // Theme tracking
-        let isDarkTheme = document.documentElement.getAttribute('data-theme') === 'dark';
-
-        // Web Audio subtle pop synthesis (pleasant, ultra-soft bubble pop)
-        let audioCtx = null;
-        let lastPopSoundTime = 0;
-        const playPopSound = (pitchMultiplier = 1) => {
-            const isMotionHidden = document.documentElement.classList.contains('motion-hidden');
-            if (isMotionHidden) return;
-            const now = performance.now();
-            if (now - lastPopSoundTime < 40) return; // Rate-limit to prevent acoustic crowding
-            lastPopSoundTime = now;
-
-            try {
-                if (!audioCtx) {
-                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                    if (AudioContextClass) {
-                        audioCtx = new AudioContextClass();
-                    }
-                }
-                if (!audioCtx || audioCtx.state !== 'running') return;
-
-                const t = audioCtx.currentTime;
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-
-                const startFreq = (460 + Math.random() * 150) * pitchMultiplier;
-                const endFreq = (120 + Math.random() * 45) * pitchMultiplier;
-
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(startFreq, t);
-                osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t + 0.038);
-
-                gain.gain.setValueAtTime(0.0001, t);
-                gain.gain.linearRampToValueAtTime(0.022, t + 0.004);
-                gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.042);
-
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-
-                osc.start(t);
-                osc.stop(t + 0.045);
-            } catch (err) {
-                // Ignore audio errors gracefully
-            }
+        // Theme palette cache synced with CSS variables
+        let lastThemeAttr = null;
+        let themeColors = {
+            lineRGB: '226, 232, 240',
+            lineAlpha: 0.06,
+            indexAlpha: 0.105,
+            accentRGB: '226, 114, 58',
+            accentAlpha: 0.24
         };
 
-        const tryResumeAudio = () => {
-            if (!audioCtx) {
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (AudioContextClass) {
-                    audioCtx = new AudioContextClass();
-                }
-            }
-            if (audioCtx && audioCtx.state === 'suspended') {
-                audioCtx.resume().catch(() => { });
-            }
-        };
+        const updateTheme = () => {
+            const attr = document.documentElement.getAttribute('data-theme');
+            const isDark = attr === 'dark' || (!attr && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            const styles = getComputedStyle(document.documentElement);
 
-        // Active bubbles and burst effects
-        const bubbles = [];
-        const bursts = [];
-
-        // Helper: distance squared from point (px, py) to line segment (x1, y1) -> (x2, y2)
-        const distToSegmentSq = (px, py, x1, y1, x2, y2) => {
-            const l2 = (x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1);
-            if (l2 === 0) {
-                const dx = px - x1;
-                const dy = py - y1;
-                return dx * dx + dy * dy;
-            }
-            let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
-            t = Math.max(0, Math.min(1, t));
-            const projX = x1 + t * (x2 - x1);
-            const projY = y1 + t * (y2 - y1);
-            const dx = px - projX;
-            const dy = py - projY;
-            return dx * dx + dy * dy;
-        };
-
-        // Create a single bubble
-        const createBubble = (initialY = null) => {
-            const depth = Math.random(); // 0 (far background) to 1 (near foreground)
-            // Bigger orange liquid bubbles: radii from ~18px to 54px
-            const r = 18 + depth * 28 + Math.random() * 8;
-            const x = Math.random() * (width || window.innerWidth || 800);
-            const y = initialY !== null ? initialY : (height + r + Math.random() * 60);
-
-            // Upward drift speed: larger bubbles float with graceful buoyancy
-            const vy = -(0.28 + depth * 0.38 + Math.random() * 0.20);
-            const vx = (Math.random() - 0.5) * 0.25;
-
-            return {
-                x,
-                y,
-                r,
-                baseR: r,
-                vx,
-                vy,
-                depth,
-                // Liquid surface tension wobble properties
-                wobblePhase: Math.random() * Math.PI * 2,
-                wobbleSpeed: 1.6 + Math.random() * 1.6,
-                wobbleAmount: 0.08 + Math.random() * 0.06,
-                seed: Math.random() * Math.PI * 2,
-                // Horizontal sway
-                swayPhase: Math.random() * Math.PI * 2,
-                swaySpeed: 0.5 + Math.random() * 0.7,
-                swayAmp: 0.40 + Math.random() * 0.70,
-                // Touch hit margin
-                touchMargin: 8,
-                // Optical properties
-                opacity: 0.16 + depth * 0.20
+            themeColors = {
+                lineRGB: styles.getPropertyValue('--topo-line-rgb').trim() || (isDark ? '226, 232, 240' : '28, 25, 23'),
+                lineAlpha: parseFloat(styles.getPropertyValue('--topo-line-alpha')) || (isDark ? 0.06 : 0.065),
+                indexAlpha: parseFloat(styles.getPropertyValue('--topo-index-alpha')) || (isDark ? 0.105 : 0.11),
+                accentRGB: styles.getPropertyValue('--accent-rgb').trim() || '226, 114, 58',
+                accentAlpha: parseFloat(styles.getPropertyValue('--topo-accent-alpha')) || (isDark ? 0.24 : 0.22)
             };
+            lastThemeAttr = attr || (isDark ? 'dark' : 'light');
         };
 
-        // Initialize bubble population
-        const setupBubbles = () => {
-            bubbles.length = 0;
-            const area = width * height;
-            // Responsive count for bigger bubbles: between 16 (mobile) and 38 (desktop)
-            const count = Math.max(16, Math.min(38, Math.floor(area / 44000)));
-
-            for (let i = 0; i < count; i++) {
-                // Distribute evenly vertically across canvas on init
-                const initialY = Math.random() * (height + 100);
-                bubbles.push(createBubble(initialY));
-            }
-        };
-
-        // Trigger burst / blast on cursor touch
-        const burstBubble = (b, index) => {
-            // Remove bubble from active list
-            bubbles.splice(index, 1);
-
-            // Generate blast particles (liquid droplets)
-            const particleCount = Math.floor(10 + b.depth * 8); // 10 to 18 droplets
-            const droplets = [];
-            for (let i = 0; i < particleCount; i++) {
-                const angle = (Math.PI * 2 * i) / particleCount + (Math.random() - 0.5) * 0.5;
-                const speed = 2.0 + Math.random() * 4.0 + b.depth * 1.5;
-                droplets.push({
-                    x: b.x,
-                    y: b.y,
-                    vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed,
-                    r: 1.5 + Math.random() * 2.2 * (b.r / 30),
-                    baseR: 1.5 + Math.random() * 2.2 * (b.r / 30),
-                    drag: 0.935,
-                    gravity: 0.06
-                });
-            }
-
-            bursts.push({
-                x: b.x,
-                y: b.y,
-                r: b.r,
-                maxRingR: b.r * (2.1 + Math.random() * 0.4),
-                droplets,
-                duration: 440, // ms
-                elapsed: 0,
-                opacity: b.opacity,
-                depth: b.depth
-            });
-
-            // Trigger soft pleasant bubble pop audio
-            playPopSound(1.1 - b.depth * 0.35);
-
-            // Schedule a new bubble to enter from bottom after a brief natural gap
-            setTimeout(() => {
-                if (isRunning && bubbles.length < 38) {
-                    bubbles.push(createBubble());
-                }
-            }, 120 + Math.random() * 450);
-        };
+        // Evenly spaced contour elevation thresholds matching organic map density
+        const CONTOUR_LEVELS = [
+            -0.78, -0.65, -0.52, -0.39, -0.26, -0.13,
+            0.0,
+            0.13, 0.26, 0.39, 0.52, 0.65, 0.78
+        ];
 
         const resize = () => {
             width = window.innerWidth;
@@ -2265,286 +2244,261 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.setTransform(1, 0, 0, 1, 0, 0);
             ctx.scale(dpr, dpr);
 
-            if (bubbles.length === 0) {
-                setupBubbles();
-            } else {
-                // Ensure proper count if resized between desktop / mobile
-                const area = width * height;
-                const targetCount = Math.max(16, Math.min(38, Math.floor(area / 44000)));
-                while (bubbles.length < targetCount) {
-                    bubbles.push(createBubble(Math.random() * height));
-                }
-                while (bubbles.length > targetCount + 4) {
-                    bubbles.pop();
-                }
-            }
+            cellSize = width < 640 ? 13 : (width > 1600 ? 15 : 14);
+            cols = Math.ceil(width / cellSize) + 2;
+            rows = Math.ceil(height / cellSize) + 2;
+            field = new Float32Array(cols * rows);
 
             if (!isRunning) {
                 render(lastTimestamp || performance.now());
             }
         };
 
-        const updateTheme = () => {
-            const attr = document.documentElement.getAttribute('data-theme');
-            isDarkTheme = attr === 'dark' || (!attr && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        // Linear edge interpolation helper
+        const interpEdge = (a, b, level) => {
+            const denom = b - a;
+            if (Math.abs(denom) < 1e-6) return 0.5;
+            const t = (level - a) / denom;
+            return t < 0 ? 0 : (t > 1 ? 1 : t);
         };
 
-        // Render one full frame
+        // Append Marching Squares segments for a single cell & contour level
+        const traceCellSegments = (x0, y0, size, v0, v1, v2, v3, level) => {
+            const idx =
+                (v0 >= level ? 8 : 0) |
+                (v1 >= level ? 4 : 0) |
+                (v2 >= level ? 2 : 0) |
+                (v3 >= level ? 1 : 0);
+
+            if (idx === 0 || idx === 15) return;
+
+            const x1 = x0 + size;
+            const y1 = y0 + size;
+
+            // Lazy-computed edge intersection points:
+            // 0 = top, 1 = right, 2 = bottom, 3 = left
+            const drawSeg = (eA, eB) => {
+                let ax, ay, bx, by;
+                if (eA === 0) {
+                    ax = x0 + interpEdge(v0, v1, level) * size;
+                    ay = y0;
+                } else if (eA === 1) {
+                    ax = x1;
+                    ay = y0 + interpEdge(v1, v2, level) * size;
+                } else if (eA === 2) {
+                    ax = x0 + interpEdge(v3, v2, level) * size;
+                    ay = y1;
+                } else {
+                    ax = x0;
+                    ay = y0 + interpEdge(v0, v3, level) * size;
+                }
+
+                if (eB === 0) {
+                    bx = x0 + interpEdge(v0, v1, level) * size;
+                    by = y0;
+                } else if (eB === 1) {
+                    bx = x1;
+                    by = y0 + interpEdge(v1, v2, level) * size;
+                } else if (eB === 2) {
+                    bx = x0 + interpEdge(v3, v2, level) * size;
+                    by = y1;
+                } else {
+                    bx = x0;
+                    by = y0 + interpEdge(v0, v3, level) * size;
+                }
+
+                ctx.moveTo(ax, ay);
+                ctx.lineTo(bx, by);
+            };
+
+            switch (idx) {
+                case 1:
+                case 14:
+                    drawSeg(3, 2);
+                    break;
+                case 2:
+                case 13:
+                    drawSeg(2, 1);
+                    break;
+                case 3:
+                case 12:
+                    drawSeg(3, 1);
+                    break;
+                case 4:
+                case 11:
+                    drawSeg(0, 1);
+                    break;
+                case 6:
+                case 9:
+                    drawSeg(0, 2);
+                    break;
+                case 7:
+                case 8:
+                    drawSeg(0, 3);
+                    break;
+                case 5: {
+                    const center = (v0 + v1 + v2 + v3) * 0.25;
+                    if (center >= level) {
+                        drawSeg(0, 3);
+                        drawSeg(2, 1);
+                    } else {
+                        drawSeg(0, 1);
+                        drawSeg(3, 2);
+                    }
+                    break;
+                }
+                case 10: {
+                    const center = (v0 + v1 + v2 + v3) * 0.25;
+                    if (center >= level) {
+                        drawSeg(0, 1);
+                        drawSeg(3, 2);
+                    } else {
+                        drawSeg(0, 3);
+                        drawSeg(2, 1);
+                    }
+                    break;
+                }
+            }
+        };
+
+        const traceRegionContours = (cStart, cEnd, rStart, rEnd, isMajorPass) => {
+            ctx.beginPath();
+            for (let lvlIdx = 0; lvlIdx < CONTOUR_LEVELS.length; lvlIdx++) {
+                const isMajor = (lvlIdx % 3 === 0);
+                if (isMajor !== isMajorPass) continue;
+
+                const level = CONTOUR_LEVELS[lvlIdx];
+                for (let r = rStart; r < rEnd; r++) {
+                    const rowOffset = r * cols;
+                    const nextRowOffset = (r + 1) * cols;
+                    const y0 = r * cellSize;
+
+                    for (let c = cStart; c < cEnd; c++) {
+                        const v0 = field[rowOffset + c];
+                        const v1 = field[rowOffset + c + 1];
+                        const v2 = field[nextRowOffset + c + 1];
+                        const v3 = field[nextRowOffset + c];
+
+                        // Fast min/max rejection before Marching Squares
+                        const minV = Math.min(v0, v1, v2, v3);
+                        if (level < minV) continue;
+                        const maxV = Math.max(v0, v1, v2, v3);
+                        if (level > maxV) continue;
+
+                        traceCellSegments(c * cellSize, y0, cellSize, v0, v1, v2, v3, level);
+                    }
+                }
+            }
+            ctx.stroke();
+        };
+
         const render = (timestamp) => {
             if (lastTimestamp === 0) lastTimestamp = timestamp;
             const delta = Math.min((timestamp - lastTimestamp) / 1000, 0.1);
             lastTimestamp = timestamp;
             time += delta;
 
-            ctx.clearRect(0, 0, width, height);
-
-            // Scroll parallax easing
-            scrollY += (targetScrollY - scrollY) * 0.08;
-            const scrollDelta = (targetScrollY - scrollY) * 0.05;
-
-            // Fetch dynamic accent color from CSS
-            const accentRGB = getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').trim() || '226, 114, 58';
-            const accentLightRGB = getComputedStyle(document.documentElement).getPropertyValue('--accent-light-rgb').trim() || '255, 216, 188';
-
-            // Check collision with cursor path (from lastMouse to mouse)
-            const hasCursor = mouse.active && mouse.x >= -50 && mouse.y >= -50;
-            const checkCollision = hasCursor;
-            const mX = mouse.x;
-            const mY = mouse.y;
-            const lastMX = lastMouse.x >= -50 ? lastMouse.x : mX;
-            const lastMY = lastMouse.y >= -50 ? lastMouse.y : mY;
-
-            // 1. Update and Draw Active Liquid Bubbles
-            for (let i = bubbles.length - 1; i >= 0; i--) {
-                const b = bubbles[i];
-
-                // Position update
-                b.y += b.vy;
-                // Horizontal sinusoidal liquid sway
-                const sway = Math.sin(time * b.swaySpeed + b.swayPhase) * b.swayAmp;
-                b.x += b.vx + sway;
-                // Subtle scroll parallax
-                b.y -= scrollDelta * (0.2 + b.depth * 0.4);
-
-                // Liquid surface tension harmonic wobble
-                const wobble = Math.sin(time * b.wobbleSpeed + b.wobblePhase);
-                const rx = b.r * (1 + wobble * b.wobbleAmount);
-                const ry = b.r * (1 - wobble * b.wobbleAmount);
-
-                // Cursor proximity interaction & blast check
-                let proximityDist = 9999;
-                let touched = false;
-
-                if (checkCollision) {
-                    const hitDistSq = distToSegmentSq(b.x, b.y, lastMX, lastMY, mX, mY);
-                    const touchThreshold = b.r + b.touchMargin;
-
-                    if (hitDistSq <= touchThreshold * touchThreshold) {
-                        touched = true;
-                    } else {
-                        // Proximity elastic deformation
-                        const dx = b.x - mX;
-                        const dy = b.y - mY;
-                        proximityDist = Math.sqrt(dx * dx + dy * dy);
-                        if (proximityDist < b.r + 45) {
-                            // Gentle liquid push-away before contact
-                            const pushForce = (1 - proximityDist / (b.r + 45)) * 1.5;
-                            b.x += (dx / proximityDist) * pushForce;
-                            b.y += (dy / proximityDist) * pushForce;
-                        }
-                    }
-                }
-
-                if (touched) {
-                    burstBubble(b, i);
-                    continue;
-                }
-
-                // If bubble drifted above top viewport, respawn at bottom
-                if (b.y < -b.r - 20) {
-                    bubbles[i] = createBubble();
-                    continue;
-                }
-
-                // Keep horizontal bounds wrapping gracefully
-                if (b.x < -b.r - 10) b.x = width + b.r + 5;
-                if (b.x > width + b.r + 10) b.x = -b.r - 5;
-
-                // --- Draw the Liquid Bubble ---
-                const alpha = b.opacity;
-                ctx.save();
-                ctx.translate(b.x, b.y);
-
-                // Fluid tilt aligned with horizontal sway and drift
-                const tilt = Math.sin(time * b.swaySpeed + b.swayPhase) * 0.12 + (b.vx * 0.35);
-                ctx.rotate(tilt);
-
-                const baseR = b.r;
-                const pointCount = 12;
-                const pts = [];
-                const tWobble = time * b.wobbleSpeed + b.wobblePhase;
-                const wobble1 = b.wobbleAmount;
-                const wobble2 = wobble1 * 0.65;
-                const wobble3 = wobble1 * 0.40;
-
-                // Build organic liquid contour with multi-harmonic surface tension ripples
-                for (let k = 0; k < pointCount; k++) {
-                    const angle = (k / pointCount) * Math.PI * 2;
-                    // Harmonics: 2-lobe surface tension + 3-lobe liquid ripple + 1-lobe buoyancy breathing
-                    const h1 = Math.sin(2 * angle + tWobble) * wobble1;
-                    const h2 = Math.cos(3 * angle - tWobble * 0.85 + b.seed) * wobble2;
-                    const h3 = Math.sin(angle + time * 1.1) * wobble3;
-
-                    let rad = baseR * (1 + h1 + h2 + h3);
-
-                    // Elastic fluid indentation when cursor approaches
-                    if (checkCollision && proximityDist < baseR + 55) {
-                        const worldAngle = angle + tilt;
-                        const ptX = b.x + Math.cos(worldAngle) * rad;
-                        const ptY = b.y + Math.sin(worldAngle) * rad;
-                        const distToCursor = Math.hypot(ptX - mX, ptY - mY);
-                        if (distToCursor < 42) {
-                            const indent = (1 - distToCursor / 42) * (baseR * 0.24);
-                            rad -= indent;
-                        }
-                    }
-
-                    pts.push({
-                        x: Math.cos(angle) * rad,
-                        y: Math.sin(angle) * rad
-                    });
-                }
-
-                // Smooth organic spline contour through midpoints
-                ctx.beginPath();
-                const midX0 = (pts[0].x + pts[pointCount - 1].x) * 0.5;
-                const midY0 = (pts[0].y + pts[pointCount - 1].y) * 0.5;
-                ctx.moveTo(midX0, midY0);
-                for (let p = 0; p < pointCount; p++) {
-                    const next = pts[(p + 1) % pointCount];
-                    const midX = (pts[p].x + next.x) * 0.5;
-                    const midY = (pts[p].y + next.y) * 0.5;
-                    ctx.quadraticCurveTo(pts[p].x, pts[p].y, midX, midY);
-                }
-                ctx.closePath();
-
-                // Liquid Body - Soft Translucent Radial Gradient (Unified Subtle Brand Palette with accent-light #ffd8bc)
-                const dotColorRGB = accentLightRGB;
-                const grad = ctx.createRadialGradient(-baseR * 0.25, -baseR * 0.25, baseR * 0.06, 0, 0, baseR);
-                if (isDarkTheme) {
-                    grad.addColorStop(0, `rgba(${dotColorRGB}, ${0.04 * alpha})`);
-                    grad.addColorStop(0.70, `rgba(${accentRGB}, ${0.08 * alpha})`);
-                    grad.addColorStop(1, `rgba(${accentRGB}, ${0.18 * alpha})`);
-                } else {
-                    grad.addColorStop(0, `rgba(${dotColorRGB}, ${0.06 * alpha})`);
-                    grad.addColorStop(0.70, `rgba(${accentRGB}, ${0.06 * alpha})`);
-                    grad.addColorStop(1, `rgba(${accentRGB}, ${0.16 * alpha})`);
-                }
-                ctx.fillStyle = grad;
-                ctx.fill();
-
-                // Fluid Outer Membrane (Surface tension boundary stroke)
-                ctx.lineWidth = Math.max(0.8, 1.0 + b.depth * 0.6);
-                ctx.strokeStyle = isDarkTheme
-                    ? `rgba(${accentRGB}, ${0.25 * alpha})`
-                    : `rgba(${accentRGB}, ${0.20 * alpha})`;
-                ctx.stroke();
-
-                // Specular sheen inside bubbles matched to accent-light: #ffd8bc (RGB 255, 216, 188)
-                const specX = -baseR * 0.30;
-                const specY = -baseR * 0.30;
-                const specR = baseR * 0.30;
-                const specGrad = ctx.createRadialGradient(specX, specY, 0, specX, specY, specR);
-                specGrad.addColorStop(0, `rgba(${dotColorRGB}, ${0.60 * alpha})`);
-                specGrad.addColorStop(0.50, `rgba(${dotColorRGB}, ${0.20 * alpha})`);
-                specGrad.addColorStop(1, `rgba(${dotColorRGB}, 0)`);
-
-                ctx.beginPath();
-                ctx.arc(specX, specY, specR, 0, Math.PI * 2);
-                ctx.fillStyle = specGrad;
-                ctx.fill();
-
-                // Crisp micro-pinpoint gleam / dot inside bubble matched to accent-light: #ffd8bc
-                ctx.beginPath();
-                ctx.arc(specX * 1.05, specY * 1.05, Math.max(1.0, baseR * 0.05), 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(${dotColorRGB}, ${0.80 * alpha})`;
-                ctx.fill();
-
-                ctx.restore();
+            // Keep theme colors synced immediately even during View Transitions
+            const currentThemeAttr = document.documentElement.getAttribute('data-theme') || 'dark';
+            if (currentThemeAttr !== lastThemeAttr) {
+                updateTheme();
             }
 
-            // Update lastMouse tracking
-            lastMouse.x = mX;
-            lastMouse.y = mY;
+            // Smooth scroll parallax
+            scrollY += (targetScrollY - scrollY) * 0.08;
 
-            // 2. Update and Draw Burst Effects (Shockwave, Droplets, Pop Flash)
-            const deltaMs = delta * 1000;
-            for (let j = bursts.length - 1; j >= 0; j--) {
-                const burst = bursts[j];
-                burst.elapsed += deltaMs;
-                const progress = Math.min(1, burst.elapsed / burst.duration);
-
-                if (progress >= 1) {
-                    bursts.splice(j, 1);
-                    continue;
+            // Smooth cursor ripple easing
+            const targetStrength = mouse.active ? 1 : 0;
+            cursorStrength += (targetStrength - cursorStrength) * (mouse.active ? 0.14 : 0.05);
+            if (mouse.active) {
+                if (smoothMouseX < -500) {
+                    smoothMouseX = mouse.x;
+                    smoothMouseY = mouse.y;
+                } else {
+                    smoothMouseX += (mouse.x - smoothMouseX) * 0.18;
+                    smoothMouseY += (mouse.y - smoothMouseY) * 0.18;
                 }
+            }
 
-                ctx.save();
+            const hasCursorEffect = cursorStrength > 0.015 && smoothMouseX > -300 && smoothMouseY > -300;
+            const cursorRadius = 210;
+            const cursorRadiusSq = cursorRadius * cursorRadius;
 
-                // A. Instant pop flash at burst center (matched to accent-light #ffd8bc)
-                const burstDotRGB = accentLightRGB;
-                if (progress < 0.25) {
-                    const flashProgress = progress / 0.25;
-                    const flashOpacity = (1 - flashProgress) * 0.35 * burst.opacity;
-                    const flashRadius = burst.r * (1 + flashProgress * 0.8);
-                    const flashGrad = ctx.createRadialGradient(burst.x, burst.y, 0, burst.x, burst.y, flashRadius);
-                    flashGrad.addColorStop(0, `rgba(${burstDotRGB}, ${flashOpacity})`);
-                    flashGrad.addColorStop(1, `rgba(${accentRGB}, 0)`);
+            // Evaluate smooth domain-warped elevation heightfield
+            const scale = 0.0029;
+            const driftX = time * 0.022;
+            const driftY = time * 0.012 + scrollY * 0.00055;
+            const zTime = time * 0.052;
+            const warpZ = zTime * 0.65;
 
-                    ctx.beginPath();
-                    ctx.arc(burst.x, burst.y, flashRadius, 0, Math.PI * 2);
-                    ctx.fillStyle = flashGrad;
-                    ctx.fill();
-                }
+            for (let r = 0; r < rows; r++) {
+                const py = r * cellSize;
+                const ny = py * scale + driftY;
+                const rowOffset = r * cols;
+                const dy = py - smoothMouseY;
+                const dySq = dy * dy;
+                const withinY = hasCursorEffect && dySq < cursorRadiusSq;
 
-                // B. Expanding Brand Liquid Shockwave Ring (soft opacity)
-                const ringEase = 1 - Math.pow(1 - progress, 2); // easeOutQuad
-                const currentRingR = burst.r + (burst.maxRingR - burst.r) * ringEase;
-                const ringOpacity = (1 - progress) * 0.35 * burst.opacity;
-                const ringWidth = Math.max(0.5, (1 - progress) * 1.8);
+                for (let c = 0; c < cols; c++) {
+                    const px = c * cellSize;
+                    const nx = px * scale + driftX;
 
-                ctx.beginPath();
-                ctx.arc(burst.x, burst.y, currentRingR, 0, Math.PI * 2);
-                ctx.strokeStyle = `rgba(${accentRGB}, ${ringOpacity})`;
-                ctx.lineWidth = ringWidth;
-                ctx.stroke();
+                    // Domain warp produces smooth curving ridges & concentric organic islands
+                    const warpX = simplex3D(nx * 0.62 + 3.1, ny * 0.62 + 7.4, warpZ) * 0.42;
+                    const warpY = simplex3D(nx * 0.62 - 5.2, ny * 0.62 + 1.9, warpZ + 11.7) * 0.42;
+                    let val = simplex3D(nx + warpX, ny + warpY, zTime);
 
-                // C. Liquid Droplets Splashing Outward
-                for (let k = 0; k < burst.droplets.length; k++) {
-                    const d = burst.droplets[k];
-                    d.x += d.vx;
-                    d.y += d.vy;
-                    d.vx *= d.drag;
-                    d.vy = d.vy * d.drag + d.gravity;
-
-                    const dropR = Math.max(0.4, d.baseR * (1 - progress * 0.65));
-                    const dropAlpha = (1 - progress) * burst.opacity * 0.50;
-
-                    ctx.beginPath();
-                    ctx.arc(d.x, d.y, dropR, 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(${accentRGB}, ${dropAlpha})`;
-                    ctx.fill();
-
-                    // Tiny droplet glint matched to accent-light #ffd8bc
-                    if (dropR > 1.0) {
-                        ctx.beginPath();
-                        ctx.arc(d.x - dropR * 0.3, d.y - dropR * 0.3, dropR * 0.35, 0, Math.PI * 2);
-                        ctx.fillStyle = `rgba(${burstDotRGB}, ${dropAlpha * 0.75})`;
-                        ctx.fill();
+                    if (withinY) {
+                        const dx = px - smoothMouseX;
+                        const dSq = dx * dx + dySq;
+                        if (dSq < cursorRadiusSq) {
+                            val += cursorStrength * 0.22 * Math.exp(-dSq / 7800);
+                        }
                     }
-                }
 
-                ctx.restore();
+                    field[rowOffset + c] = val;
+                }
+            }
+
+            ctx.clearRect(0, 0, width, height);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            const cMax = cols - 1;
+            const rMax = rows - 1;
+
+            // 1. Minor contour lines
+            ctx.lineWidth = 1.0;
+            ctx.strokeStyle = `rgba(${themeColors.lineRGB}, ${themeColors.lineAlpha})`;
+            traceRegionContours(0, cMax, 0, rMax, false);
+
+            // 2. Major index contour lines
+            ctx.lineWidth = 1.25;
+            ctx.strokeStyle = `rgba(${themeColors.lineRGB}, ${themeColors.indexAlpha})`;
+            traceRegionContours(0, cMax, 0, rMax, true);
+
+            // 3. Subtle localized accent highlight around active pointer
+            if (hasCursorEffect) {
+                const cStart = Math.max(0, Math.floor((smoothMouseX - cursorRadius) / cellSize));
+                const cEnd = Math.min(cMax, Math.ceil((smoothMouseX + cursorRadius) / cellSize));
+                const rStart = Math.max(0, Math.floor((smoothMouseY - cursorRadius) / cellSize));
+                const rEnd = Math.min(rMax, Math.ceil((smoothMouseY + cursorRadius) / cellSize));
+
+                if (cEnd > cStart && rEnd > rStart) {
+                    const accentGrad = ctx.createRadialGradient(
+                        smoothMouseX, smoothMouseY, 0,
+                        smoothMouseX, smoothMouseY, cursorRadius
+                    );
+                    const peakAlpha = themeColors.accentAlpha * cursorStrength;
+                    accentGrad.addColorStop(0, `rgba(${themeColors.accentRGB}, ${peakAlpha})`);
+                    accentGrad.addColorStop(0.55, `rgba(${themeColors.accentRGB}, ${peakAlpha * 0.4})`);
+                    accentGrad.addColorStop(1, `rgba(${themeColors.accentRGB}, 0)`);
+
+                    ctx.lineWidth = 1.25;
+                    ctx.strokeStyle = accentGrad;
+                    traceRegionContours(cStart, cEnd, rStart, rEnd, false);
+                    traceRegionContours(cStart, cEnd, rStart, rEnd, true);
+                }
             }
         };
 
@@ -2580,27 +2534,14 @@ document.addEventListener('DOMContentLoaded', () => {
             mouse.y = e.clientY;
             mouse.active = true;
 
-            tryResumeAudio();
-
             if (mouseInactivityTimer) clearTimeout(mouseInactivityTimer);
             mouseInactivityTimer = setTimeout(() => {
                 mouse.active = false;
             }, 3000);
         };
 
-        const onPointerDown = (e) => {
-            mouse.x = e.clientX;
-            mouse.y = e.clientY;
-            mouse.active = true;
-            tryResumeAudio();
-        };
-
         const onPointerLeave = () => {
             mouse.active = false;
-            mouse.x = -1000;
-            mouse.y = -1000;
-            lastMouse.x = -1000;
-            lastMouse.y = -1000;
         };
 
         const onScroll = () => {
@@ -2634,9 +2575,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         window.addEventListener('resize', onResize, { passive: true });
         window.addEventListener('pointermove', onPointerMove, { passive: true });
-        window.addEventListener('pointerdown', onPointerDown, { passive: true });
         window.addEventListener('pointerleave', onPointerLeave, { passive: true });
-        window.addEventListener('pointerup', onPointerLeave, { passive: true });
         window.addEventListener('scroll', onScroll, { passive: true });
         document.addEventListener('visibilitychange', onVisibilityChange);
 
@@ -2674,13 +2613,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const controller = { start, stop, resize, render };
-        window.__bgLiquidBubbles = controller;
+        window.__bgTopoPattern = controller;
         window.__bgAbstractLines = controller; // For backward compatibility with existing toggle hooks
         return controller;
     };
 
-    // Initialize background liquid bubbles canvas animation
-    initLiquidBubblesBackground();
+    // Initialize background topographic contour canvas animation
+    initTopographicBackground();
 
 });
 
