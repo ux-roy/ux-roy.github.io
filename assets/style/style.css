@@ -1506,11 +1506,11 @@ h3 {
 
 .quick-card-title {
     font-family: var(--font-heading);
-    font-size: 1.3rem;
+    font-size: 1.5rem;
     font-weight: 600;
     color: var(--text-primary);
     line-height: 1;
-    letter-spacing: -0.01em;
+    letter-spacing: 0em;
 }
 
 /* ========================================================================= */
@@ -1623,11 +1623,11 @@ h3 {
 
 .quick-card-subtitle {
     font-family: var(--font-body);
-    font-size: 1rem;
-    font-weight: 600;
+    font-size: 1.2rem;
+    font-weight: 500;
     color: var(--accent-color);
     margin-bottom: 10px;
-    line-height: 1.35;
+    line-height: 1.1;
 }
 
 [data-theme="dark"] .quick-card-subtitle {
@@ -1650,8 +1650,8 @@ h3 {
 
 .quick-card-desc {
     font-family: var(--font-body);
-    font-size: 0.9rem;
-    line-height: 1.6;
+    font-size: 1rem;
+    line-height: 1.7;
     color: var(--text-secondary);
     margin-bottom: 8px;
     flex-grow: 1;
@@ -1799,7 +1799,7 @@ h3 {
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 100px;
     font-family: var(--font-body);
-    font-size: 0.82rem;
+    font-size: 1rem;
     font-weight: 500;
     color: var(--text-secondary);
     letter-spacing: 0.3px;
