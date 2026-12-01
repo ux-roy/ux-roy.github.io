@@ -2206,10 +2206,10 @@ document.addEventListener('DOMContentLoaded', () => {
         let lastThemeAttr = null;
         let themeColors = {
             lineRGB: '226, 232, 240',
-            lineAlpha: 0.06,
-            indexAlpha: 0.105,
+            lineAlpha: 0.03,
+            indexAlpha: 0.052,
             accentRGB: '226, 114, 58',
-            accentAlpha: 0.24
+            accentAlpha: 0.12
         };
 
         const updateTheme = () => {
@@ -2219,10 +2219,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             themeColors = {
                 lineRGB: styles.getPropertyValue('--topo-line-rgb').trim() || (isDark ? '226, 232, 240' : '28, 25, 23'),
-                lineAlpha: parseFloat(styles.getPropertyValue('--topo-line-alpha')) || (isDark ? 0.06 : 0.065),
-                indexAlpha: parseFloat(styles.getPropertyValue('--topo-index-alpha')) || (isDark ? 0.105 : 0.11),
+                lineAlpha: parseFloat(styles.getPropertyValue('--topo-line-alpha')) || (isDark ? 0.03 : 0.032),
+                indexAlpha: parseFloat(styles.getPropertyValue('--topo-index-alpha')) || (isDark ? 0.052 : 0.055),
                 accentRGB: styles.getPropertyValue('--accent-rgb').trim() || '226, 114, 58',
-                accentAlpha: parseFloat(styles.getPropertyValue('--topo-accent-alpha')) || (isDark ? 0.24 : 0.22)
+                accentAlpha: parseFloat(styles.getPropertyValue('--topo-accent-alpha')) || 0.12
             };
             lastThemeAttr = attr || (isDark ? 'dark' : 'light');
         };

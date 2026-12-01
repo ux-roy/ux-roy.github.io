@@ -14,9 +14,10 @@
     --font-section: 'Lora', serif;
     --bg-text-stroke: rgba(0, 0, 0, 0.05);
     --topo-line-rgb: 28, 25, 23;
-    --topo-line-alpha: 0.065;
-    --topo-index-alpha: 0.11;
-    --topo-accent-alpha: 0.22;
+    --topo-line-alpha: 0.032;
+    --topo-index-alpha: 0.055;
+    --topo-accent-alpha: 0.12;
+    --text-backdrop-bg: rgba(252, 251, 245, 0.74);
     --panel-bg: rgba(255, 255, 255, 0.08);
     --shadow-color: rgba(0, 0, 0, 0.12);
     --border-color: rgba(0, 0, 0, 0.10);
@@ -51,9 +52,10 @@
     --cursor-rgb: 226, 114, 58;
     --bg-text-stroke: rgba(255, 255, 255, 0.05);
     --topo-line-rgb: 226, 232, 240;
-    --topo-line-alpha: 0.06;
-    --topo-index-alpha: 0.105;
-    --topo-accent-alpha: 0.24;
+    --topo-line-alpha: 0.03;
+    --topo-index-alpha: 0.052;
+    --topo-accent-alpha: 0.12;
+    --text-backdrop-bg: rgba(21, 25, 34, 0.74);
     --panel-bg: rgba(255, 255, 255, 0.08);
     --shadow-color: rgba(0, 0, 0, 0.6);
     --border-color: rgba(255, 255, 255, 0.08);
@@ -303,6 +305,71 @@ html.has-custom-cursor #project-video {
 html.motion-hidden .bg-abstract-canvas {
     opacity: 0;
     visibility: hidden;
+}
+
+/* Soft Feathered Blurred Backdrop Behind Text Over Animated Background */
+.hero-text,
+.section-title,
+.employment-column,
+.education-column,
+.skill-category,
+.contact-layout {
+    position: relative;
+    z-index: 1;
+}
+
+.hero-text {
+    z-index: 2;
+}
+
+.section-title {
+    align-self: flex-start;
+}
+
+.hero-text::before,
+.section-title::before,
+.employment-column::before,
+.education-column::before,
+.skill-category::before,
+.contact-layout::before,
+.footer-text::before {
+    content: '';
+    position: absolute;
+    inset: -20px -28px;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: 36px;
+    background: var(--text-backdrop-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    -webkit-mask-image: radial-gradient(ellipse 90% 86% at 50% 50%, #000 54%, rgba(0, 0, 0, 0.65) 76%, transparent 100%);
+    mask-image: radial-gradient(ellipse 90% 86% at 50% 50%, #000 54%, rgba(0, 0, 0, 0.65) 76%, transparent 100%);
+}
+
+.section-title::before,
+.footer-text::before {
+    inset: -12px -22px;
+    border-radius: 28px;
+}
+
+.contact-layout::before {
+    inset: -24px -36px;
+}
+
+@media screen and (max-width: 768px) {
+    .hero-text::before,
+    .employment-column::before,
+    .education-column::before,
+    .skill-category::before,
+    .contact-layout::before {
+        inset: -12px -14px;
+        border-radius: 24px;
+    }
+
+    .section-title::before,
+    .footer-text::before {
+        inset: -8px -14px;
+    }
 }
 
 .floating-header {
