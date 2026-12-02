@@ -1323,9 +1323,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 180);
     };
 
-    // Quick Card Expand to Banner View Buttons
-    const expandBtns = document.querySelectorAll('.expand-btn');
-    expandBtns.forEach(btn => {
+    // Quick Card More Details to Banner View Buttons
+    const moreDetailsBtns = document.querySelectorAll('.more-details-btn');
+    moreDetailsBtns.forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
             const projectIndex = parseInt(btn.getAttribute('data-project-index'), 10);
@@ -1335,8 +1335,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Banner Card Return to Quick Cards View Buttons
-    const returnBtns = document.querySelectorAll('.return-btn');
+    // Banner Card Return Back to Quick Cards View Buttons
+    const returnBtns = document.querySelectorAll('.return-back-btn');
     returnBtns.forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -1507,7 +1507,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         // Event Delegation for Hover Target Detection (with safety type checks - video excluded so custom cursor stays visible)
-        const interactiveSelector = 'a, button, input, textarea, select, [role="button"], .process-hotspot, .process-node, .logo-trigger, .logo-link, .hamburger-menu, .menu-item, .panel-link, .mobile-nav-btn, .btn-outline, .open-project-modal, .nav-btn, .expand-btn, .return-btn, .contact-value, .social-icon-btn, .pwa-install, .back-to-top, .tab-btn, .filter-chip, .btn, .nav-link, .close-modal, .safari-install-close, .pwa-install-close, .pwa-btn-dismiss, .pwa-btn-install';
+        const interactiveSelector = 'a, button, input, textarea, select, [role="button"], .process-hotspot, .process-node, .logo-trigger, .logo-link, .hamburger-menu, .menu-item, .panel-link, .mobile-nav-btn, .btn-outline, .open-project-modal, .more-details-btn, .return-back-btn, .nav-btn, .contact-value, .social-icon-btn, .pwa-install, .back-to-top, .tab-btn, .filter-chip, .btn, .nav-link, .close-modal, .safari-install-close, .pwa-install-close, .pwa-btn-dismiss, .pwa-btn-install';
 
         const handlePointerMove = (e) => {
             mouseX = e.clientX;
