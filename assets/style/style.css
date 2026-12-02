@@ -1982,6 +1982,10 @@ h3 {
     transform: scale(0.97);
 }
 
+.project-actions .banner-watch-video-btn {
+    display: none;
+}
+
 .carousel-controls {
     position: relative;
     margin: 20px auto 0 auto;
@@ -2598,6 +2602,10 @@ dialog.modal.open .modal-content {
     /* Hide Quick Display and return button on mobile (Desktop only feature) */
     .quick-display-carousel {
         display: none !important;
+    }
+
+    .project-actions .banner-watch-video-btn {
+        display: inline-flex;
     }
 
     .return-back-btn {
