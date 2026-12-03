@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" class="motion-hidden">
+
+<head>
+    <!-- --------------------------------------------------------------------- -->
+    <!-- Essential Metadata Tags                                               -->
+    <!-- --------------------------------------------------------------------- -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Case Study Details ✦ Suman Kanti Roy</title>
+    <meta name="description"
+        content="In-depth product design case studies and UX insights by Suman Kanti Roy across retail, spatial AR, AI automation, healthtech, mobility, and social platforms.">
+    <link rel="canonical" href="https://ux-roy.github.io/details.html">
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- Internet Security Policy                                              -->
+    <!-- --------------------------------------------------------------------- -->
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; frame-src https://embed.figma.com https://xd.adobe.com; connect-src 'self' https://www.google-analytics.com https://stats.g.doubleclick.net;">
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- Favicon & Website Icons                                               -->
+    <!-- --------------------------------------------------------------------- -->
+    <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg?v=2">
+    <link rel="icon" type="image/png" sizes="512x512" href="assets/image/pwa-icon.png?v=2">
+    <link rel="apple-touch-icon" href="assets/image/pwa-icon.png?v=2">
+    <link rel="manifest" href="manifest.json">
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- PWA & Mobile Web App                                                  -->
+    <!-- --------------------------------------------------------------------- -->
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#151922">
+    <meta name="apple-mobile-web-app-title" content="SKR">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <script>
+        try {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            const isDark = savedTheme === 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+            if (colorSchemeMeta) colorSchemeMeta.content = isDark ? 'dark' : 'light';
+            const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+            if (themeColorMeta) themeColorMeta.content = isDark ? '#151922' : '#fcfbf5';
+            const statusBarMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+            if (statusBarMeta) statusBarMeta.content = isDark ? 'black-translucent' : 'default';
+        } catch {
+            // Ignore storage errors when site data is restricted
+        }
+
+        try {
+            if (sessionStorage.getItem('vt_fallback_enter') === 'forward') {
+                sessionStorage.removeItem('vt_fallback_enter');
+                document.documentElement.classList.add('page-fallback-enter');
+                window.addEventListener('animationend', (ev) => {
+                    if (ev.animationName === 'page-fallback-slide-in') {
+                        document.documentElement.classList.remove('page-fallback-enter');
+                    }
+                }, { once: true });
+            }
+        } catch {
+            // Ignore storage errors
+        }
+
+        window.addEventListener('pagereveal', (e) => {
+            if (!e.viewTransition) return;
+            let motionDisabled = false;
+            try {
+                motionDisabled = localStorage.getItem('animation_hidden') === 'true';
+            } catch {
+                // Ignore storage errors
+            }
+            if (motionDisabled || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+                e.viewTransition.skipTransition();
+                return;
+            }
+
+            let navDir = '';
+            try {
+                navDir = sessionStorage.getItem('vt_nav') || '';
+                sessionStorage.removeItem('vt_nav');
+            } catch {
+                // Ignore storage errors
+            }
+
+            const fromUrl = window.navigation?.activation?.from?.url || document.referrer || '';
+            if (navDir === 'forward' || (fromUrl && !/details\.html/i.test(fromUrl))) {
+                document.documentElement.classList.add('vt-nav-forward');
+                e.viewTransition.finished.finally(() => {
+                    document.documentElement.classList.remove('vt-nav-forward');
+                });
+            }
+        });
+    </script>
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- Open Graph Social Media                                               -->
+    <!-- --------------------------------------------------------------------- -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://ux-roy.github.io/details.html">
+    <meta property="og:title" content="Case Study Details ✦ Suman Kanti Roy">
+    <meta property="og:description"
+        content="Full UX insights, problem framing, research findings, design decisions, and measurable product impact.">
+    <meta property="og:image" content="https://ux-roy.github.io/assets/image/cover-1.webp">
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- Fonts Performance Preconnects                                         -->
+    <!-- --------------------------------------------------------------------- -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700;800&family=Fraunces:opsz,wght@9..144,300;400;500;600;700;800&family=Lora:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- Site Stylesheets                                                      -->
+    <!-- --------------------------------------------------------------------- -->
+    <link rel="stylesheet" href="assets/style/style.css?v=70">
+    <link rel="stylesheet" href="assets/style/details.css?v=14">
+    <link rel="expect" href="#insights-article" blocking="render">
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- Analytics & Tracking (Google Tag)                                     -->
+    <!-- --------------------------------------------------------------------- -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-75585JRV2G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-75585JRV2G');
+    </script>
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- Local System Scripts (Deferred)                                       -->
+    <!-- --------------------------------------------------------------------- -->
+    <script src="assets/script/script.js?v=48" defer></script>
+    <script src="assets/script/details.js?v=6" defer></script>
+</head>
+
+<body class="details-page">
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- Key Topographic Animation                                             -->
+    <!-- --------------------------------------------------------------------- -->
+    <canvas id="bg-abstract-canvas" class="bg-abstract-canvas" aria-hidden="true"></canvas>
+
+    <a href="#study-insights" class="skip-link visually-hidden">Skip to case study insights</a>
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- Back to Portfolio                                                     -->
+    <!-- --------------------------------------------------------------------- -->
+    <header class="floating-header">
+        <nav class="details-top-pill" aria-label="Portfolio Return">
+            <a href="index.html#works" class="details-back-link banner-return-icon-btn" aria-label="Back to Portfolio"
+                title="Back to Portfolio">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 14 4 9l5-5" />
+                    <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />
+                </svg>
+                <span class="banner-return-label">Back to Portfolio</span>
+            </a>
+        </nav>
+    </header>
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- Two-Column Contents                                                   -->
+    <!-- --------------------------------------------------------------------- -->
+    <div class="details-shell">
+
+        <!-- Sticky Navigation Panel -->
+        <aside class="studies-sidebar" aria-label="Portfolio Navigation">
+            <div class="studies-sidebar-inner">
+                <div class="sidebar-brand-bar">
+                    <a href="index.html" class="sidebar-logo-link" aria-label="Suman Kanti Roy - Back to Home">
+                        <svg width="147" height="57" viewBox="0 0 147 57" fill="none" xmlns="http://www.w3.org/2000/svg"
+                            class="sidebar-logo" aria-hidden="true">
+                            <path
+                                d="M126.483 19.846H98.758V54L67 28.7184L94.3086 3H124.342C135.639 3 144 8.19529 144 18.985C144 31.5296 134.956 34.5483 125.974 34.5483H114.164C114.164 34.5483 144 31.5 144 54"
+                                stroke="#E2723A" stroke-width="6" stroke-miterlimit="1.5" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                            <path
+                                d="M29 36L21.5655 36.2619C9.5 36.2619 3 29.0378 3 19.5C3 10.502 8.5 3.50195 21.5655 3H57V54"
+                                stroke="#E2723A" stroke-width="6" stroke-miterlimit="1.5" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                            <path
+                                d="M3 54.002H10H29.5C38.6127 54.002 46 46.6147 46 37.502C46 28.3893 38.6127 21.002 29.5 21.002H20"
+                                stroke="#E2723A" stroke-width="6" stroke-miterlimit="1.5" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                        </svg>
+                    </a>
+                    <div class="sidebar-utility-actions">
+                        <button type="button" class="sidebar-icon-btn" id="theme-toggle" aria-label="Toggle color theme"
+                            title="Toggle color theme">
+                            <span class="menu-item-icon">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon"
+                                    aria-hidden="true">
+                                    <circle cx="12" cy="12" r="5"></circle>
+                                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                                </svg>
+                            </span>
+                        </button>
+                        <button type="button" class="sidebar-icon-btn" id="animation-toggle"
+                            aria-label="Toggle motion effect" title="Toggle motion effect">
+                            <span class="menu-item-icon">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon"
+                                    aria-hidden="true">
+                                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                                </svg>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="sidebar-accordions">
+                    <details class="sidebar-group" open>
+                        <summary class="sidebar-group-trigger">
+                            <span class="sidebar-group-label">
+                                <span class="sidebar-group-title">Case Study</span>
+                            </span>
+                            <svg class="sidebar-group-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                aria-hidden="true">
+                                <path d="m6 9 6 6 6-6" />
+                            </svg>
+                        </summary>
+                        <div class="sidebar-group-body">
+                            <nav aria-label="Case Study">
+                                <ul class="studies-nav-list" id="studies-nav-list" role="list">
+                                    <li>
+                                        <a href="details.html?study=omni-p3" class="study-nav-item active"
+                                            data-study="omni-p3" aria-current="true">
+                                            <span class="study-nav-index">01</span>
+                                            <span class="study-nav-meta">
+                                                <span class="study-nav-title">Omni P3</span>
+                                                <span class="study-nav-domain">Retail Warehouse</span>
+                                            </span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="details.html?study=printar" class="study-nav-item"
+                                            data-study="printar">
+                                            <span class="study-nav-index">02</span>
+                                            <span class="study-nav-meta">
+                                                <span class="study-nav-title">PrintAR</span>
+                                                <span class="study-nav-domain">Spatial AR Platform</span>
+                                            </span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="details.html?study=syncopus" class="study-nav-item"
+                                            data-study="syncopus">
+                                            <span class="study-nav-index">03</span>
+                                            <span class="study-nav-meta">
+                                                <span class="study-nav-title">SyncOpus</span>
+                                                <span class="study-nav-domain">AI Task Automation</span>
+                                            </span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="details.html?study=continuum" class="study-nav-item"
+                                            data-study="continuum">
+                                            <span class="study-nav-index">04</span>
+                                            <span class="study-nav-meta">
+                                                <span class="study-nav-title">Continuum</span>
+                                                <span class="study-nav-domain">Clinical Lab Integrity</span>
+                                            </span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="details.html?study=velocare" class="study-nav-item"
+                                            data-study="velocare">
+                                            <span class="study-nav-index">05</span>
+                                            <span class="study-nav-meta">
+                                                <span class="study-nav-title">VeloCare</span>
+                                                <span class="study-nav-domain">Connected Autotech</span>
+                                            </span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="details.html?study=hype-and-vibe" class="study-nav-item"
+                                            data-study="hype-and-vibe">
+                                            <span class="study-nav-index">06</span>
+                                            <span class="study-nav-meta">
+                                                <span class="study-nav-title">Hype &amp; Vibe</span>
+                                                <span class="study-nav-domain">Intentional Social</span>
+                                            </span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+                    </details>
+                </div>
+
+                <div class="sidebar-footer-note">
+                    <a href="index.html#contact" class="sidebar-contact-link">
+                        <span>Let's Connect</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 12h14" />
+                            <path d="m12 5 7 7-7 7" />
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Detail Insights Canvas -->
+        <main class="insights-main" id="study-insights" tabindex="-1">
+            <div class="sr-only visually-hidden" id="study-live-region" aria-live="polite" aria-atomic="true"></div>
+
+            <article class="insights-article" id="insights-article">
+
+                <!-- 1. Meta Header & Action -->
+                <header class="insight-hero">
+                    <div class="insight-topbar">
+                        <div class="insight-breadcrumb">
+                            <span class="insight-index-pill" id="insight-index">01 / 06</span>
+                            <div class="insight-tags" id="insight-tags">
+                                <span class="meta-pill">Retail Operations</span>
+                                <span class="meta-pill">Inventory Automation</span>
+                            </div>
+                        </div>
+                        <div class="insight-hero-actions">
+                            <button type="button" class="btn-outline open-project-modal" id="insight-watch-video"
+                                data-video-url="assets/video/Case-Study-1_OmniP3.mp4">
+                                <span>Play Again</span>
+                            </button>
+                            <a href="https://www.figma.com/proto/LNqzdOWYVn9aCoGYjjdSPA/1_Retail_Prototype?node-id=1-5135&p=f&viewport=323%2C293%2C0.03&t=pV8YwGgkXcfvjpV4-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=1%3A5124&page-id=0%3A1"
+                                target="_blank" rel="noopener noreferrer" class="btn-outline btn-accent-solid"
+                                id="insight-live-demo">
+                                <span>Live Demo</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="insight-title-block">
+                        <p class="insight-subtitle" id="insight-subtitle">Retail Warehouse Management</p>
+                        <h1 class="insight-title" id="insight-title">Omni P3</h1>
+                        <p class="insight-summary" id="insight-summary">
+                            Streamlining retail back-office workflows through intelligent automation and strategic UX,
+                            bridging the gap between complex data and daily warehouse operations.
+                        </p>
+                    </div>
+
+                    <!-- Minimal Metadata Strip -->
+                    <dl class="insight-specs" id="insight-specs">
+                        <div class="spec-item">
+                            <dt>Role</dt>
+                            <dd>Lead UX &amp; Product Designer</dd>
+                        </div>
+                        <div class="spec-item">
+                            <dt>Domain</dt>
+                            <dd>Enterprise Retail &amp; Logistics</dd>
+                        </div>
+                        <div class="spec-item">
+                            <dt>Platform</dt>
+                            <dd>Handheld Device &amp; Mobile</dd>
+                        </div>
+                        <div class="spec-item">
+                            <dt>Focus</dt>
+                            <dd>Scan-First Automation</dd>
+                        </div>
+                    </dl>
+
+                    <!-- 2. Hero Visual Showcase -->
+                    <figure class="insight-cover-figure">
+                        <div class="insight-cover-frame">
+                            <img src="assets/image/cover-1.webp" alt="Omni P3 case study product preview"
+                                class="insight-cover-img" id="insight-cover-img" width="1376" height="768"
+                                loading="eager" decoding="async">
+                        </div>
+                    </figure>
+
+                    <!-- Headline Impact KPIs -->
+                    <div class="insight-kpis" id="insight-kpis" aria-label="Key Impact Metrics">
+                        <div class="kpi-card">
+                            <strong class="kpi-value">+ 25%</strong>
+                            <span class="kpi-label">Target Adoption</span>
+                        </div>
+                        <div class="kpi-card">
+                            <strong class="kpi-value">+ 15%</strong>
+                            <span class="kpi-label">Productivity Uplift</span>
+                        </div>
+                        <div class="kpi-card">
+                            <strong class="kpi-value">35%</strong>
+                            <span class="kpi-label">User Engagement</span>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- 3. Section Jump Scrollspy -->
+                <nav class="insight-toc" id="insight-toc" aria-label="Case study sections">
+                    <a href="#sec-context" class="toc-link" aria-current="true">01 Context</a>
+                    <a href="#sec-research" class="toc-link">02 Insights</a>
+                    <a href="#sec-decisions" class="toc-link">03 Strategy</a>
+                    <a href="#sec-craft" class="toc-link">04 Solution</a>
+                    <a href="#sec-impact" class="toc-link">05 Impact</a>
+                    <a href="#sec-reflection" class="toc-link">06 Takeaways</a>
+                </nav>
+
+                <!-- 4. Key Structured Insight -->
+                <div class="insight-sections" id="insight-sections">
+
+                    <!-- 01. Context & Problem Statements -->
+                    <section id="sec-context" class="insight-section" tabindex="-1">
+                        <div class="section-heading-row">
+                            <span class="section-num">01</span>
+                            <h2 class="insight-section-title">Context &amp; Problem Space</h2>
+                        </div>
+                        <p class="insight-prose" id="context-lead">
+                            Retail store associates and warehouse leads were navigating fragmented legacy screens during
+                            peak replenishment hours, causing batch errors, delayed shelf restocking, and expensive
+                            label
+                            reprints.
+                        </p>
+                        <ul class="insight-bullet-grid" id="context-pain-points">
+                            <li>Poor batch and inventory tracking across backroom and floor zones.</li>
+                            <li>Outdated batch visibility system obscuring real-time stock status.</li>
+                            <li>High reprinting volume and avoidable operational costs.</li>
+                            <li>Frequent stockouts on retail floors during peak rush hours.</li>
+                        </ul>
+                    </section>
+
+                    <!-- 02. Research & Discovery Insights -->
+                    <section id="sec-research" class="insight-section" tabindex="-1">
+                        <div class="section-heading-row">
+                            <span class="section-num">02</span>
+                            <h2 class="insight-section-title">Research &amp; Key Insights</h2>
+                        </div>
+                        <p class="insight-prose" id="research-lead">
+                            Field observation with floor associates, store managers, and print coordinators revealed
+                            that
+                            errors rarely stemmed from lack of training—they were triggered by dense tables and
+                            multi-screen navigation while carrying physical inventory.
+                        </p>
+                        <blockquote class="insight-callout" id="research-quote">
+                            "Associates don't manage databases on the floor—they resolve one urgent batch at a time
+                            under strict time pressure."
+                        </blockquote>
+                        <div class="insight-findings-grid" id="research-findings">
+                            <div class="finding-card">
+                                <h3>Primary User</h3>
+                                <p>Store &amp; warehouse associates operating handheld scanners in motion.</p>
+                            </div>
+                            <div class="finding-card">
+                                <h3>Core Friction</h3>
+                                <p>5+ manual taps required just to verify and reprint a single batch label.</p>
+                            </div>
+                            <div class="finding-card">
+                                <h3>Opportunity</h3>
+                                <p>Make barcode scan the primary command surface for instant batch resolution.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 03. UX Strategy & Design Decisions -->
+                    <section id="sec-decisions" class="insight-section" tabindex="-1">
+                        <div class="section-heading-row">
+                            <span class="section-num">03</span>
+                            <h2 class="insight-section-title">UX Strategy &amp; Decisions</h2>
+                        </div>
+                        <p class="insight-prose" id="decisions-lead">
+                            Each operational bottleneck was mapped directly to an architectural simplification—reducing
+                            cognitive load and tailoring density to each user role.
+                        </p>
+                        <div class="decision-matrix" id="decisions-matrix">
+                            <div class="decision-row">
+                                <div class="decision-problem">
+                                    <span class="decision-tag">Friction</span>
+                                    <p>Slow multi-step batch lookup during floor rush hours.</p>
+                                </div>
+                                <div class="decision-action">
+                                    <span class="decision-tag accent">Decision</span>
+                                    <p>Streamlined quick tasks via instant scan-to-action triggers.</p>
+                                </div>
+                            </div>
+                            <div class="decision-row">
+                                <div class="decision-problem">
+                                    <span class="decision-tag">Friction</span>
+                                    <p>Overcrowded desktop tables confusing distinct user groups.</p>
+                                </div>
+                                <div class="decision-action">
+                                    <span class="decision-tag accent">Decision</span>
+                                    <p>Role-scoped dashboards surfacing only actionable batch states.</p>
+                                </div>
+                            </div>
+                            <div class="decision-row">
+                                <div class="decision-problem">
+                                    <span class="decision-tag">Friction</span>
+                                    <p>Sequential single-label printing bottlenecking store openings.</p>
+                                </div>
+                                <div class="decision-action">
+                                    <span class="decision-tag accent">Decision</span>
+                                    <p>One-tap bulk batch print &amp; publish with smart exception flags.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 04. Solution & Craft Highlights -->
+                    <section id="sec-craft" class="insight-section" tabindex="-1">
+                        <div class="section-heading-row">
+                            <span class="section-num">04</span>
+                            <h2 class="insight-section-title">Solution Architecture</h2>
+                        </div>
+                        <div class="pillars-grid" id="craft-pillars">
+                            <div class="pillar-item">
+                                <h3>Scan-First Quick Tasks</h3>
+                                <p>Bypassed manual search dialogs so scanning a shelf tag immediately opens stock
+                                    adjustments and print queues.</p>
+                            </div>
+                            <div class="pillar-item">
+                                <h3>Role-Aware Dashboards</h3>
+                                <p>Separated high-level exception monitoring for leads from rapid execution cards for
+                                    associates.</p>
+                            </div>
+                            <div class="pillar-item">
+                                <h3>Mobile-First Rush Ergonomics</h3>
+                                <p>Positioned primary actions within natural thumb reach with high-contrast status chips
+                                    readable under warehouse lighting.</p>
+                            </div>
+                            <div class="pillar-item">
+                                <h3>Bulk Batch Publish</h3>
+                                <p>Consolidated review, validation, and queue dispatch into a single predictable
+                                    confirmation flow.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 05. Measurable Impact & Validation -->
+                    <section id="sec-impact" class="insight-section" tabindex="-1">
+                        <div class="section-heading-row">
+                            <span class="section-num">05</span>
+                            <h2 class="insight-section-title">Real Impact &amp; Validation</h2>
+                        </div>
+                        <p class="insight-prose" id="impact-lead">
+                            Post-rollout usability benchmarks confirmed significant reductions in visual clutter and
+                            measurable gains across store floor adoption and replenishment speed.
+                        </p>
+                        <ul class="impact-list" id="impact-list">
+                            <li>Reduced interface clutter by surfacing only essential operational signals.</li>
+                            <li>Increased store associate task productivity by 10% – 15%.</li>
+                            <li>Achieved 25% targeted platform adoption across pilot retail groups.</li>
+                            <li>Drove 20%+ improvement in downstream customer engagement via shelf availability.</li>
+                        </ul>
+                    </section>
+
+                    <!-- 06. Takeaway & Learning Reflection -->
+                    <section id="sec-reflection" class="insight-section" tabindex="-1">
+                        <div class="section-heading-row">
+                            <span class="section-num">06</span>
+                            <h2 class="insight-section-title">Takeaways &amp; Reflection</h2>
+                        </div>
+                        <p class="insight-prose" id="reflection-text">
+                            Designing for physical retail environments proved that removing optionality is often more
+                            impactful than adding capabilities. Making hardware input (scanning) a first-class UI
+                            trigger eliminated entire layers of navigation. Next iteration explores predictive
+                            replenishment prompts before stockouts occur.
+                        </p>
+                    </section>
+
+                </div>
+
+                <!-- 5. Sequence Slide Stepper -->
+                <nav class="insight-pager" aria-label="Next and previous case studies">
+                    <a href="details.html?study=hype-and-vibe" class="pager-card pager-prev" id="pager-prev">
+                        <span class="pager-dir">← Previous</span>
+                        <span class="pager-name" id="pager-prev-title">Hype &amp; Vibe</span>
+                    </a>
+                    <a href="details.html?study=printar" class="pager-card pager-next" id="pager-next">
+                        <span class="pager-dir">Next →</span>
+                        <span class="pager-name" id="pager-next-title">PrintAR</span>
+                    </a>
+                </nav>
+
+            </article>
+        </main>
+    </div>
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- Video Overview Modal                                                  -->
+    <!-- --------------------------------------------------------------------- -->
+    <div id="project-modal" class="modal" role="dialog" aria-modal="true" aria-label="Project Preview">
+        <div class="modal-content">
+            <button type="button" class="close-modal btn-action-icon" aria-label="Close Modal" title="Close">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true">
+                    <path d="M1 1L13 13M1 13L13 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+            </button>
+            <div id="modal-body">
+                <video id="project-video" width="100%" height="100%" controls preload="none">
+                    <source src="" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+        </div>
+    </div>
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- Custom Cursor Canvas                                                  -->
+    <!-- --------------------------------------------------------------------- -->
+    <canvas id="custom-cursor-trail" aria-hidden="true"></canvas>
+    <div id="custom-cursor-dot" aria-hidden="true"></div>
+    <div id="custom-cursor-ring" aria-hidden="true"></div>
+
+</body>
+
+</html>

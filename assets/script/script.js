@@ -283,13 +283,22 @@ document.addEventListener('DOMContentLoaded', () => {
         history.scrollRestoration = 'manual';
     }
 
-    // Smooth scroll to top on load/refresh
+    // Smooth scroll to top on load/refresh (unless navigating to an explicit section hash)
     window.addEventListener('load', () => {
         setTimeout(() => {
-            window.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-            });
+            const hashId = window.location.hash ? window.location.hash.slice(1) : '';
+            const hashTarget = hashId ? document.getElementById(hashId) : null;
+            if (hashTarget) {
+                tabButtons.forEach(btn => {
+                    btn.classList.toggle('active', btn.getAttribute('data-target') === hashId);
+                });
+                hashTarget.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            }
             updateBodyScrollLock();
         }, 100);
     });
@@ -1345,6 +1354,41 @@ document.addEventListener('DOMContentLoaded', () => {
                 setWorksView('quick', projectIndex);
             } else {
                 setWorksView('quick');
+            }
+        });
+    });
+
+    // Full Case Study Links -> Slide / Push Transition to Details Page
+    const fullCaseStudyLinks = document.querySelectorAll('.full-case-study-btn');
+    fullCaseStudyLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+
+            try {
+                window.sessionStorage && window.sessionStorage.setItem('vt_nav', 'forward');
+            } catch {
+                // Ignore storage errors
+            }
+
+            const supportsCrossDocVT = 'onpagereveal' in window && window.location.protocol !== 'file:';
+            const reduceMotion = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
+                document.documentElement.classList.contains('motion-hidden');
+
+            if (!supportsCrossDocVT && !reduceMotion) {
+                e.preventDefault();
+                const targetUrl = link.getAttribute('href');
+                if (!targetUrl) return;
+
+                try {
+                    window.sessionStorage && window.sessionStorage.setItem('vt_fallback_enter', 'forward');
+                } catch {
+                    // Ignore storage errors
+                }
+
+                document.documentElement.classList.add('page-fallback-exit');
+                window.setTimeout(() => {
+                    window.location.href = targetUrl;
+                }, 380);
             }
         });
     });

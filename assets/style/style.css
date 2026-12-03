@@ -222,6 +222,8 @@ html.has-custom-cursor #project-video {
     .btn *,
     .btn-outline,
     .btn-outline *,
+    .return-back-btn,
+    .return-back-btn *,
     .nav-link,
     .nav-link *,
     .open-project-modal,
@@ -1939,10 +1941,82 @@ h3 {
 
 .project-footer {
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between;
     align-items: center;
     padding-top: 4px;
     gap: 16px;
+}
+
+.project-footer .banner-return-icon-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    height: 38px;
+    padding: 0 10px;
+    flex-shrink: 0;
+    border: none;
+    background-color: transparent;
+    color: var(--text-primary);
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+        color 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+        padding 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+        transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.project-footer .banner-return-icon-btn svg {
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+    display: block;
+    width: 18px;
+    height: 18px;
+}
+
+.project-footer .banner-return-label {
+    display: inline-block;
+    max-width: 0;
+    margin-left: 0;
+    overflow: hidden;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    color: var(--text-primary);
+    opacity: 0;
+    transform: translateX(-8px);
+    transition: max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+        transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.project-footer .banner-return-icon-btn:hover,
+.project-footer .banner-return-icon-btn:focus-visible {
+    padding-right: 14px;
+    background-color: rgba(var(--accent-rgb), 0.1);
+    color: var(--accent-color);
+}
+
+.project-footer .banner-return-icon-btn:hover .banner-return-label,
+.project-footer .banner-return-icon-btn:focus-visible .banner-return-label {
+    max-width: 120px;
+    margin-left: 8px;
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.project-footer .banner-return-icon-btn:active {
+    transform: scale(0.95);
+}
+
+.project-footer .banner-return-icon-btn:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
 }
 
 .project-actions {
@@ -1982,7 +2056,29 @@ h3 {
     transform: scale(0.97);
 }
 
+/* Match More Details & Full Case Study stroke & text colors to muted neutral tone */
+.quick-card-actions .more-details-btn:not(:hover),
+.project-actions .full-case-study-btn:not(:hover) {
+    border-color: rgba(255, 255, 255, 0.12);
+    background-color: transparent;
+    color: var(--text-secondary);
+}
+
+[data-theme="dark"] .quick-card-actions .more-details-btn:not(:hover),
+[data-theme="dark"] .project-actions .full-case-study-btn:not(:hover) {
+    border-color: rgba(255, 255, 255, 0.26);
+}
+
+[data-theme="light"] .quick-card-actions .more-details-btn:not(:hover),
+[data-theme="light"] .project-actions .full-case-study-btn:not(:hover) {
+    border-color: rgba(0, 0, 0, 0.18);
+}
+
 .project-actions .banner-watch-video-btn {
+    display: none;
+}
+
+.project-actions .banner-label-mobile {
     display: none;
 }
 
@@ -2604,8 +2700,47 @@ dialog.modal.open .modal-content {
         display: none !important;
     }
 
+    .project-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        align-items: stretch;
+    }
+
+    .project-actions .btn-outline {
+        width: 100%;
+        min-inline-size: 0;
+        height: 38px;
+        padding: 0 8px;
+        font-size: clamp(0.75rem, 3.2vw, 0.88rem);
+        white-space: nowrap;
+        letter-spacing: 0.15px;
+    }
+
+    /* Primary: Play Video */
     .project-actions .banner-watch-video-btn {
         display: inline-flex;
+        background-color: var(--accent-color);
+        border-color: var(--accent-color);
+        color: #ffffff;
+        font-weight: 600;
+    }
+
+    .project-actions .banner-watch-video-btn:hover {
+        filter: brightness(1.06);
+    }
+
+    .project-actions .banner-label-desktop {
+        display: none;
+    }
+
+    .project-actions .banner-label-mobile {
+        display: inline;
+    }
+
+    .project-actions .full-case-study-btn {
+        display: none;
     }
 
     .return-back-btn {
@@ -3166,6 +3301,25 @@ dialog.modal.open .modal-content {
     .project-banner-card {
         padding: 20px 10px;
     }
+
+    .project-actions {
+        gap: 6px;
+    }
+
+    .project-actions .btn-outline {
+        padding: 0 4px;
+        font-size: 0.74rem;
+    }
+}
+
+@view-transition {
+    navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
 }
 
 @property --reveal {
@@ -3174,12 +3328,12 @@ dialog.modal.open .modal-content {
     initial-value: 0%;
 }
 
-::view-transition-old(root) {
+html.theme-transitioning::view-transition-old(root) {
     animation: none;
     z-index: 1;
 }
 
-::view-transition-new(root) {
+html.theme-transitioning::view-transition-new(root) {
     z-index: 9999;
     animation: reveal-circle 0.85s cubic-bezier(0.4, 0, 0.2, 1) forwards;
     mask: radial-gradient(circle at left 79px top 54px,
@@ -3205,7 +3359,7 @@ dialog.modal.open .modal-content {
 }
 
 @supports not (color: color-mix(in srgb, red, blue)) {
-    ::view-transition-new(root) {
+    html.theme-transitioning::view-transition-new(root) {
         animation: reveal-simple 1.2s cubic-bezier(0.4, 0, 0.2, 1);
         mask: none;
         -webkit-mask: none;
@@ -3225,6 +3379,118 @@ dialog.modal.open .modal-content {
 .theme-transitioning * {
     transition: none !important;
     animation-play-state: paused !important;
+}
+
+/* Cross-Document Page Slide / Push Transition (index.html <-> details.html) */
+html.vt-nav-forward::view-transition-group(root),
+html.vt-nav-backward::view-transition-group(root) {
+    animation: none;
+}
+
+html.vt-nav-forward::view-transition-old(root) {
+    z-index: 1;
+    animation: page-push-out-left 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html.vt-nav-forward::view-transition-new(root) {
+    z-index: 2;
+    box-shadow: -18px 0 48px rgba(0, 0, 0, 0.32);
+    animation: page-push-in-right 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html.vt-nav-backward::view-transition-old(root) {
+    z-index: 2;
+    box-shadow: -18px 0 48px rgba(0, 0, 0, 0.32);
+    animation: page-pop-out-right 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html.vt-nav-backward::view-transition-new(root) {
+    z-index: 1;
+    animation: page-pop-in-left 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes page-push-out-left {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+
+    to {
+        transform: translateX(-28%);
+        opacity: 0.25;
+    }
+}
+
+@keyframes page-push-in-right {
+    from {
+        transform: translateX(100%);
+    }
+
+    to {
+        transform: translateX(0);
+    }
+}
+
+@keyframes page-pop-out-right {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(100%);
+    }
+}
+
+@keyframes page-pop-in-left {
+    from {
+        transform: translateX(-28%);
+        opacity: 0.25;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Fallback Slide Transition for browsers without Cross-Document View Transitions */
+html.page-fallback-exit .content-container {
+    transform: translateX(-56px);
+    opacity: 0;
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.page-fallback-enter .details-shell {
+    animation: page-fallback-slide-in 0.78s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes page-fallback-slide-in {
+    from {
+        transform: translateX(64px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(root),
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation: none !important;
+    }
+
+    html.page-fallback-exit .content-container,
+    html.page-fallback-enter .details-shell {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+        opacity: 1 !important;
+    }
 }
 
 /* Remove menu and panel outer stroke globally (both light and dark modes) */
@@ -3793,6 +4059,9 @@ html.motion-hidden .btn:hover,
 html.motion-hidden .btn-primary:hover,
 html.motion-hidden .btn-secondary:hover,
 html.motion-hidden .btn-outline:hover,
+html.motion-hidden .banner-return-icon-btn,
+html.motion-hidden .banner-return-icon-btn:hover,
+html.motion-hidden .banner-return-icon-btn:active,
 html.motion-hidden .nav-btn:hover,
 html.motion-hidden .filter-chip:hover,
 html.motion-hidden .tab-btn:hover,
@@ -3822,6 +4091,15 @@ html.motion-hidden .process-hotspot.active .process-tooltip {
 html.motion-hidden .process-pulse-ring {
     animation: none !important;
     opacity: 0 !important;
+}
+
+html.motion-hidden .banner-return-icon-btn,
+html.motion-hidden .banner-return-label {
+    transition: none !important;
+}
+
+html.motion-hidden .banner-return-label {
+    transform: none !important;
 }
 
 
@@ -3881,6 +4159,9 @@ html.motion-hidden .process-pulse-ring {
     .btn-primary:hover,
     .btn-secondary:hover,
     .btn-outline:hover,
+    .banner-return-icon-btn,
+    .banner-return-icon-btn:hover,
+    .banner-return-icon-btn:active,
     .nav-btn:hover,
     .filter-chip:hover,
     .tab-btn:hover,
@@ -3906,6 +4187,15 @@ html.motion-hidden .process-pulse-ring {
     .pwa-install,
     .pwa-install:hover,
     .pwa-install:active {
+        transform: none !important;
+    }
+
+    .banner-return-icon-btn,
+    .banner-return-label {
+        transition: none !important;
+    }
+
+    .banner-return-label {
         transform: none !important;
     }
 }

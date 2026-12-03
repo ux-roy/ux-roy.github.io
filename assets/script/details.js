@@ -1,0 +1,1008 @@
+/**
+ * Case Study Details Page Controller
+ * Handles master-detail switching, URL history routing, accessible live announcements,
+ * and progressive-enhancement Scrollspy for the in-page section TOC.
+ */
+document.addEventListener('DOMContentLoaded', () => {
+    const CASE_STUDIES = [
+        {
+            slug: 'omni-p3',
+            indexLabel: '01 / 06',
+            title: 'Omni P3',
+            subtitle: 'Retail Warehouse Management',
+            tags: ['Retail Operations', 'Inventory Automation'],
+            summary:
+                'Streamlining retail back-office workflows through intelligent automation and strategic UX, bridging the gap between complex data and daily warehouse operations.',
+            specs: [
+                { label: 'Role', value: 'Lead UX & Product Designer' },
+                { label: 'Domain', value: 'Enterprise Retail & Logistics' },
+                { label: 'Platform', value: 'Handheld Device & Mobile' },
+                { label: 'Focus', value: 'Scan-First Automation' }
+            ],
+            kpis: [
+                { value: '+ 25%', label: 'Target Adoption' },
+                { value: '+ 15%', label: 'Productivity Uplift' },
+                { value: '35%', label: 'User Engagement' }
+            ],
+            coverImage: 'assets/image/cover-1.webp',
+            coverAlt: 'Omni P3 retail warehouse interface showcase',
+            videoUrl: 'assets/video/Case-Study-1_OmniP3.mp4',
+            demoUrl:
+                'https://www.figma.com/proto/LNqzdOWYVn9aCoGYjjdSPA/1_Retail_Prototype?node-id=1-5135&p=f&viewport=323%2C293%2C0.03&t=pV8YwGgkXcfvjpV4-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=1%3A5124&page-id=0%3A1',
+            contextLead:
+                'Store associates and backroom leads were navigating fragmented legacy screens during peak replenishment windows, leading to missed batches, label reprints, and floor stockouts.',
+            painPoints: [
+                'Poor batch and inventory tracking across backroom and floor zones.',
+                'Outdated batch visibility system obscuring real-time stock status.',
+                'High reprinting volume driving avoidable operational costs.',
+                'Frequent stockouts on retail floors during peak rush hours.'
+            ],
+            researchLead:
+                'Shadowing floor associates and store leads revealed that operational errors rarely came from user error—they came from dense data tables and multi-step lookups performed while physically handling stock.',
+            researchQuote:
+                '“Associates don’t manage databases on the floor—they resolve one urgent batch at a time under strict time pressure.”',
+            findings: [
+                {
+                    title: 'Primary User',
+                    body: 'Store and warehouse associates operating handheld scanners in motion.'
+                },
+                {
+                    title: 'Core Friction',
+                    body: 'Multi-screen manual lookups needed just to verify and reprint one batch.'
+                },
+                {
+                    title: 'Opportunity',
+                    body: 'Elevate barcode scanning into the primary command trigger for instant resolution.'
+                }
+            ],
+            decisionsLead:
+                'Every operational bottleneck was mapped to an architectural simplification—reducing cognitive load while tailoring screen density to each user group.',
+            decisions: [
+                {
+                    friction: 'Slow multi-step batch lookup during peak floor hours.',
+                    action: 'Streamlined quick tasks via instant scan-to-action triggers.'
+                },
+                {
+                    friction: 'Overcrowded desktop dashboards confusing distinct user roles.',
+                    action: 'Cleaner role-scoped views surfacing only actionable batch states.'
+                },
+                {
+                    friction: 'Sequential single-label printing slowing morning replenishment.',
+                    action: 'One-tap bulk batch print and publish with clear exception flags.'
+                }
+            ],
+            pillars: [
+                {
+                    title: 'Scan-First Quick Tasks',
+                    body: 'Bypassed manual search forms so scanning a tag immediately opens stock adjustments and print queues.'
+                },
+                {
+                    title: 'Role-Aware Dashboards',
+                    body: 'Separated high-level exception monitoring for supervisors from rapid execution cards for floor staff.'
+                },
+                {
+                    title: 'Mobile-First Rush Ergonomics',
+                    body: 'Placed primary controls in natural thumb zones with high-contrast status chips for warehouse lighting.'
+                },
+                {
+                    title: 'Bulk Batch Print & Publish',
+                    body: 'Consolidated batch review, validation, and print dispatch into one predictable confirmation step.'
+                }
+            ],
+            impactLead:
+                'Post-rollout benchmarks confirmed sharp drops in interface clutter alongside measurable gains in store floor adoption and replenishment velocity.',
+            impacts: [
+                'Reduced interface clutter by surfacing only essential operational signals.',
+                'Increased task productivity across store floor workflows by 10% – 15%.',
+                'Achieved 25% targeted platform adoption across pilot retail teams.',
+                'Improved downstream customer engagement by 20%+ through better shelf availability.'
+            ],
+            reflection:
+                'Designing for physical retail proved that removing optionality often creates more speed than adding features. Elevating hardware scanning into a first-class UI trigger eliminated entire layers of navigation.'
+        },
+        {
+            slug: 'printar',
+            indexLabel: '02 / 06',
+            title: 'PrintAR',
+            subtitle: 'Augmented Reality Platform',
+            tags: ['Spatial AR App', 'Hybrid IoT System'],
+            summary:
+                'An AR-powered platform for real-time virtual augmentation and smart print management. Its a self-solving platform offers clean navigation and less IT intervention.',
+            specs: [
+                { label: 'Role', value: 'Usability Design Engineer' },
+                { label: 'Domain', value: 'Enterprise IoT & Spatial AR' },
+                { label: 'Platform', value: 'AR Connected Printers' },
+                { label: 'Focus', value: 'Zero-Ticket Self-Resolution' }
+            ],
+            kpis: [
+                { value: '- 80%', label: 'Support Tickets' },
+                { value: '4x', label: 'Faster Discovery' },
+                { value: '100%', label: 'Self-Resolution' }
+            ],
+            coverImage: 'assets/image/cover-2.webp',
+            coverAlt: 'PrintAR spatial augmented reality platform preview',
+            videoUrl: 'assets/video/Case-Study-2_PrintAR.mp4',
+            demoUrl: 'https://printwithar.onhercules.app/',
+            contextLead:
+                'Enterprise employees frequently wasted time locating available printers across large office floors and decoding cryptic hardware error codes from text-heavy PDF manuals.',
+            painPoints: [
+                'Confusing text-heavy PDF manuals disconnected from physical hardware.',
+                'Inability to locate nearby available printers in multi-floor offices.',
+                'High volume of repetitive Tier-1 IT support tickets.',
+                'Reactive maintenance culture causing unexpected device downtime.'
+            ],
+            researchLead:
+                'Observing office workers and IT helpdesk logs showed that over two-thirds of printer escalations were simple consumables or paper-path issues users felt nervous touching without visual certainty.',
+            researchQuote:
+                '“Users don’t want a 40-page troubleshooting manual—they want the device itself to show them which latch to open.”',
+            findings: [
+                {
+                    title: 'Primary User',
+                    body: 'Hybrid office employees seeking fast, unassisted print and scan completion.'
+                },
+                {
+                    title: 'Core Friction',
+                    body: 'Mapping abstract error codes in a PDF to physical compartments on a printer.'
+                },
+                {
+                    title: 'Opportunity',
+                    body: 'Overlay live 3D spatial guidance and real-time printer health directly onto the environment.'
+                }
+            ],
+            decisionsLead:
+                'Replaced documentation-first troubleshooting with spatial, camera-anchored guidance and live IoT telemetry.',
+            decisions: [
+                {
+                    friction: 'Text-heavy PDF manuals causing hesitation and support calls.',
+                    action: 'Replaced static manuals with interactive 3D AR step-by-step overlays.'
+                },
+                {
+                    friction: 'Employees wandering hallways looking for an active, stocked printer.',
+                    action: 'Spatial navigation with live “Printer Health” readiness badges.'
+                },
+                {
+                    friction: 'Recurring reactive tickets for routine tray, toner, and jam fixes.',
+                    action: 'AR-guided self-troubleshooting with predictive service alerts.'
+                }
+            ],
+            pillars: [
+                {
+                    title: 'Interactive 3D AR Guidance',
+                    body: 'Anchors animated step markers directly onto physical printer bays, removing guesswork during jams or toner swaps.'
+                },
+                {
+                    title: 'Real-Time Printer Health',
+                    body: 'Surfaces toner levels, paper status, and queue load before a user walks across the building.'
+                },
+                {
+                    title: 'Spatial Indoor Discovery',
+                    body: 'Guides users directly to the nearest healthy device with minimal visual distraction.'
+                },
+                {
+                    title: 'Predictive Self-Service Alerts',
+                    body: 'Flags upcoming supply thresholds early so teams resolve issues proactively 24/7.'
+                }
+            ],
+            impactLead:
+                'Combining spatial navigation with visual AR self-help dramatically shifted support load from IT queues to confident user self-resolution.',
+            impacts: [
+                'Achieved an 80% reduction in IT support escalations.',
+                'Enabled 4x faster in-premise printer discovery across office zones.',
+                'Boosted hands-on user confidence during hardware interactions.',
+                'Delivered 24/7 predictive self-service alerts across connected fleets.'
+            ],
+            reflection:
+                'Spatial UI works best when it stays quiet until context demands it. Showing a single highlighted hinge in 3D space communicates faster than five paragraphs of technical copy.'
+        },
+        {
+            slug: 'syncopus',
+            indexLabel: '03 / 06',
+            title: 'SyncOpus',
+            subtitle: 'Intelligent Task Automation',
+            tags: ['AI Productivity', 'Workflow Automation'],
+            summary:
+                'An enterprise productivity tool that streamlines project execution, improves team visibility, workflow insights and accelerates the decision-making process.',
+            specs: [
+                { label: 'Role', value: 'Senior Product Designer' },
+                { label: 'Domain', value: 'Enterprise SaaS & GenAI' },
+                { label: 'Platform', value: 'Web Application' },
+                { label: 'Focus', value: 'Agentic Workflow & Visibility' }
+            ],
+            kpis: [
+                { value: '+ 40%', label: 'Team Visibility' },
+                { value: '2.5x', label: 'Faster Risk ID' },
+                { value: '+ 30%', label: 'AI Productivity' }
+            ],
+            coverImage: 'assets/image/cover-3.webp',
+            coverAlt: 'SyncOpus intelligent task automation workspace preview',
+            videoUrl: 'assets/video/Case-Study-3_SyncOpus.mp4',
+            demoUrl: 'https://opusengine.lovable.app',
+            contextLead:
+                'Cross-functional delivery teams were losing hours reconciling scattered status threads, hidden task dependencies, and late-breaking blockers across disconnected tools.',
+            painPoints: [
+                'Fragmented tasks and workflows split across multiple channels.',
+                'Poor real-time progress visibility for leads and contributors.',
+                'Delayed identification of delivery risks and cross-team blockers.',
+                'Inefficient manual dependency tracking across sprint cycles.'
+            ],
+            researchLead:
+                'Interviews with engineering managers and delivery leads showed that teams didn’t lack data—they lacked signal hierarchy. Critical blockers were buried alongside routine status updates.',
+            researchQuote:
+                '“By the time a dependency slip shows up in a weekly status deck, three downstream teams are already blocked.”',
+            findings: [
+                {
+                    title: 'Primary User',
+                    body: 'Product leads, engineers, and program managers coordinating parallel workstreams.'
+                },
+                {
+                    title: 'Core Friction',
+                    body: 'Important blocker signals diluted inside noisy notification feeds and flat task lists.'
+                },
+                {
+                    title: 'Opportunity',
+                    body: 'Pair role-based workspace framing with transparent AI prioritization and risk surfacing.'
+                }
+            ],
+            decisionsLead:
+                'Designed a calm, human-in-the-loop automation model where AI surfaces priorities and risks while keeping users firmly in control of execution.',
+            decisions: [
+                {
+                    friction: 'Generic project views forcing every role through identical clutter.',
+                    action: 'Built role-based dashboard layouts tailored to contributor vs. lead needs.'
+                },
+                {
+                    friction: 'Manual triage slowing sprint planning and daily standups.',
+                    action: 'Integrated AI-driven task prioritization with clear rationale tags.'
+                },
+                {
+                    friction: 'Missed blocker handoffs across fragmented notification channels.',
+                    action: 'Centralized actionable notifications with direct inline resolution controls.'
+                }
+            ],
+            pillars: [
+                {
+                    title: 'Role-Based Unified Navigation',
+                    body: 'Adapts workspace summaries automatically so contributors see next actions while leads see cross-team health.'
+                },
+                {
+                    title: 'Explainable AI Prioritization',
+                    body: 'Ranks tasks by dependency impact and deadline proximity with transparent reasoning users can override.'
+                },
+                {
+                    title: 'Visual Dependency & Risk Radar',
+                    body: 'Highlights cascading blockers early before they stall downstream milestones.'
+                },
+                {
+                    title: 'Centralized Action Stream',
+                    body: 'Turns passive alerts into one-click approvals, reassignments, and status confirmations.'
+                }
+            ],
+            impactLead:
+                'Teams adopting SyncOpus gained immediate clarity over dependencies and caught delivery risks significantly earlier in each cycle.',
+            impacts: [
+                'Improved team-wide project visibility by 40% across active initiatives.',
+                'Accelerated risk and blocker identification by 2.5x.',
+                'Unified fragmented tools under a single role-based navigation model.',
+                'Boosted execution productivity by 30% through focused AI workflow support.'
+            ],
+            reflection:
+                'Enterprise AI succeeds when it behaves like a calm chief of staff rather than a noisy chatbot—surfacing the right three decisions at the start of the day.'
+        },
+        {
+            slug: 'continuum',
+            indexLabel: '04 / 06',
+            title: 'Continuum',
+            subtitle: 'Laboratory Research Operation',
+            tags: ['Clinical HealthTech', 'Data Integrity'],
+            summary:
+                'Replaced manual lab entry with real-time validation and automated tracking, instant error recovery, delivering 100% audit-ready data integrity and high-value analysis.',
+            specs: [
+                { label: 'Role', value: 'Senior UX Consultant' },
+                { label: 'Domain', value: 'Clinical HealthTech & LIMS' },
+                { label: 'Platform', value: 'High-Density Desktop Web' },
+                { label: 'Focus', value: 'Zero-Loss Data Integrity' }
+            ],
+            kpis: [
+                { value: '100%', label: 'Data Privacy' },
+                { value: '95%', label: 'Error Recovery' },
+                { value: '100%', label: 'Audit-Ready' }
+            ],
+            coverImage: 'assets/image/cover-4.webp',
+            coverAlt: 'Continuum clinical laboratory data integrity platform preview',
+            videoUrl: 'assets/video/Case-Study-4_Continuum.mp4',
+            demoUrl: 'https://dataintegrity--roysumankanti.replit.app/',
+            contextLead:
+                'Clinical researchers handling massive, compliance-critical datasets suffered from silent validation failures, lost unsaved entries, and severe visual fatigue across long shifts.',
+            painPoints: [
+                'Massive datasets requiring strict regulatory and audit compliance.',
+                'High error rates during repetitive manual laboratory data entry.',
+                'Delayed or non-actionable feedback when validation checks failed.',
+                'Researcher fatigue and burnout from hunting errors across huge tables.'
+            ],
+            researchLead:
+                'Observing lab technicians revealed that post-submit error banners forced users to scroll hundreds of rows hunting for invalid cells—frequently leading to lost work and frustration.',
+            researchQuote:
+                '“In regulated lab workflows, catching a formatting mismatch after submission isn’t validation—it’s rework.”',
+            findings: [
+                {
+                    title: 'Primary User',
+                    body: 'Clinical lab technicians and research analysts entering high-volume assay records.'
+                },
+                {
+                    title: 'Core Friction',
+                    body: 'Losing row/column context inside wide datasets and silent failures on save.'
+                },
+                {
+                    title: 'Opportunity',
+                    body: 'Shift validation inline in real time with smart autofocus and non-destructive auto-save.'
+                }
+            ],
+            decisionsLead:
+                'Designed a resilient data-entry architecture built around continuous feedback, spatial anchoring, and zero data loss.',
+            decisions: [
+                {
+                    friction: 'Post-submit errors forcing manual hunting through hundreds of rows.',
+                    action: 'Real-time cell validation paired with smart autofocus straight to errors.'
+                },
+                {
+                    friction: 'Users losing column meaning when scrolling deep into multi-assay tables.',
+                    action: 'Sticky column and specimen headers preserving continuous visual orientation.'
+                },
+                {
+                    friction: 'Repetitive unit and formatting typos slowing technician throughput.',
+                    action: 'Quick inline suggestive auto-corrections with one-key acceptance.'
+                }
+            ],
+            pillars: [
+                {
+                    title: 'Real-Time Inline Validation',
+                    body: 'Flags out-of-range values and format mismatches immediately at keystroke level with clear recovery hints.'
+                },
+                {
+                    title: 'Smart Error Autofocus',
+                    body: 'Jumps directly to the exact invalid cell with a clear corrective prompt, cutting recovery time dramatically.'
+                },
+                {
+                    title: 'Sticky Dataset Headers',
+                    body: 'Anchors key sample IDs and column headers during horizontal and vertical scroll across large tables.'
+                },
+                {
+                    title: 'Inline Suggestive Auto-Correction',
+                    body: 'Proposes compliant unit conversions and standard formats without interrupting keyboard-first entry.'
+                }
+            ],
+            impactLead:
+                'Continuum transformed fragile, error-prone manual entry into a calm, audit-ready workflow trusted by compliance-driven lab teams.',
+            impacts: [
+                'Delivered 95% error-free data recall and faster error recovery.',
+                'Eliminated unsaved data loss caused by validation interruptions.',
+                'Significantly improved lab technician throughput and reduced fatigue.',
+                'Maintained 100% audit-ready traceability and strict data privacy.'
+            ],
+            reflection:
+                'In data-dense clinical tools, micro-ergonomics—keyboard flow, sticky context, and forgiving inline recovery—matter far more than decorative UI.'
+        },
+        {
+            slug: 'velocare',
+            indexLabel: '05 / 06',
+            title: 'VeloCare',
+            subtitle: 'Automobile Service Application',
+            tags: ['Connected Mobility', 'Autotech Service'],
+            summary:
+                'A single application unifying consumers, technicians and garage owners to reduce fragmented touchpoints, eliminates operational silos ensuring peak productivity.',
+            specs: [
+                { label: 'Role', value: 'Product & UX Designer' },
+                { label: 'Domain', value: 'Connected Mobility & Autotech' },
+                { label: 'Platform', value: 'iOS, Android & Garage Web' },
+                { label: 'Focus', value: 'Multi-Role Ecosystem' }
+            ],
+            kpis: [
+                { value: '+ 45%', label: 'Faster Processing' },
+                { value: '90%', label: 'Diagnosis Accuracy' },
+                { value: '3-in-1', label: 'Unified Platform' }
+            ],
+            coverImage: 'assets/image/cover-5.webp',
+            coverAlt: 'VeloCare connected automobile service application preview',
+            videoUrl: 'assets/video/Case-Study-5_VeloCare.mp4',
+            demoUrl: 'https://xd.adobe.com/view/6f2db149-662e-45cf-9a78-014a693affc7-3a7e/',
+            contextLead:
+                'Vehicle servicing suffered from distrust and delays: owners missed routine maintenance or feared unauthorized add-ons, while technicians juggled paper job cards and slow handoffs.',
+            painPoints: [
+                'Car owners forgetting routine preventive maintenance intervals.',
+                'Unauthorized or poorly communicated repairs eroding customer trust.',
+                'Technicians facing productivity bottlenecks from disconnected tools.',
+                'Lack of real-time repair visibility between garage bays and vehicle owners.'
+            ],
+            researchLead:
+                'Interviews across drivers, mechanics, and service advisors uncovered a shared trust gap: owners wanted transparent proof before approving work, while technicians wanted faster intake without phone tag.',
+            researchQuote:
+                '“Transparency turns an anxious garage visit into a predictable, trusted maintenance experience.”',
+            findings: [
+                {
+                    title: 'Primary Users',
+                    body: 'Three interdependent roles: vehicle owners, bay technicians, and garage owners.'
+                },
+                {
+                    title: 'Core Friction',
+                    body: 'Manual phone approvals and paper job sheets creating multi-hour bay bottlenecks.'
+                },
+                {
+                    title: 'Opportunity',
+                    body: 'QR-powered vehicle check-in paired with live diagnostic milestones and auto-invoicing.'
+                }
+            ],
+            decisionsLead:
+                'Unified three disconnected workflows into one synchronized state machine—so every scan or inspection update propagates cleanly across all three roles.',
+            decisions: [
+                {
+                    friction: 'Missed maintenance schedules and fragmented phone bookings.',
+                    action: 'Unified booking flows with intelligent mileage & interval reminders.'
+                },
+                {
+                    friction: 'Distrust over hidden repairs and unclear workshop timelines.',
+                    action: 'Live repair stage tracking with photo/diagnostic approval checkpoints.'
+                },
+                {
+                    friction: 'Manual check-in and slow end-of-day billing reconciliation.',
+                    action: 'QR code intake and automated digital invoicing and service reports.'
+                }
+            ],
+            pillars: [
+                {
+                    title: 'Unified Bookings & Reminders',
+                    body: 'Automates preventive service alerts and lets owners reserve slots with transparent baseline estimates.'
+                },
+                {
+                    title: 'QR-Accelerated Bay Intake',
+                    body: 'Technicians scan a vehicle QR tag to pull complete service history and diagnostic checklists in seconds.'
+                },
+                {
+                    title: 'Live Repair Trust Timeline',
+                    body: 'Gives owners real-time stage updates and explicit digital sign-off before any additional work begins.'
+                },
+                {
+                    title: 'Automated Invoicing & Reports',
+                    body: 'Generates itemized bills, digital payment links, and verified service logs immediately upon bay sign-off.'
+                }
+            ],
+            impactLead:
+                'Connecting all three stakeholders on one real-time platform dramatically accelerated workshop throughput and improved diagnostic confidence.',
+            impacts: [
+                'Established a direct, transparent communication channel between owners and garages.',
+                'Cut check-in and job processing time by 45% via QR workflows.',
+                'Automated invoicing and digital vehicle health report generation.',
+                'Elevated diagnostic accuracy to 90% with structured technician checklists.'
+            ],
+            reflection:
+                'Multi-sided platforms fail when they optimize only for the consumer app. Giving bay technicians a frictionless, greasy-hands-friendly intake flow unlocked the transparency owners valued.'
+        },
+        {
+            slug: 'hype-and-vibe',
+            indexLabel: '06 / 06',
+            title: 'Hype & Vibe',
+            subtitle: 'Intentional Social Community',
+            tags: ['Proximity Networking', 'Local Discovery'],
+            summary:
+                'Meet people nearby through shared interests and real-world activities. A zero-noise space built for genuine, intentional connection without the pressure to perform.',
+            specs: [
+                { label: 'Role', value: 'Lead Product Designer' },
+                { label: 'Domain', value: 'Consumer Social & Community' },
+                { label: 'Platform', value: 'Mobile App (iOS & Android)' },
+                { label: 'Focus', value: 'Zero-Noise Real-Meetups' }
+            ],
+            kpis: [
+                { value: '+ 65%', label: 'Activity Signups' },
+                { value: '- 40%', label: 'Digital Fatigue' },
+                { value: '3x', label: 'Faster Onboarding' }
+            ],
+            coverImage: 'assets/image/cover-6.webp',
+            coverAlt: 'Hype and Vibe intentional local social community app preview',
+            videoUrl: 'assets/video/Case-Study-6_Hype&Vibe.mp4',
+            demoUrl: 'https://xd.adobe.com/view/6f2db149-662e-45cf-9a78-014a693affc7-3a7e/',
+            contextLead:
+                'Modern social platforms reward endless scrolling and curated performance, leaving urban newcomers and hobbyists fatigued and struggling to form genuine local friendships.',
+            painPoints: [
+                'Superficial algorithmic feeds prioritizing engagement over real connection.',
+                'High friction discovering trustworthy local peer groups around shared hobbies.',
+                'Social fatigue and anxiety caused by follower counts and public performance.',
+                'Lack of privacy-preserving, intent-driven meetup coordination.'
+            ],
+            researchLead:
+                'Generative interviews with young professionals and community organizers showed people rarely wanted “more chats”—they wanted low-pressure, activity-anchored plans happening nearby this week.',
+            researchQuote:
+                '“People don’t want another profile to polish—they want an easy way to join a Saturday morning run or sketch club nearby.”',
+            findings: [
+                {
+                    title: 'Primary User',
+                    body: 'City residents and hobbyists seeking authentic offline activities without social-media burnout.'
+                },
+                {
+                    title: 'Core Friction',
+                    body: 'Endless small-talk DMs that never translate into an actual real-world plan.'
+                },
+                {
+                    title: 'Opportunity',
+                    body: 'Center the entire IA around time-bound activities, proximity circles, and verified safety.'
+                }
+            ],
+            decisionsLead:
+                'Intentionally stripped away vanity metrics—likes, public follower tallies, and infinite feeds—to center every screen on real-world participation.',
+            decisions: [
+                {
+                    friction: 'Algorithmic feed noise burying genuine local events.',
+                    action: 'Activity-first proximity discovery circles filtered by shared interests.'
+                },
+                {
+                    friction: 'Overwhelming group chats causing notification burnout.',
+                    action: 'Zero-noise minimalist chat scoped strictly to active meetup coordination.'
+                },
+                {
+                    friction: 'Safety hesitation when meeting new people offline.',
+                    action: 'Privacy-first visibility controls and verified community safety checks.'
+                }
+            ],
+            pillars: [
+                {
+                    title: 'Activity-First Discovery Circles',
+                    body: 'Replaces profile swiping with lightweight local plans organized by interest, distance, and time.'
+                },
+                {
+                    title: 'Zero-Noise Minimalist Chat',
+                    body: 'Keeps conversations focused on logistics—where, when, and who’s in—and quietly archives past events.'
+                },
+                {
+                    title: 'Frictionless 3x Onboarding',
+                    body: 'Guides newcomers from picking three real-world interests to their first nearby activity in under a minute.'
+                },
+                {
+                    title: 'Privacy & Verified Safety Controls',
+                    body: 'Uses approximate proximity zones instead of exact coordinates until members mutually confirm.'
+                }
+            ],
+            impactLead:
+                'Removing performative social mechanics created measurable gains in real-world activity participation while cutting digital fatigue.',
+            impacts: [
+                'Drove a 65% increase in local activity signups.',
+                'Reduced reported digital fatigue and early churn by 40%.',
+                'Delivered 3x faster local community onboarding.',
+                'Achieved an 85%+ user satisfaction and perceived safety rating.'
+            ],
+            reflection:
+                'Good consumer UX doesn’t maximize screen time—it respects attention and gets users off their phones into meaningful real-world moments.'
+        }
+    ];
+
+    const navItems = Array.from(document.querySelectorAll('.study-nav-item'));
+    const articleEl = document.getElementById('insights-article');
+    const liveRegion = document.getElementById('study-live-region');
+
+    // Elements to populate dynamically
+    const els = {
+        index: document.getElementById('insight-index'),
+        tags: document.getElementById('insight-tags'),
+        watchVideo: document.getElementById('insight-watch-video'),
+        liveDemo: document.getElementById('insight-live-demo'),
+        subtitle: document.getElementById('insight-subtitle'),
+        title: document.getElementById('insight-title'),
+        summary: document.getElementById('insight-summary'),
+        specs: document.getElementById('insight-specs'),
+        kpis: document.getElementById('insight-kpis'),
+        coverImg: document.getElementById('insight-cover-img'),
+        contextLead: document.getElementById('context-lead'),
+        painPoints: document.getElementById('context-pain-points'),
+        researchLead: document.getElementById('research-lead'),
+        researchQuote: document.getElementById('research-quote'),
+        findings: document.getElementById('research-findings'),
+        decisionsLead: document.getElementById('decisions-lead'),
+        decisionsMatrix: document.getElementById('decisions-matrix'),
+        pillars: document.getElementById('craft-pillars'),
+        impactLead: document.getElementById('impact-lead'),
+        impacts: document.getElementById('impact-list'),
+        reflection: document.getElementById('reflection-text'),
+        pagerPrev: document.getElementById('pager-prev'),
+        pagerPrevTitle: document.getElementById('pager-prev-title'),
+        pagerNext: document.getElementById('pager-next'),
+        pagerNextTitle: document.getElementById('pager-next-title')
+    };
+
+    const getStudyIndexFromUrl = () => {
+        const params = new URLSearchParams(window.location.search);
+        const slug = params.get('study');
+        if (slug) {
+            const idx = CASE_STUDIES.findIndex((s) => s.slug === slug);
+            if (idx !== -1) return idx;
+        }
+        const projectParam = params.get('project');
+        if (projectParam !== null) {
+            const parsed = parseInt(projectParam, 10);
+            if (!Number.isNaN(parsed) && parsed >= 0 && parsed < CASE_STUDIES.length) {
+                return parsed;
+            }
+        }
+        return 0;
+    };
+
+    const clearNode = (node) => {
+        if (!node) return;
+        while (node.firstChild) {
+            node.removeChild(node.firstChild);
+        }
+    };
+
+    const createEl = (tag, className, text) => {
+        const el = document.createElement(tag);
+        if (className) el.className = className;
+        if (typeof text === 'string') el.textContent = text;
+        return el;
+    };
+
+    const populateStudy = (studyIndex) => {
+        const study = CASE_STUDIES[studyIndex] || CASE_STUDIES[0];
+        const prevIndex = (studyIndex - 1 + CASE_STUDIES.length) % CASE_STUDIES.length;
+        const nextIndex = (studyIndex + 1) % CASE_STUDIES.length;
+        const prevStudy = CASE_STUDIES[prevIndex];
+        const nextStudy = CASE_STUDIES[nextIndex];
+
+        // Update Document Title
+        document.title = `${study.title} — Case Study ✦ Suman Kanti Roy`;
+
+        // Update Left Sidebar Active State
+        navItems.forEach((item) => {
+            const isActive = item.getAttribute('data-study') === study.slug;
+            item.classList.toggle('active', isActive);
+            if (isActive) {
+                item.setAttribute('aria-current', 'true');
+            } else {
+                item.removeAttribute('aria-current');
+            }
+        });
+
+        // Header & Hero
+        if (els.index) els.index.textContent = study.indexLabel;
+        if (els.tags) {
+            clearNode(els.tags);
+            study.tags.forEach((tag) => {
+                els.tags.appendChild(createEl('span', 'meta-pill', tag));
+            });
+        }
+        if (els.watchVideo) {
+            els.watchVideo.setAttribute('data-video-url', study.videoUrl);
+            els.watchVideo.setAttribute('aria-label', `Play Again: ${study.title} walkthrough video`);
+        }
+        if (els.liveDemo) {
+            els.liveDemo.setAttribute('href', study.demoUrl);
+            els.liveDemo.setAttribute('aria-label', `Live Demo: ${study.title} prototype (opens in a new tab)`);
+        }
+        if (els.subtitle) els.subtitle.textContent = study.subtitle;
+        if (els.title) els.title.textContent = study.title;
+        if (els.summary) els.summary.textContent = study.summary;
+
+        // Specs Strip
+        if (els.specs) {
+            clearNode(els.specs);
+            study.specs.forEach((spec) => {
+                const wrapper = createEl('div', 'spec-item');
+                wrapper.appendChild(createEl('dt', '', spec.label));
+                wrapper.appendChild(createEl('dd', '', spec.value));
+                els.specs.appendChild(wrapper);
+            });
+        }
+
+        // KPIs
+        if (els.kpis) {
+            clearNode(els.kpis);
+            study.kpis.forEach((kpi) => {
+                const card = createEl('div', 'kpi-card');
+                card.appendChild(createEl('strong', 'kpi-value', kpi.value));
+                card.appendChild(createEl('span', 'kpi-label', kpi.label));
+                els.kpis.appendChild(card);
+            });
+        }
+
+        // Cover Image
+        if (els.coverImg) {
+            els.coverImg.src = study.coverImage;
+            els.coverImg.alt = study.coverAlt;
+        }
+
+        // 01 Context
+        if (els.contextLead) els.contextLead.textContent = study.contextLead;
+        if (els.painPoints) {
+            clearNode(els.painPoints);
+            study.painPoints.forEach((pt) => {
+                els.painPoints.appendChild(createEl('li', '', pt));
+            });
+        }
+
+        // 02 Research
+        if (els.researchLead) els.researchLead.textContent = study.researchLead;
+        if (els.researchQuote) els.researchQuote.textContent = study.researchQuote;
+        if (els.findings) {
+            clearNode(els.findings);
+            study.findings.forEach((item) => {
+                const card = createEl('div', 'finding-card');
+                card.appendChild(createEl('h3', '', item.title));
+                card.appendChild(createEl('p', '', item.body));
+                els.findings.appendChild(card);
+            });
+        }
+
+        // 03 Decisions
+        if (els.decisionsLead) els.decisionsLead.textContent = study.decisionsLead;
+        if (els.decisionsMatrix) {
+            clearNode(els.decisionsMatrix);
+            study.decisions.forEach((d) => {
+                const row = createEl('div', 'decision-row');
+
+                const prob = createEl('div', 'decision-problem');
+                prob.appendChild(createEl('span', 'decision-tag', 'Friction'));
+                prob.appendChild(createEl('p', '', d.friction));
+
+                const act = createEl('div', 'decision-action');
+                act.appendChild(createEl('span', 'decision-tag accent', 'Decision'));
+                act.appendChild(createEl('p', '', d.action));
+
+                row.appendChild(prob);
+                row.appendChild(act);
+                els.decisionsMatrix.appendChild(row);
+            });
+        }
+
+        // 04 Pillars
+        if (els.pillars) {
+            clearNode(els.pillars);
+            study.pillars.forEach((pillar) => {
+                const item = createEl('div', 'pillar-item');
+                item.appendChild(createEl('h3', '', pillar.title));
+                item.appendChild(createEl('p', '', pillar.body));
+                els.pillars.appendChild(item);
+            });
+        }
+
+        // 05 Impact
+        if (els.impactLead) els.impactLead.textContent = study.impactLead;
+        if (els.impacts) {
+            clearNode(els.impacts);
+            study.impacts.forEach((imp) => {
+                els.impacts.appendChild(createEl('li', '', imp));
+            });
+        }
+
+        // 06 Reflection
+        if (els.reflection) els.reflection.textContent = study.reflection;
+
+        // Bottom Sequential Pager
+        if (els.pagerPrev && els.pagerPrevTitle) {
+            els.pagerPrev.href = `details.html?study=${prevStudy.slug}`;
+            els.pagerPrev.setAttribute('data-study-target', prevStudy.slug);
+            els.pagerPrevTitle.textContent = prevStudy.title;
+        }
+        if (els.pagerNext && els.pagerNextTitle) {
+            els.pagerNext.href = `details.html?study=${nextStudy.slug}`;
+            els.pagerNext.setAttribute('data-study-target', nextStudy.slug);
+            els.pagerNextTitle.textContent = nextStudy.title;
+        }
+
+        // Announce switch politely for screen readers
+        if (liveRegion) {
+            liveRegion.textContent = `Loaded case study ${study.indexLabel}: ${study.title}, ${study.subtitle}.`;
+        }
+    };
+
+    let currentStudyIndex = getStudyIndexFromUrl();
+    let switchTimer = null;
+
+    const selectStudy = (slug, { pushHistory = true, scrollTop = true } = {}) => {
+        const nextIndex = CASE_STUDIES.findIndex((s) => s.slug === slug);
+        if (nextIndex === -1) return;
+
+        if (pushHistory) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('study', slug);
+            url.hash = '';
+            window.history.pushState({ study: slug }, '', url.toString());
+        }
+
+        const isReducedMotion =
+            (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
+            document.documentElement.classList.contains('motion-hidden');
+
+        if (switchTimer) {
+            clearTimeout(switchTimer);
+            switchTimer = null;
+        }
+
+        currentStudyIndex = nextIndex;
+
+        if (isReducedMotion || !articleEl) {
+            populateStudy(nextIndex);
+            if (scrollTop) {
+                window.scrollTo({ top: 0, behavior: 'auto' });
+            }
+            return;
+        }
+
+        articleEl.classList.add('is-switching');
+        switchTimer = setTimeout(() => {
+            populateStudy(nextIndex);
+            window.requestAnimationFrame(() => {
+                articleEl.classList.remove('is-switching');
+            });
+            if (scrollTop) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }, 200);
+    };
+
+    // Initial render
+    populateStudy(currentStudyIndex);
+
+    // Left sidebar navigation clicks (preserve modifier-key new tab clicks)
+    navItems.forEach((item) => {
+        item.addEventListener('click', (e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            e.preventDefault();
+            const slug = item.getAttribute('data-study');
+            if (slug && CASE_STUDIES[currentStudyIndex]?.slug !== slug) {
+                selectStudy(slug, { pushHistory: true, scrollTop: true });
+            } else if (window.scrollY > 40) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        });
+
+        // Up/Down arrow convenience in sidebar list
+        item.addEventListener('keydown', (e) => {
+            const idx = navItems.indexOf(item);
+            if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+                e.preventDefault();
+                const next = navItems[(idx + 1) % navItems.length];
+                if (next) next.focus();
+            } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                e.preventDefault();
+                const prev = navItems[(idx - 1 + navItems.length) % navItems.length];
+                if (prev) prev.focus();
+            }
+        });
+    });
+
+    // Bottom Prev / Next pager clicks
+    [els.pagerPrev, els.pagerNext].forEach((pagerLink) => {
+        if (!pagerLink) return;
+        pagerLink.addEventListener('click', (e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            e.preventDefault();
+            const slug = pagerLink.getAttribute('data-study-target');
+            if (slug) {
+                selectStudy(slug, { pushHistory: true, scrollTop: true });
+            }
+        });
+    });
+
+    // Mark backward navigation direction for cross-document view transitions
+    document.querySelectorAll('.details-back-link, .sidebar-logo-link, .sidebar-contact-link').forEach((backLink) => {
+        backLink.addEventListener('click', (e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            try {
+                window.sessionStorage && window.sessionStorage.setItem('vt_nav', 'backward');
+            } catch {
+                // Ignore storage errors
+            }
+        });
+    });
+
+    // Browser Back / Forward support
+    window.addEventListener('popstate', () => {
+        const idx = getStudyIndexFromUrl();
+        if (idx !== currentStudyIndex) {
+            selectStudy(CASE_STUDIES[idx].slug, { pushHistory: false, scrollTop: true });
+        }
+    });
+
+    // Sticky Scrollspy Bar State Detection
+    const insightToc = document.getElementById('insight-toc');
+    if (insightToc && 'IntersectionObserver' in window) {
+        const tocStickyObserver = new IntersectionObserver(
+            ([entry]) => {
+                const isStuck = entry.intersectionRatio < 1 && entry.boundingClientRect.top <= 1;
+                insightToc.classList.toggle('is-stuck', isStuck);
+            },
+            { threshold: [1], rootMargin: '-1px 0px 0px 0px' }
+        );
+        tocStickyObserver.observe(insightToc);
+    }
+
+    // Progressive-Enhancement Smooth Accordion Transition (Fallback when interpolate-size is unsupported)
+    const supportsNativeDetailsAnim =
+        typeof CSS !== 'undefined' &&
+        CSS.supports &&
+        CSS.supports('interpolate-size: allow-keywords');
+
+    if (!supportsNativeDetailsAnim) {
+        document.querySelectorAll('.sidebar-group').forEach((detailsEl) => {
+            const summaryEl = detailsEl.querySelector(':scope > summary');
+            const bodyEl = detailsEl.querySelector(':scope > .sidebar-group-body');
+            if (!summaryEl || !bodyEl || typeof detailsEl.animate !== 'function') return;
+
+            let activeAnim = null;
+            summaryEl.addEventListener('click', (e) => {
+                const reduceMotion =
+                    (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
+                    document.documentElement.classList.contains('motion-hidden');
+                if (reduceMotion) return;
+
+                e.preventDefault();
+                if (activeAnim) activeAnim.cancel();
+
+                const isOpening = !detailsEl.open;
+                const startHeight = `${detailsEl.offsetHeight}px`;
+
+                if (isOpening) {
+                    detailsEl.open = true;
+                }
+
+                const summaryHeight = summaryEl.offsetHeight;
+                const targetHeight = isOpening
+                    ? `${summaryHeight + bodyEl.offsetHeight}px`
+                    : `${summaryHeight}px`;
+
+                detailsEl.style.overflow = 'hidden';
+                activeAnim = detailsEl.animate(
+                    { blockSize: [startHeight, targetHeight] },
+                    { duration: 260, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' }
+                );
+
+                activeAnim.onfinish = () => {
+                    if (!isOpening) detailsEl.open = false;
+                    detailsEl.style.overflow = '';
+                    activeAnim = null;
+                };
+                activeAnim.oncancel = () => {
+                    detailsEl.style.overflow = '';
+                    activeAnim = null;
+                };
+            });
+        });
+    }
+
+    // Scrollspy for In-Page Insights TOC (Native scroll-target-group + IntersectionObserver fallback)
+    const tocLinks = Array.from(document.querySelectorAll('#insight-toc .toc-link'));
+    const insightSections = Array.from(document.querySelectorAll('.insight-section'));
+
+    if (tocLinks.length > 0 && insightSections.length > 0) {
+        if (typeof CSS !== 'undefined' && CSS.supports && CSS.supports('scroll-target-group: auto')) {
+            const syncAriaCurrent = () => {
+                const currentLink = document.querySelector('#insight-toc a:target-current');
+                tocLinks.forEach((link) => {
+                    if (link === currentLink) {
+                        link.setAttribute('aria-current', 'true');
+                    } else {
+                        link.removeAttribute('aria-current');
+                    }
+                });
+            };
+            syncAriaCurrent();
+            document.addEventListener('scrollend', syncAriaCurrent, { passive: true });
+        } else if ('IntersectionObserver' in window) {
+            const tocObserver = new IntersectionObserver(
+                (entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            const id = entry.target.getAttribute('id');
+                            tocLinks.forEach((link) => {
+                                const isActive = link.getAttribute('href') === `#${id}`;
+                                link.classList.toggle('target-current', isActive);
+                                if (isActive) {
+                                    link.setAttribute('aria-current', 'true');
+                                } else {
+                                    link.removeAttribute('aria-current');
+                                }
+                            });
+                        }
+                    });
+                },
+                { rootMargin: '-35% 0px -55% 0px', threshold: 0 }
+            );
+            insightSections.forEach((section) => tocObserver.observe(section));
+        }
+    }
+});
