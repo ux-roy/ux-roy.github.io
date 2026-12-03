@@ -544,13 +544,13 @@
 
 .insight-index-pill {
     font-family: var(--font-body);
-    font-size: 0.8rem;
+    font-size: 0.9rem;
     font-weight: 600;
     letter-spacing: 0.06em;
     font-variant-numeric: tabular-nums;
     color: var(--accent-color);
-    padding-block: 5px;
-    padding-inline: 12px;
+    padding-block: 6px;
+    padding-inline: 14px;
     border-radius: 999px;
     background-color: rgba(var(--accent-rgb), 0.1);
     border: 1px solid rgba(var(--accent-rgb), 0.25);
@@ -563,8 +563,8 @@
 }
 
 .insight-tags .meta-pill {
-    font-size: 0.84rem;
-    padding: 5px 13px;
+    font-size: 0.94rem;
+    padding: 6px 14px;
 }
 
 .insight-hero-actions {
@@ -580,10 +580,10 @@
     justify-content: center;
     gap: 8px;
     min-block-size: 44px;
-    padding-block: 8px;
-    padding-inline: 18px;
+    padding-block: 9px;
+    padding-inline: 20px;
     font-family: var(--font-body);
-    font-size: 0.9rem;
+    font-size: 1rem;
     font-weight: 500;
     border-radius: 10px;
     border: 1px solid rgba(var(--accent-rgb), 0.55);
@@ -625,7 +625,7 @@
 
 .insight-subtitle {
     font-family: var(--font-body);
-    font-size: 1rem;
+    font-size: 1.14rem;
     font-weight: 600;
     color: var(--accent-color);
     letter-spacing: 0.02em;
@@ -634,7 +634,7 @@
 
 .insight-title {
     font-family: var(--font-heading);
-    font-size: clamp(2.1rem, 1.5rem + 2.5vw, 3.3rem);
+    font-size: clamp(2.35rem, 1.75rem + 2.5vw, 3.6rem);
     font-weight: 700;
     line-height: 1.12;
     letter-spacing: -0.025em;
@@ -645,7 +645,7 @@
 
 .insight-summary {
     font-family: var(--font-body);
-    font-size: clamp(1rem, 0.95rem + 0.35vw, 1.18rem);
+    font-size: clamp(1.12rem, 1.05rem + 0.4vw, 1.32rem);
     line-height: 1.7;
     color: var(--text-secondary);
     max-inline-size: 100%;
@@ -675,7 +675,7 @@
 }
 
 .spec-item dt {
-    font-size: 0.76rem;
+    font-size: 0.86rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -683,7 +683,7 @@
 }
 
 .spec-item dd {
-    font-size: 0.94rem;
+    font-size: 1.06rem;
     font-weight: 500;
     color: var(--text-primary);
     margin: 0;
@@ -714,7 +714,7 @@
 
 .kpi-value {
     font-family: var(--font-heading);
-    font-size: clamp(1.45rem, 1.2rem + 1vw, 1.9rem);
+    font-size: clamp(1.65rem, 1.35rem + 1.1vw, 2.15rem);
     font-weight: 700;
     line-height: 1.1;
     color: var(--accent-color);
@@ -722,7 +722,7 @@
 }
 
 .kpi-label {
-    font-size: 0.88rem;
+    font-size: 1rem;
     font-weight: 500;
     color: var(--text-secondary);
     line-height: 1.35;
@@ -784,11 +784,11 @@
 .toc-link {
     display: inline-flex;
     align-items: center;
-    min-block-size: 46px;
-    padding-inline: 18px;
+    min-block-size: 48px;
+    padding-inline: 16px;
     padding-block: 8px;
     border-radius: 0;
-    font-size: 0.96rem;
+    font-size: 1.05rem;
     font-weight: 500;
     color: var(--text-secondary);
     text-decoration: none;
@@ -846,7 +846,7 @@
 
 .section-num {
     font-family: var(--font-body);
-    font-size: 0.82rem;
+    font-size: 0.94rem;
     font-weight: 600;
     letter-spacing: 0.06em;
     color: var(--accent-color);
@@ -855,7 +855,7 @@
 
 .insight-section-title {
     font-family: var(--font-heading);
-    font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+    font-size: clamp(1.42rem, 1.25rem + 0.65vw, 1.82rem);
     font-weight: 600;
     line-height: 1.25;
     color: var(--text-primary);
@@ -864,7 +864,7 @@
 }
 
 .insight-prose {
-    font-size: 1.02rem;
+    font-size: 1.15rem;
     line-height: 1.75;
     color: var(--text-secondary);
     max-inline-size: 68ch;
@@ -891,8 +891,8 @@
 .impact-list li {
     position: relative;
     padding-inline-start: 18px;
-    font-size: 0.96rem;
-    line-height: 1.55;
+    font-size: 1.08rem;
+    line-height: 1.6;
     color: var(--text-secondary);
 }
 
@@ -916,13 +916,13 @@
 /* Editorial Pull-Quote */
 .insight-callout {
     margin: 4px 0;
-    padding-block: 14px;
-    padding-inline: 22px 16px;
+    padding-block: 16px;
+    padding-inline: 24px 18px;
     border-inline-start: 3px solid var(--accent-color);
     background-color: rgba(var(--accent-rgb), 0.045);
     border-radius: 0 12px 12px 0;
     font-family: var(--font-section);
-    font-size: clamp(1.04rem, 0.98rem + 0.35vw, 1.2rem);
+    font-size: clamp(1.16rem, 1.08rem + 0.4vw, 1.35rem);
     font-style: italic;
     line-height: 1.65;
     color: var(--text-primary);
@@ -955,7 +955,7 @@
 
 .finding-card h3 {
     font-family: var(--font-body);
-    font-size: 0.78rem;
+    font-size: 0.88rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -964,8 +964,8 @@
 }
 
 .finding-card p {
-    font-size: 0.93rem;
-    line-height: 1.55;
+    font-size: 1.05rem;
+    line-height: 1.6;
     color: var(--text-secondary);
     margin: 0;
 }
@@ -1005,7 +1005,7 @@
 
 .decision-tag {
     align-self: flex-start;
-    font-size: 0.72rem;
+    font-size: 0.82rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -1018,8 +1018,8 @@
 
 .decision-problem p,
 .decision-action p {
-    font-size: 0.94rem;
-    line-height: 1.55;
+    font-size: 1.06rem;
+    line-height: 1.6;
     color: var(--text-secondary);
     margin: 0;
 }
@@ -1052,15 +1052,15 @@
 
 .pillar-item h3 {
     font-family: var(--font-heading);
-    font-size: 1.02rem;
+    font-size: 1.15rem;
     font-weight: 600;
     color: var(--text-primary);
     margin: 0;
 }
 
 .pillar-item p {
-    font-size: 0.93rem;
-    line-height: 1.6;
+    font-size: 1.05rem;
+    line-height: 1.62;
     color: var(--text-secondary);
     margin: 0;
 }
@@ -1112,7 +1112,7 @@
 }
 
 .pager-dir {
-    font-size: 0.78rem;
+    font-size: 0.88rem;
     font-weight: 600;
     letter-spacing: 0.04em;
     color: var(--accent-color);
@@ -1120,7 +1120,7 @@
 
 .pager-name {
     font-family: var(--font-heading);
-    font-size: 1.05rem;
+    font-size: 1.18rem;
     font-weight: 600;
     color: var(--text-primary);
 }

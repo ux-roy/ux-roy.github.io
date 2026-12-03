@@ -9,20 +9,20 @@ document.addEventListener('DOMContentLoaded', () => {
     /* ====================================================================== */
     const CASE_STUDIES = [
         /* ------------------------------------------------------------------ */
-        /* 01 / 06 — Omni P3 (Retail Warehouse Management)                    */
+        /* 01 / 06 — Omni P3 (Retail Warehouse Operation)                     */
         /* ------------------------------------------------------------------ */
         {
             slug: 'omni-p3',
             indexLabel: '01 / 06',
             title: 'Omni P3',
-            subtitle: 'Retail Warehouse Management',
+            subtitle: 'Retail Warehouse Operation',
             tags: ['Retail Operations', 'Inventory Automation'],
             summary:
-                'Streamlining retail back-office workflows through intelligent automation and strategic UX, bridging the gap between complex data and daily warehouse operations.',
+                'Streamlining retail back-office workflows through intelligent automation and strategic UX, bridging the gap between complex data and daily warehouse operations. An all-in-one scanning app built for accuracy in inventory and restocking and boosting daily floor productivity.',
             specs: [
-                { label: 'Role', value: 'Lead UX & Product Designer' },
-                { label: 'Domain', value: 'Enterprise Retail & Logistics' },
-                { label: 'Platform', value: 'Handheld Device & Mobile' },
+                { label: 'Role', value: 'Senior UX Researcher' },
+                { label: 'Domain', value: 'Retail & E-Commerce' },
+                { label: 'Platform', value: 'Handheld Scanner & Mobile' },
                 { label: 'Focus', value: 'Scan-First Automation' }
             ],
             kpis: [
@@ -116,7 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
             subtitle: 'Augmented Reality Platform',
             tags: ['Spatial AR App', 'Hybrid IoT System'],
             summary:
-                'An AR-powered platform for real-time virtual augmentation and smart print management. Its a self-solving platform offers clean navigation and less IT intervention.',
+                'An AR-powered platform for real-time virtual augmentation and smart print management that offers cleaner navigation and reduces the need for IT intervention. It replaces dense PDF manuals with spatial printer discovery and AR-guided live 3D diagnostics for quick self-troubleshooting.',
             specs: [
                 { label: 'Role', value: 'Usability Design Engineer' },
                 { label: 'Domain', value: 'Enterprise IoT & Spatial AR' },
@@ -213,12 +213,12 @@ document.addEventListener('DOMContentLoaded', () => {
             subtitle: 'Intelligent Task Automation',
             tags: ['AI Productivity', 'Workflow Automation'],
             summary:
-                'An enterprise productivity tool that streamlines project execution, improves team visibility, workflow insights and accelerates the decision-making process.',
+                'An enterprise productivity tool that streamlines project execution, improves team visibility, and accelerates the decision-making process. It delivers a role-adaptive workspace that unites dependency graphs, AI prioritization, and centralized risk alerts to keep complex projects on track.',
             specs: [
                 { label: 'Role', value: 'Senior Product Designer' },
                 { label: 'Domain', value: 'Enterprise SaaS & GenAI' },
-                { label: 'Platform', value: 'Web Application' },
-                { label: 'Focus', value: 'Agentic Workflow & Visibility' }
+                { label: 'Platform', value: 'B2B Web Application' },
+                { label: 'Focus', value: 'Agentic Workflow Looping' }
             ],
             kpis: [
                 { value: '+ 40%', label: 'Team Visibility' },
@@ -301,20 +301,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 'Enterprise AI succeeds when it behaves like a calm chief of staff rather than a noisy chatbot—surfacing the right three decisions at the start of the day.'
         },
         /* ------------------------------------------------------------------ */
-        /* 04 / 06 — Continuum (Laboratory Research Operation)                */
+        /* 04 / 06 — Continuum (Healthcare & Lab Integrity)                   */
         /* ------------------------------------------------------------------ */
         {
             slug: 'continuum',
             indexLabel: '04 / 06',
             title: 'Continuum',
-            subtitle: 'Laboratory Research Operation',
+            subtitle: 'Healthcare & Lab Integrity',
             tags: ['Clinical HealthTech', 'Data Integrity'],
             summary:
-                'Replaced manual lab entry with real-time validation and automated tracking, instant error recovery, delivering 100% audit-ready data integrity and high-value analysis.',
+                'Replaced manual lab entry with real-time validation and automated tracking, delivering 100% audit-ready data integrity and high-value analysis. It features a high-density clinical data grid with sticky context headers and instant error recovery to eliminate entry bottlenecks.',
             specs: [
                 { label: 'Role', value: 'Senior UX Consultant' },
-                { label: 'Domain', value: 'Clinical HealthTech & LIMS' },
-                { label: 'Platform', value: 'High-Density Desktop Web' },
+                { label: 'Domain', value: 'Healthcare & Life Science' },
+                { label: 'Platform', value: 'Desktop Web Application' },
                 { label: 'Focus', value: 'Zero-Loss Data Integrity' }
             ],
             kpis: [
@@ -407,10 +407,10 @@ document.addEventListener('DOMContentLoaded', () => {
             subtitle: 'Automobile Service Application',
             tags: ['Connected Mobility', 'Autotech Service'],
             summary:
-                'A single application unifying consumers, technicians and garage owners to reduce fragmented touchpoints, eliminates operational silos ensuring peak productivity.',
+                'A single application unifying consumers, technicians, and garage owners to reduce fragmented touch points and eliminate operational silos. This 3-in-1 service ecosystem connects car owners, bay technicians, and workshop managers in real time to ensure peak shop productivity.',
             specs: [
                 { label: 'Role', value: 'Product & UX Designer' },
-                { label: 'Domain', value: 'Connected Mobility & Autotech' },
+                { label: 'Domain', value: 'Automobile' },
                 { label: 'Platform', value: 'iOS, Android & Garage Web' },
                 { label: 'Focus', value: 'Multi-Role Ecosystem' }
             ],
@@ -495,19 +495,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 'Multi-sided platforms fail when they optimize only for the consumer app. Giving bay technicians a frictionless, greasy-hands-friendly intake flow unlocked the transparency owners valued.'
         },
         /* ------------------------------------------------------------------ */
-        /* 06 / 06 — Hype & Vibe (Intentional Social Community)               */
+        /* 06 / 06 — Hype & Vibe (Connected Social Community)                 */
         /* ------------------------------------------------------------------ */
         {
             slug: 'hype-and-vibe',
             indexLabel: '06 / 06',
             title: 'Hype & Vibe',
-            subtitle: 'Intentional Social Community',
+            subtitle: 'Connected Social Community',
             tags: ['Proximity Networking', 'Local Discovery'],
             summary:
-                'Meet people nearby through shared interests and real-world activities. A zero-noise space built for genuine, intentional connection without the pressure to perform.',
+                'Meet people nearby through shared interests and real-world activities in a zero-noise space built for genuine connection without the pressure to perform. Activity-first proximity circles smoothly move users from lightweight discovery into safe, real-world meetups.',
             specs: [
                 { label: 'Role', value: 'Lead Product Designer' },
-                { label: 'Domain', value: 'Consumer Social & Community' },
+                { label: 'Domain', value: 'Social Media' },
                 { label: 'Platform', value: 'Mobile App (iOS & Android)' },
                 { label: 'Focus', value: 'Zero-Noise Real-Meetups' }
             ],
