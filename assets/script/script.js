@@ -1065,15 +1065,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             calmAudio.setEffectEnabled(false, fromUserGesture);
 
-            // Immediately clear any active cursor light tail canvas
-            const trailCanvas = document.getElementById('custom-cursor-trail');
-            if (trailCanvas && trailCanvas.getContext) {
-                const trailCtx = trailCanvas.getContext('2d');
-                if (trailCtx) {
-                    trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
-                }
-            }
-
             if (window.__bgTopoPattern && typeof window.__bgTopoPattern.stop === 'function') {
                 window.__bgTopoPattern.stop();
             } else if (window.__bgAbstractLines && typeof window.__bgAbstractLines.stop === 'function') {
@@ -1479,11 +1470,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Custom Interactive Cursor System with Light Tail - Active on default mouse cursor, disabled on mouse interaction
+    // Custom Interactive Cursor System - Active on default mouse cursor, disabled on mouse interaction
     const isMouseEffectEnabled = true;
     const cursorDot = document.getElementById('custom-cursor-dot');
     const cursorRing = document.getElementById('custom-cursor-ring');
-    const cursorTrail = document.getElementById('custom-cursor-trail');
 
     // Check for pointer device (exclude pure touch devices like mobile phones)
     const isTouchOnlyDevice = () => {
@@ -1506,40 +1496,6 @@ document.addEventListener('DOMContentLoaded', () => {
         let dotY = -100;
         let isCursorActive = false;
         let isLoopRunning = false;
-
-        let ctx = cursorTrail ? cursorTrail.getContext('2d') : null;
-
-        const resizeCanvas = () => {
-            if (cursorTrail) {
-                cursorTrail.width = window.innerWidth;
-                cursorTrail.height = window.innerHeight;
-            }
-        };
-
-        // Debounce utility to optimize resize events
-        const debounce = (func, delay) => {
-            let timeout;
-            return (...args) => {
-                clearTimeout(timeout);
-                timeout = setTimeout(() => func(...args), delay);
-            };
-        };
-
-        if (cursorTrail) {
-            resizeCanvas();
-            window.addEventListener('resize', debounce(resizeCanvas, 100));
-        }
-
-        const trailHistory = [];
-        const maxTrailLength = 20;
-        const particles = [];
-        let lastMouseX = -100;
-        let lastMouseY = -100;
-
-        const getAccentRGB = () => {
-            const rgb = getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').trim();
-            return rgb || '226, 114, 58';
-        };
 
         const lerp = (start, end, amt) => (1 - amt) * start + amt * end;
 
@@ -1565,8 +1521,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     ringY = mouseY;
                     dotX = mouseX;
                     dotY = mouseY;
-                    lastMouseX = mouseX;
-                    lastMouseY = mouseY;
                 }
             }
 
@@ -1577,11 +1531,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (isHoveringInteractive) {
                 if (!document.body.classList.contains('cursor-hover')) {
                     document.body.classList.add('cursor-hover');
-                    if (ctx && cursorTrail) {
-                        ctx.clearRect(0, 0, cursorTrail.width, cursorTrail.height);
-                    }
-                    trailHistory.length = 0;
-                    particles.length = 0;
                 }
             } else {
                 if (document.body.classList.contains('cursor-hover')) {
@@ -1670,11 +1619,6 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.addEventListener('mouseover', (e) => {
             if (e.target && e.target.closest && e.target.closest(interactiveSelector)) {
                 document.body.classList.add('cursor-hover');
-                if (ctx && cursorTrail) {
-                    ctx.clearRect(0, 0, cursorTrail.width, cursorTrail.height);
-                }
-                trailHistory.length = 0;
-                particles.length = 0;
             }
         });
 
@@ -1687,15 +1631,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Render loop for smooth cursor interpolation and glowing light tail (on-demand optimized)
+        // Render loop for smooth cursor interpolation (on-demand optimized)
         const renderCursor = () => {
             if (!isCursorActive) {
-                // If inactive, clear canvas, reset arrays and stop the loop
-                if (ctx && cursorTrail) {
-                    ctx.clearRect(0, 0, cursorTrail.width, cursorTrail.height);
-                }
-                trailHistory.length = 0;
-                particles.length = 0;
                 isLoopRunning = false;
                 return;
             }
@@ -1712,108 +1650,12 @@ document.addEventListener('DOMContentLoaded', () => {
             cursorRing.style.left = `${ringX}px`;
             cursorRing.style.top = `${ringY}px`;
 
-            if (ctx && cursorTrail) {
-                const isMotionHidden = document.documentElement.classList.contains('motion-hidden');
-                const isHovering = document.body.classList.contains('cursor-hover');
-
-                if (isMotionHidden || isHovering) {
-                    ctx.clearRect(0, 0, cursorTrail.width, cursorTrail.height);
-                    trailHistory.length = 0;
-                    particles.length = 0;
-                } else {
-                    ctx.clearRect(0, 0, cursorTrail.width, cursorTrail.height);
-
-                    // Add point to trail history
-                    trailHistory.unshift({ x: dotX, y: dotY });
-                    if (trailHistory.length > maxTrailLength) {
-                        trailHistory.pop();
-                    }
-
-                    // Check mouse movement speed to spawn light tail particles
-                    const dx = mouseX - lastMouseX;
-                    const dy = mouseY - lastMouseY;
-                    const dist = Math.hypot(dx, dy);
-
-                    if (dist > 1.5) {
-                        const count = Math.min(Math.floor(dist / 5), 3) + 1;
-                        for (let i = 0; i < count; i++) {
-                            particles.push({
-                                x: dotX + (Math.random() - 0.5) * 6,
-                                y: dotY + (Math.random() - 0.5) * 6,
-                                vx: (Math.random() - 0.5) * 1.2 - dx * 0.04,
-                                vy: (Math.random() - 0.5) * 1.2 - dy * 0.04,
-                                size: Math.random() * 2.5 + 1.5,
-                                alpha: 1,
-                                maxLife: Math.random() * 18 + 18,
-                                life: 0
-                            });
-                        }
-                    }
-                    lastMouseX = mouseX;
-                    lastMouseY = mouseY;
-
-                    const accentRGB = getAccentRGB();
-
-                    // 1. Draw glowing continuous light ribbon tail
-                    if (trailHistory.length > 2) {
-                        ctx.save();
-                        ctx.shadowBlur = 10;
-                        ctx.shadowColor = `rgba(${accentRGB}, 0.8)`;
-                        ctx.lineCap = 'round';
-                        ctx.lineJoin = 'round';
-
-                        for (let i = 0; i < trailHistory.length - 1; i++) {
-                            const p1 = trailHistory[i];
-                            const p2 = trailHistory[i + 1];
-                            const progress = i / trailHistory.length;
-                            const alpha = (1 - progress) * 0.65;
-                            const width = (1 - progress) * 4 + 0.5;
-
-                            ctx.beginPath();
-                            ctx.moveTo(p1.x, p1.y);
-                            ctx.lineTo(p2.x, p2.y);
-                            ctx.strokeStyle = `rgba(${accentRGB}, ${alpha})`;
-                            ctx.lineWidth = width;
-                            ctx.stroke();
-                        }
-                        ctx.restore();
-                    }
-
-                    // 2. Draw glowing light particles tail
-                    for (let i = particles.length - 1; i >= 0; i--) {
-                        const p = particles[i];
-                        p.life++;
-                        p.x += p.vx;
-                        p.y += p.vy;
-                        const lifeProgress = p.life / p.maxLife;
-                        p.alpha = 1 - lifeProgress;
-                        p.size *= 0.96;
-
-                        if (lifeProgress >= 1 || p.size <= 0.2) {
-                            particles.splice(i, 1);
-                            continue;
-                        }
-
-                        ctx.save();
-                        ctx.beginPath();
-                        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                        ctx.fillStyle = `rgba(${accentRGB}, ${p.alpha * 0.85})`;
-                        ctx.shadowBlur = 8;
-                        ctx.shadowColor = `rgba(${accentRGB}, ${p.alpha})`;
-                        ctx.fill();
-                        ctx.restore();
-                    }
-                }
-            }
-
-            // Check if cursor has fully settled and particle tails have faded out
+            // Check if cursor has fully settled
             const isIdle =
                 Math.abs(dotX - mouseX) < 0.1 &&
                 Math.abs(dotY - mouseY) < 0.1 &&
                 Math.abs(ringX - mouseX) < 0.1 &&
-                Math.abs(ringY - mouseY) < 0.1 &&
-                particles.length === 0 &&
-                trailHistory.length <= 1;
+                Math.abs(ringY - mouseY) < 0.1;
 
             if (isIdle) {
                 // Snap to exact coordinates and pause requestAnimationFrame loop until next mouse movement
@@ -1825,10 +1667,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 cursorDot.style.top = `${dotY}px`;
                 cursorRing.style.left = `${ringX}px`;
                 cursorRing.style.top = `${ringY}px`;
-                if (ctx && cursorTrail) {
-                    ctx.clearRect(0, 0, cursorTrail.width, cursorTrail.height);
-                }
-                trailHistory.length = 0;
                 isLoopRunning = false;
                 return;
             }
@@ -2294,7 +2132,7 @@ document.addEventListener('DOMContentLoaded', () => {
             field = new Float32Array(cols * rows);
 
             if (!isRunning) {
-                render(lastTimestamp || performance.now());
+                render(lastTimestamp, false);
             }
         };
 
@@ -2436,11 +2274,15 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.stroke();
         };
 
-        const render = (timestamp) => {
-            if (lastTimestamp === 0) lastTimestamp = timestamp;
-            const delta = Math.min((timestamp - lastTimestamp) / 1000, 0.1);
-            lastTimestamp = timestamp;
-            time += delta;
+        const render = (timestamp, advance = isRunning) => {
+            if (advance) {
+                if (lastTimestamp === 0) lastTimestamp = timestamp;
+                const delta = Math.min((timestamp - lastTimestamp) / 1000, 0.1);
+                lastTimestamp = timestamp;
+                time += delta;
+            } else {
+                lastTimestamp = 0;
+            }
 
             // Keep theme colors synced immediately even during View Transitions
             const currentThemeAttr = document.documentElement.getAttribute('data-theme') || 'dark';
@@ -2448,31 +2290,33 @@ document.addEventListener('DOMContentLoaded', () => {
                 updateTheme();
             }
 
-            // Smooth scroll parallax
-            scrollY += (targetScrollY - scrollY) * 0.08;
+            if (advance) {
+                // Smooth scroll parallax
+                scrollY += (targetScrollY - scrollY) * 0.08;
 
-            // Smooth cursor ripple easing
-            const targetStrength = mouse.active ? 1 : 0;
-            cursorStrength += (targetStrength - cursorStrength) * (mouse.active ? 0.14 : 0.05);
-            if (mouse.active) {
-                if (smoothMouseX < -500) {
-                    smoothMouseX = mouse.x;
-                    smoothMouseY = mouse.y;
-                } else {
-                    smoothMouseX += (mouse.x - smoothMouseX) * 0.18;
-                    smoothMouseY += (mouse.y - smoothMouseY) * 0.18;
+                // Smooth cursor ripple easing
+                const targetStrength = mouse.active ? 1 : 0;
+                cursorStrength += (targetStrength - cursorStrength) * (mouse.active ? 0.14 : 0.05);
+                if (mouse.active) {
+                    if (smoothMouseX < -500) {
+                        smoothMouseX = mouse.x;
+                        smoothMouseY = mouse.y;
+                    } else {
+                        smoothMouseX += (mouse.x - smoothMouseX) * 0.18;
+                        smoothMouseY += (mouse.y - smoothMouseY) * 0.18;
+                    }
                 }
             }
 
-            const hasCursorEffect = cursorStrength > 0.015 && smoothMouseX > -300 && smoothMouseY > -300;
+            const hasCursorEffect = advance && cursorStrength > 0.015 && smoothMouseX > -300 && smoothMouseY > -300;
             const cursorRadius = 210;
             const cursorRadiusSq = cursorRadius * cursorRadius;
 
             // Evaluate smooth domain-warped elevation heightfield
             const scale = 0.0029;
-            const driftX = time * 0.022;
-            const driftY = time * 0.012 + scrollY * 0.00055;
-            const zTime = time * 0.052;
+            const driftX = time * 0.008;
+            const driftY = time * 0.0045 + scrollY * 0.00055;
+            const zTime = time * 0.018;
             const warpZ = zTime * 0.65;
 
             for (let r = 0; r < rows; r++) {
@@ -2548,7 +2392,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const loop = (timestamp) => {
             if (!isRunning) return;
-            render(timestamp);
+            render(timestamp, true);
             animFrameId = requestAnimationFrame(loop);
         };
 
@@ -2569,11 +2413,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 cancelAnimationFrame(animFrameId);
                 animFrameId = null;
             }
-            ctx.clearRect(0, 0, width, height);
+            // Reset transient pointer ripple and render the paused static surface
+            mouse.active = false;
+            cursorStrength = 0;
+            if (mouseInactivityTimer) {
+                clearTimeout(mouseInactivityTimer);
+                mouseInactivityTimer = null;
+            }
+            render(0, false);
         };
 
         // Pointer, Scroll & Visibility Event Listeners
         const onPointerMove = (e) => {
+            if (!isRunning) return;
             mouse.x = e.clientX;
             mouse.y = e.clientY;
             mouse.active = true;
@@ -2628,7 +2480,7 @@ document.addEventListener('DOMContentLoaded', () => {
             for (const mutation of mutations) {
                 if (mutation.attributeName === 'data-theme') {
                     updateTheme();
-                    if (!isRunning) render(lastTimestamp || performance.now());
+                    if (!isRunning) render(0, false);
                 } else if (mutation.attributeName === 'class') {
                     const isHidden = document.documentElement.classList.contains('motion-hidden');
                     if (isHidden && isRunning) {
@@ -2652,8 +2504,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!isInitiallyHidden && (!prefersReducedMotion || isExplicitlyActive)) {
             start();
         } else {
-            // Render 1 static frame for graceful preview
-            render(0);
+            // Render 1 static frame for paused surface
+            render(0, false);
         }
 
         const controller = { start, stop, resize, render };
