@@ -1,0 +1,45 @@
+{
+  "version": 1.1,
+  "properties": [
+    {
+      "name": "scroll-target-group",
+      "description": "Specifies whether an element acts as a scroll target group container for :target-current pseudo-class matching.",
+      "values": [
+        { "name": "none" },
+        { "name": "auto" }
+      ],
+      "references": [
+        {
+          "name": "CSS Overflow Level 5",
+          "url": "https://drafts.csswg.org/css-overflow-5/#scroll-target-group"
+        }
+      ]
+    },
+    {
+      "name": "interpolate-size",
+      "description": "Controls whether animations and transitions can interpolate between numeric lengths and intrinsic sizing keywords such as auto.",
+      "values": [
+        { "name": "numeric-only" },
+        { "name": "allow-keywords" }
+      ],
+      "references": [
+        {
+          "name": "MDN Reference",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/interpolate-size"
+        }
+      ]
+    }
+  ],
+  "pseudoClasses": [
+    {
+      "name": ":target-current",
+      "description": "Matches the active scroll target link within a scroll-target-group container."
+    }
+  ],
+  "pseudoElements": [
+    {
+      "name": "::details-content",
+      "description": "Represents the expandable content region of a <details> element."
+    }
+  ]
+}

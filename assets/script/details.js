@@ -4,7 +4,13 @@
  * and progressive-enhancement Scrollspy for the in-page section TOC.
  */
 document.addEventListener('DOMContentLoaded', () => {
+    /* ====================================================================== */
+    /* Case Studies Data Repository (01 - 06)                                 */
+    /* ====================================================================== */
     const CASE_STUDIES = [
+        /* ------------------------------------------------------------------ */
+        /* 01 / 06 — Omni P3 (Retail Warehouse Management)                    */
+        /* ------------------------------------------------------------------ */
         {
             slug: 'omni-p3',
             indexLabel: '01 / 06',
@@ -100,6 +106,9 @@ document.addEventListener('DOMContentLoaded', () => {
             reflection:
                 'Designing for physical retail proved that removing optionality often creates more speed than adding features. Elevating hardware scanning into a first-class UI trigger eliminated entire layers of navigation.'
         },
+        /* ------------------------------------------------------------------ */
+        /* 02 / 06 — PrintAR (Augmented Reality Platform)                     */
+        /* ------------------------------------------------------------------ */
         {
             slug: 'printar',
             indexLabel: '02 / 06',
@@ -194,6 +203,9 @@ document.addEventListener('DOMContentLoaded', () => {
             reflection:
                 'Spatial UI works best when it stays quiet until context demands it. Showing a single highlighted hinge in 3D space communicates faster than five paragraphs of technical copy.'
         },
+        /* ------------------------------------------------------------------ */
+        /* 03 / 06 — SyncOpus (Intelligent Task Automation)                   */
+        /* ------------------------------------------------------------------ */
         {
             slug: 'syncopus',
             indexLabel: '03 / 06',
@@ -288,6 +300,9 @@ document.addEventListener('DOMContentLoaded', () => {
             reflection:
                 'Enterprise AI succeeds when it behaves like a calm chief of staff rather than a noisy chatbot—surfacing the right three decisions at the start of the day.'
         },
+        /* ------------------------------------------------------------------ */
+        /* 04 / 06 — Continuum (Laboratory Research Operation)                */
+        /* ------------------------------------------------------------------ */
         {
             slug: 'continuum',
             indexLabel: '04 / 06',
@@ -382,6 +397,9 @@ document.addEventListener('DOMContentLoaded', () => {
             reflection:
                 'In data-dense clinical tools, micro-ergonomics—keyboard flow, sticky context, and forgiving inline recovery—matter far more than decorative UI.'
         },
+        /* ------------------------------------------------------------------ */
+        /* 05 / 06 — VeloCare (Automobile Service Application)                */
+        /* ------------------------------------------------------------------ */
         {
             slug: 'velocare',
             indexLabel: '05 / 06',
@@ -476,6 +494,9 @@ document.addEventListener('DOMContentLoaded', () => {
             reflection:
                 'Multi-sided platforms fail when they optimize only for the consumer app. Giving bay technicians a frictionless, greasy-hands-friendly intake flow unlocked the transparency owners valued.'
         },
+        /* ------------------------------------------------------------------ */
+        /* 06 / 06 — Hype & Vibe (Intentional Social Community)               */
+        /* ------------------------------------------------------------------ */
         {
             slug: 'hype-and-vibe',
             indexLabel: '06 / 06',
@@ -572,11 +593,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     ];
 
+    /* ====================================================================== */
+    /* DOM Element References                                                 */
+    /* ====================================================================== */
     const navItems = Array.from(document.querySelectorAll('.study-nav-item'));
     const articleEl = document.getElementById('insights-article');
     const liveRegion = document.getElementById('study-live-region');
 
-    // Elements to populate dynamically
+    // Elements to populate dynamically when switching case studies
     const els = {
         index: document.getElementById('insight-index'),
         tags: document.getElementById('insight-tags'),
@@ -605,6 +629,10 @@ document.addEventListener('DOMContentLoaded', () => {
         pagerNextTitle: document.getElementById('pager-next-title')
     };
 
+    /* ====================================================================== */
+    /* URL Routing & Safe DOM Helpers                                         */
+    /* ====================================================================== */
+    // Resolve active study index from ?study=<slug> or legacy ?project=<index>, defaulting to 0
     const getStudyIndexFromUrl = () => {
         const params = new URLSearchParams(window.location.search);
         const slug = params.get('study');
@@ -622,6 +650,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return 0;
     };
 
+    // Remove all child nodes safely without using innerHTML
     const clearNode = (node) => {
         if (!node) return;
         while (node.firstChild) {
@@ -629,6 +658,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    // Build an element with optional className and plain textContent (XSS-safe)
     const createEl = (tag, className, text) => {
         const el = document.createElement(tag);
         if (className) el.className = className;
@@ -636,6 +666,9 @@ document.addEventListener('DOMContentLoaded', () => {
         return el;
     };
 
+    /* ====================================================================== */
+    /* Case Study Renderer                                                    */
+    /* ====================================================================== */
     const populateStudy = (studyIndex) => {
         const study = CASE_STUDIES[studyIndex] || CASE_STUDIES[0];
         const prevIndex = (studyIndex - 1 + CASE_STUDIES.length) % CASE_STUDIES.length;
@@ -789,6 +822,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    /* ====================================================================== */
+    /* Master-Detail Study Switching & History Sync                           */
+    /* ====================================================================== */
     let currentStudyIndex = getStudyIndexFromUrl();
     let switchTimer = null;
 
@@ -796,6 +832,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const nextIndex = CASE_STUDIES.findIndex((s) => s.slug === slug);
         if (nextIndex === -1) return;
 
+        // Sync ?study=<slug> in URL and clear stale section hash
         if (pushHistory) {
             const url = new URL(window.location.href);
             url.searchParams.set('study', slug);
@@ -807,6 +844,7 @@ document.addEventListener('DOMContentLoaded', () => {
             (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
             document.documentElement.classList.contains('motion-hidden');
 
+        // Cancel any pending fade-out swap when switching rapidly
         if (switchTimer) {
             clearTimeout(switchTimer);
             switchTimer = null;
@@ -814,6 +852,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         currentStudyIndex = nextIndex;
 
+        // Swap immediately without fade animation when reduced motion is enabled
         if (isReducedMotion || !articleEl) {
             populateStudy(nextIndex);
             if (scrollTop) {
@@ -822,6 +861,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        // Brief fade-out -> swap DOM -> fade-in transition
         articleEl.classList.add('is-switching');
         switchTimer = setTimeout(() => {
             populateStudy(nextIndex);
@@ -836,6 +876,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Initial render
     populateStudy(currentStudyIndex);
+
+    /* ====================================================================== */
+    /* Sidebar, Pager & Browser History Event Handlers                        */
+    /* ====================================================================== */
 
     // Left sidebar navigation clicks (preserve modifier-key new tab clicks)
     navItems.forEach((item) => {
@@ -898,7 +942,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Sticky Scrollspy Bar State Detection
+    /* ====================================================================== */
+    /* Sticky TOC State & Progressive-Enhancement Fallbacks                   */
+    /* ====================================================================== */
+    // Sticky Scrollspy Bar State Detection (adds .is-stuck once pinned at top)
     const insightToc = document.getElementById('insight-toc');
     if (insightToc && 'IntersectionObserver' in window) {
         const tocStickyObserver = new IntersectionObserver(
