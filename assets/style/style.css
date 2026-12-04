@@ -2787,7 +2787,7 @@ dialog.modal.open .modal-content {
         letter-spacing: 0.15px;
     }
 
-    /* Primary: Play Video */
+    /* Primary: Watch Video */
     .project-actions .banner-watch-video-btn {
         display: inline-flex;
         background-color: var(--accent-color);
@@ -2808,8 +2808,12 @@ dialog.modal.open .modal-content {
         display: inline;
     }
 
-    .project-actions .full-case-study-btn {
+    .project-actions .banner-live-demo-btn {
         display: none;
+    }
+
+    .project-actions .full-case-study-btn {
+        display: inline-flex;
     }
 
     .return-back-btn {
