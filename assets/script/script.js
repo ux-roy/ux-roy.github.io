@@ -1885,6 +1885,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const SVG_NS = 'http://www.w3.org/2000/svg';
             const PARTICLE_COUNT = 7;
             const DOT_RADIUS = 8.0;
+            const node5 = svg.querySelector('.process-node[data-step="5"]');
+
+            const setForwardRipple = (active) => {
+                if (!node5) return;
+                node5.classList.toggle('emit-forward-ripple', active);
+            };
 
             const reducedMotionMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
             const prefersReducedMotion = () => !!(reducedMotionMQ && reducedMotionMQ.matches);
@@ -1987,7 +1993,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const T_PHASE4B_END = T_PHASE4A_END + 4600;     // 4b. Revert Stage 4 -> 3
             const T_PHASE5_END = T_PHASE4B_END + 6200;      // 5. Continue Stage 3 -> 5 again
             const T_FADE5_END = T_PHASE5_END + 450;         // Fade out gently at Stage 5
-            const T_CYCLE_TOTAL = T_FADE5_END + 1600;       // Brief hold at Stage 5 before repeating
+            const T_CYCLE_TOTAL = T_FADE5_END + 3300;       // Hold at Stage 5 so all 4 Wi-Fi ripple arcs complete slowly
 
             let rafId = null;
             let startTimestamp = null;
@@ -1996,6 +2002,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const renderFrame = (elapsed) => {
                 const t = elapsed % T_CYCLE_TOTAL;
+                setForwardRipple(t >= T_PHASE5_END);
 
                 // Phase 1: Tangled line end point -> Stage 1 to 2
                 if (t < T_PHASE1_END) {
@@ -2119,6 +2126,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     pausedElapsed = lastElapsed % T_CYCLE_TOTAL;
                 }
                 startTimestamp = null;
+                setForwardRipple(false);
                 hideAllParticles();
             };
 

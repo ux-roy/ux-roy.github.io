@@ -959,6 +959,82 @@ h3 {
     }
 }
 
+/* Forward-momentum rotated Wi-Fi ripple arcs emitted to the right of Node 5 */
+.process-forward-ripple {
+    fill: none;
+    stroke: var(--accent-color, #E2723A);
+    stroke-linecap: round;
+    pointer-events: none;
+    transform-box: fill-box;
+    transform-origin: left center;
+    opacity: 0;
+    filter: drop-shadow(0 0 6px rgba(var(--cursor-rgb, 226, 114, 58), 0.6));
+}
+
+.process-forward-ripple-1 {
+    stroke-width: 2.8px;
+}
+
+.process-forward-ripple-2 {
+    stroke-width: 2.5px;
+}
+
+.process-forward-ripple-3 {
+    stroke-width: 2.2px;
+}
+
+.process-forward-ripple-4 {
+    stroke-width: 1.9px;
+}
+
+.process-node[data-step="5"].emit-forward-ripple .process-forward-ripple-1,
+.process-node[data-step="5"]:hover .process-forward-ripple-1,
+.process-node[data-step="5"].hovered .process-forward-ripple-1,
+.process-stage-track:has(.process-hotspot[data-step="5"]:hover) .process-node[data-step="5"] .process-forward-ripple-1 {
+    animation: processForwardRippleAnim 2.4s cubic-bezier(0.22, 0.78, 0.42, 1) 0s forwards;
+}
+
+.process-node[data-step="5"].emit-forward-ripple .process-forward-ripple-2,
+.process-node[data-step="5"]:hover .process-forward-ripple-2,
+.process-node[data-step="5"].hovered .process-forward-ripple-2,
+.process-stage-track:has(.process-hotspot[data-step="5"]:hover) .process-node[data-step="5"] .process-forward-ripple-2 {
+    animation: processForwardRippleAnim 2.4s cubic-bezier(0.22, 0.78, 0.42, 1) 0.38s forwards;
+}
+
+.process-node[data-step="5"].emit-forward-ripple .process-forward-ripple-3,
+.process-node[data-step="5"]:hover .process-forward-ripple-3,
+.process-node[data-step="5"].hovered .process-forward-ripple-3,
+.process-stage-track:has(.process-hotspot[data-step="5"]:hover) .process-node[data-step="5"] .process-forward-ripple-3 {
+    animation: processForwardRippleAnim 2.4s cubic-bezier(0.22, 0.78, 0.42, 1) 0.76s forwards;
+}
+
+.process-node[data-step="5"].emit-forward-ripple .process-forward-ripple-4,
+.process-node[data-step="5"]:hover .process-forward-ripple-4,
+.process-node[data-step="5"].hovered .process-forward-ripple-4,
+.process-stage-track:has(.process-hotspot[data-step="5"]:hover) .process-node[data-step="5"] .process-forward-ripple-4 {
+    animation: processForwardRippleAnim 2.4s cubic-bezier(0.22, 0.78, 0.42, 1) 1.14s forwards;
+}
+
+@keyframes processForwardRippleAnim {
+    0% {
+        transform: translateX(0);
+        opacity: 0;
+    }
+
+    22% {
+        opacity: 0.88;
+    }
+
+    55% {
+        opacity: 0.52;
+    }
+
+    100% {
+        transform: translateX(12px);
+        opacity: 0;
+    }
+}
+
 /* Interactive Hotspots & Tooltips Overlay */
 .process-hotspots-overlay {
     position: absolute;
@@ -4065,7 +4141,8 @@ html.motion-hidden .process-hotspot.active .process-tooltip {
     visibility: hidden !important;
 }
 
-html.motion-hidden .process-pulse-ring {
+html.motion-hidden .process-pulse-ring,
+html.motion-hidden .process-forward-ripple {
     animation: none !important;
     opacity: 0 !important;
 }
@@ -4180,7 +4257,8 @@ html.motion-hidden .banner-return-label {
         transform: none !important;
     }
 
-    .process-traveler-layer {
+    .process-traveler-layer,
+    .process-forward-ripple {
         display: none !important;
     }
 }
