@@ -20,9 +20,9 @@ document.addEventListener('DOMContentLoaded', () => {
             summary:
                 'Streamlining retail back-office workflows through intelligent automation and strategic UX, bridging the gap between complex data and daily warehouse operations. An all-in-one scanning app built for accuracy in inventory and restocking and boosting daily floor productivity.',
             specs: [
-                { label: 'Role', value: 'Senior UX Researcher' },
+                { label: 'Role', value: 'User Experience Designer' },
                 { label: 'Domain', value: 'Retail & E-Commerce' },
-                { label: 'Platform', value: 'Handheld Scanner & Mobile' },
+                { label: 'Platform', value: 'Handheld Scanner' },
                 { label: 'Focus', value: 'Scan-First Automation' }
             ],
             kpis: [
@@ -119,7 +119,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 'An AR-powered platform for real-time virtual augmentation and smart print management that offers cleaner navigation and reduces the need for IT intervention. It replaces dense PDF manuals with spatial printer discovery and AR-guided live 3D diagnostics for quick self-troubleshooting.',
             specs: [
                 { label: 'Role', value: 'Usability Design Engineer' },
-                { label: 'Domain', value: 'Enterprise IoT & Spatial AR' },
+                { label: 'Domain', value: 'Spatial AR & IoT' },
                 { label: 'Platform', value: 'AR Connected Printers' },
                 { label: 'Focus', value: 'Zero-Ticket Self-Resolution' }
             ],
@@ -410,8 +410,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 'A single application unifying consumers, technicians, and garage owners to reduce fragmented touch points and eliminate operational silos. This 3-in-1 service ecosystem connects car owners, bay technicians, and workshop managers in real time to ensure peak shop productivity.',
             specs: [
                 { label: 'Role', value: 'Product & UX Designer' },
-                { label: 'Domain', value: 'Automobile' },
-                { label: 'Platform', value: 'iOS, Android & Garage Web' },
+                { label: 'Domain', value: 'Automotive Ecosystem' },
+                { label: 'Platform', value: 'Mobile & Browser Web' },
                 { label: 'Focus', value: 'Multi-Role Ecosystem' }
             ],
             kpis: [
@@ -507,8 +507,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 'Meet people nearby through shared interests and real-world activities in a zero-noise space built for genuine connection without the pressure to perform. Activity-first proximity circles smoothly move users from lightweight discovery into safe, real-world meetups.',
             specs: [
                 { label: 'Role', value: 'Lead Product Designer' },
-                { label: 'Domain', value: 'Social Media' },
-                { label: 'Platform', value: 'Mobile App (iOS & Android)' },
+                { label: 'Domain', value: 'Social Media Networking' },
+                { label: 'Platform', value: 'Android & iOS (API)' },
                 { label: 'Focus', value: 'Zero-Noise Real-Meetups' }
             ],
             kpis: [

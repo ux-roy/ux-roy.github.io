@@ -343,6 +343,14 @@ html.has-custom-cursor #project-video {
     transform: scale(0.95);
 }
 
+.hamburger-menu.open {
+    background-color: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-color: var(--glass-border);
+    box-shadow: 0 15px 40px var(--shadow-color), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
 .hamburger-line {
     width: 20px;
     height: 2px;
@@ -2123,6 +2131,19 @@ h3 {
     transform: scale(0.97);
 }
 
+/* Primary: Watch Video (Quick Cards) & Open Live Demo (Banner View) */
+.quick-card-actions .open-project-modal,
+.project-actions .banner-live-demo-btn {
+    background-color: var(--accent-color);
+    border-color: var(--accent-color);
+    color: #ffffff;
+}
+
+.quick-card-actions .open-project-modal:hover,
+.project-actions .banner-live-demo-btn:hover {
+    filter: brightness(1.06);
+}
+
 /* Match More Details & Full Case Study default appearance */
 .quick-card-actions .more-details-btn:not(:hover),
 .project-actions .full-case-study-btn:not(:hover) {
@@ -2793,7 +2814,6 @@ dialog.modal.open .modal-content {
         background-color: var(--accent-color);
         border-color: var(--accent-color);
         color: #ffffff;
-        font-weight: 600;
     }
 
     .project-actions .banner-watch-video-btn:hover {
@@ -3143,7 +3163,6 @@ dialog.modal.open .modal-content {
     }
 
     #mobile-header .hamburger-menu,
-    #mobile-header .hamburger-menu.open,
     #mobile-header.scrolling-up .hamburger-menu {
         background-color: var(--header-glass-bg);
         backdrop-filter: blur(12px) saturate(180%);
@@ -3151,6 +3170,15 @@ dialog.modal.open .modal-content {
         border: none !important;
         border-radius: 12px;
         box-shadow: var(--header-shadow);
+    }
+
+    #mobile-header .hamburger-menu.open,
+    #mobile-header.scrolling-up .hamburger-menu.open {
+        background-color: var(--glass-bg);
+        backdrop-filter: blur(20px) saturate(180%);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        border: 1px solid var(--glass-border) !important;
+        box-shadow: 0 15px 40px var(--shadow-color), inset 0 1px 0 rgba(255, 255, 255, 0.15);
     }
 
     #mobile-header .hamburger-menu:active {
@@ -3163,7 +3191,7 @@ dialog.modal.open .modal-content {
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
         }
 
-        #mobile-header .hamburger-menu:hover {
+        #mobile-header .hamburger-menu:not(.open):hover {
             transform: none;
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
         }
@@ -3568,9 +3596,8 @@ html.page-fallback-enter .details-shell {
 }
 
 /* Remove menu and panel outer stroke globally (both light and dark modes) */
-.hamburger-menu,
-.hamburger-menu.open,
-.floating-header.scrolling-up .hamburger-menu,
+.hamburger-menu:not(.open),
+.floating-header.scrolling-up .hamburger-menu:not(.open),
 .side-panel {
     border-color: transparent !important;
 }
