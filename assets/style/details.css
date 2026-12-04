@@ -1133,16 +1133,21 @@
 /* ========================================================================== */
 /* Responsive Breakpoints                                                     */
 /* ========================================================================== */
-@media screen and (max-width: 1100px) {
+@media screen and (min-width: 961px) and (max-width: 1100px) {
     .insight-toc.is-stuck {
         padding-inline-start: 68px;
     }
 }
 
 @media screen and (max-width: 960px) {
+    .details-page .floating-header,
+    .details-top-pill {
+        display: none;
+    }
+
     .details-shell {
         grid-template-columns: minmax(0, 1fr);
-        padding-block-start: 84px;
+        padding-block-start: clamp(24px, 4vw, 40px);
         padding-block-end: 40px;
         padding-inline: clamp(20px, 4vw, 36px);
         gap: 28px;
@@ -1232,11 +1237,6 @@
 @media screen and (max-width: 768px) {
     :root:has(.details-page) {
         --toc-height: 71px;
-    }
-
-    .details-top-pill {
-        inset-block-start: 20px;
-        inset-inline-start: 0;
     }
 
     .insight-toc {

@@ -2021,19 +2021,29 @@ h3 {
     position: relative;
     display: inline-flex;
     align-items: center;
-    justify-content: flex-start;
-    gap: 8px;
-    height: 38px;
-    padding: 0 14px;
+    justify-content: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 12px;
     flex-shrink: 0;
     border: none;
-    background-color: transparent;
-    color: var(--text-primary);
+    background-color: rgba(255, 255, 255, 0.04);
+    color: #7e8da3;
     cursor: pointer;
-    border-radius: 8px;
+    border-radius: 999px;
     transition: background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1),
         color 0.25s cubic-bezier(0.4, 0, 0.2, 1),
         transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="dark"] .project-footer .banner-return-icon-btn {
+    background-color: rgba(255, 255, 255, 0.04);
+    color: #7e8da3;
+}
+
+[data-theme="light"] .project-footer .banner-return-icon-btn {
+    background-color: rgba(0, 0, 0, 0.03);
+    color: #767676;
 }
 
 .project-footer .banner-return-icon-btn svg {
@@ -2041,25 +2051,30 @@ h3 {
     z-index: 2;
     flex-shrink: 0;
     display: block;
-    width: 18px;
-    height: 18px;
+    width: 14px;
+    height: 14px;
 }
 
 .project-footer .banner-return-label {
     display: inline-block;
     font-family: var(--font-body);
-    font-size: 0.9rem;
+    font-size: 0.78rem;
     font-weight: 500;
     line-height: 1.2;
-    letter-spacing: 0.3px;
+    letter-spacing: 0.25px;
     white-space: nowrap;
-    color: var(--text-primary);
+    color: inherit;
 }
 
 .project-footer .banner-return-icon-btn:hover,
 .project-footer .banner-return-icon-btn:focus-visible {
-    background-color: rgba(var(--accent-rgb), 0.1);
-    color: var(--accent-color);
+    background-color: rgba(255, 255, 255, 0.12);
+    color: var(--text-primary);
+}
+
+[data-theme="light"] .project-footer .banner-return-icon-btn:hover,
+[data-theme="light"] .project-footer .banner-return-icon-btn:focus-visible {
+    background-color: rgba(0, 0, 0, 0.08);
 }
 
 .project-footer .banner-return-icon-btn:active {
@@ -2108,22 +2123,24 @@ h3 {
     transform: scale(0.97);
 }
 
-/* Match More Details & Full Case Study stroke & text colors to muted neutral tone */
+/* Match More Details & Full Case Study default appearance */
 .quick-card-actions .more-details-btn:not(:hover),
 .project-actions .full-case-study-btn:not(:hover) {
-    border-color: rgba(255, 255, 255, 0.12);
-    background-color: transparent;
-    color: var(--text-secondary);
+    background-color: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: var(--text-primary);
 }
 
 [data-theme="dark"] .quick-card-actions .more-details-btn:not(:hover),
 [data-theme="dark"] .project-actions .full-case-study-btn:not(:hover) {
-    border-color: rgba(255, 255, 255, 0.26);
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.22);
 }
 
 [data-theme="light"] .quick-card-actions .more-details-btn:not(:hover),
 [data-theme="light"] .project-actions .full-case-study-btn:not(:hover) {
-    border-color: rgba(0, 0, 0, 0.18);
+    background-color: rgba(0, 0, 0, 0.04);
+    border-color: rgba(0, 0, 0, 0.16);
 }
 
 .project-actions .banner-watch-video-btn {
