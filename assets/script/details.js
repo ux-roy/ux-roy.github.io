@@ -599,6 +599,50 @@ document.addEventListener('DOMContentLoaded', () => {
     const navItems = Array.from(document.querySelectorAll('.study-nav-item'));
     const articleEl = document.getElementById('insights-article');
     const liveRegion = document.getElementById('study-live-region');
+    const insightToc = document.getElementById('insight-toc');
+    const reflectionSection = document.getElementById('sec-reflection');
+    const insightPager = document.querySelector('.insight-pager');
+    const insightsMainEl = document.getElementById('study-insights');
+    const detailsShellEl = document.querySelector('.details-shell');
+
+    const getTocAnchorOffset = () => {
+        const tocHeight = insightToc ? Math.round(insightToc.getBoundingClientRect().height) : 81;
+        const sectionGap = parseFloat(
+            getComputedStyle(document.documentElement).getPropertyValue('--toc-section-gap')
+        ) || 48;
+        return tocHeight + sectionGap;
+    };
+
+    const syncReflectionSpacer = () => {
+        if (!reflectionSection || !insightPager || !articleEl) return;
+        const anchorOffset = getTocAnchorOffset();
+        const articleGap = parseFloat(getComputedStyle(articleEl).rowGap) || 40;
+        const mainBottomPad = insightsMainEl
+            ? parseFloat(getComputedStyle(insightsMainEl).paddingBlockEnd) || 0
+            : 0;
+        const shellBottomPad = detailsShellEl
+            ? parseFloat(getComputedStyle(detailsShellEl).paddingBlockEnd) || 0
+            : 0;
+
+        const naturalBelowReflection =
+            reflectionSection.offsetHeight +
+            articleGap +
+            insightPager.offsetHeight +
+            mainBottomPad +
+            shellBottomPad;
+
+        const requiredBelowReflection = window.innerHeight - anchorOffset;
+        const spacerPx = Math.max(0, Math.ceil(requiredBelowReflection - naturalBelowReflection));
+        insightPager.style.setProperty('--takeaways-pager-gap', `${spacerPx}px`);
+    };
+
+    const syncTocLayout = () => {
+        if (insightToc) {
+            const tocHeight = Math.round(insightToc.getBoundingClientRect().height);
+            document.documentElement.style.setProperty('--toc-height', `${tocHeight}px`);
+        }
+        syncReflectionSpacer();
+    };
 
     // Elements to populate dynamically when switching case studies
     const els = {
@@ -803,6 +847,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // 06 Reflection
         if (els.reflection) els.reflection.textContent = study.reflection;
+        syncReflectionSpacer();
 
         // Bottom Sequential Pager
         if (els.pagerPrev && els.pagerPrevTitle) {
@@ -945,17 +990,29 @@ document.addEventListener('DOMContentLoaded', () => {
     /* ====================================================================== */
     /* Sticky TOC State & Progressive-Enhancement Fallbacks                   */
     /* ====================================================================== */
-    // Sticky Scrollspy Bar State Detection (adds .is-stuck once pinned at top)
-    const insightToc = document.getElementById('insight-toc');
-    if (insightToc && 'IntersectionObserver' in window) {
-        const tocStickyObserver = new IntersectionObserver(
-            ([entry]) => {
-                const isStuck = entry.intersectionRatio < 1 && entry.boundingClientRect.top <= 1;
-                insightToc.classList.toggle('is-stuck', isStuck);
-            },
-            { threshold: [1], rootMargin: '-1px 0px 0px 0px' }
-        );
-        tocStickyObserver.observe(insightToc);
+    // Sticky Scrollspy Bar State Detection (adds .is-stuck once pinned at top),
+    // dynamic --toc-height sync, and trailing spacer so the last section
+    // (#sec-reflection) can scroll all the way to the Scrollspy anchor line.
+    if (insightToc || reflectionSection) {
+        syncTocLayout();
+        if ('ResizeObserver' in window) {
+            const tocLayoutObserver = new ResizeObserver(syncTocLayout);
+            if (insightToc) tocLayoutObserver.observe(insightToc);
+            if (reflectionSection) tocLayoutObserver.observe(reflectionSection);
+            if (insightPager) tocLayoutObserver.observe(insightPager);
+        }
+        window.addEventListener('resize', syncTocLayout, { passive: true });
+
+        if (insightToc && 'IntersectionObserver' in window) {
+            const tocStickyObserver = new IntersectionObserver(
+                ([entry]) => {
+                    const isStuck = entry.intersectionRatio < 1 && entry.boundingClientRect.top <= 1;
+                    insightToc.classList.toggle('is-stuck', isStuck);
+                },
+                { threshold: [1], rootMargin: '-1px 0px 0px 0px' }
+            );
+            tocStickyObserver.observe(insightToc);
+        }
     }
 
     // Progressive-Enhancement Smooth Accordion Transition (Fallback when interpolate-size is unsupported)
@@ -1029,27 +1086,48 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             syncAriaCurrent();
             document.addEventListener('scrollend', syncAriaCurrent, { passive: true });
-        } else if ('IntersectionObserver' in window) {
-            const tocObserver = new IntersectionObserver(
-                (entries) => {
-                    entries.forEach((entry) => {
-                        if (entry.isIntersecting) {
-                            const id = entry.target.getAttribute('id');
-                            tocLinks.forEach((link) => {
-                                const isActive = link.getAttribute('href') === `#${id}`;
-                                link.classList.toggle('target-current', isActive);
-                                if (isActive) {
-                                    link.setAttribute('aria-current', 'true');
-                                } else {
-                                    link.removeAttribute('aria-current');
-                                }
-                            });
+        } else {
+            let scrollSpyRaf = null;
+            const updateActiveTocLink = () => {
+                scrollSpyRaf = null;
+                const anchorOffset = getTocAnchorOffset();
+                const atBottom =
+                    window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+
+                let activeSection = insightSections[0];
+                if (atBottom) {
+                    activeSection = insightSections[insightSections.length - 1];
+                } else {
+                    for (const section of insightSections) {
+                        if (section.getBoundingClientRect().top <= anchorOffset + 2) {
+                            activeSection = section;
+                        } else {
+                            break;
                         }
-                    });
-                },
-                { rootMargin: '-35% 0px -55% 0px', threshold: 0 }
-            );
-            insightSections.forEach((section) => tocObserver.observe(section));
+                    }
+                }
+
+                const activeId = activeSection.getAttribute('id');
+                tocLinks.forEach((link) => {
+                    const isActive = link.getAttribute('href') === `#${activeId}`;
+                    link.classList.toggle('target-current', isActive);
+                    if (isActive) {
+                        link.setAttribute('aria-current', 'true');
+                    } else {
+                        link.removeAttribute('aria-current');
+                    }
+                });
+            };
+
+            const scheduleTocUpdate = () => {
+                if (scrollSpyRaf === null) {
+                    scrollSpyRaf = window.requestAnimationFrame(updateActiveTocLink);
+                }
+            };
+
+            updateActiveTocLink();
+            window.addEventListener('scroll', scheduleTocUpdate, { passive: true });
+            window.addEventListener('resize', scheduleTocUpdate, { passive: true });
         }
     }
 });
