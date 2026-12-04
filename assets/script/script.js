@@ -1708,17 +1708,16 @@ document.addEventListener('DOMContentLoaded', () => {
     // -------------------------------------------------------------------------
     // Design Process Diagram Node & Tooltip Interactions (Looping Auto-Play)
     // -------------------------------------------------------------------------
+    // Design Process Diagram Node, Tooltip & Path Animation (Synchronized)
+    // -------------------------------------------------------------------------
     const processStageTrack = document.querySelector('.process-stage-track');
     if (processStageTrack) {
         const hotspots = processStageTrack.querySelectorAll('.process-hotspot');
         const nodes = processStageTrack.querySelectorAll('.process-node');
-        const steps = ['1', '2', '3', '4', '5'];
-        let currentStepIndex = 0;
-        let autoLoopTimer = null;
         let isUserInteracting = false;
         let resumeDelayTimer = null;
         let isTrackInView = true;
-        const STEP_INTERVAL_MS = 3000; // 3 seconds slow pacing per step
+        let currentSyncedStep = '1';
 
         const activateStep = (step, isUserAction = false) => {
             hotspots.forEach(h => {
@@ -1748,29 +1747,15 @@ document.addEventListener('DOMContentLoaded', () => {
             return document.documentElement.classList.contains('motion-hidden');
         };
 
-        const playNextStep = () => {
-            if (isUserInteracting || isMotionHidden() || !isTrackInView) return;
-            activateStep(steps[currentStepIndex], false);
-            currentStepIndex = (currentStepIndex + 1) % steps.length;
-        };
-
-        const startAutoLoop = () => {
-            stopAutoLoop();
-            if (isMotionHidden()) return;
-            playNextStep();
-            autoLoopTimer = setInterval(playNextStep, STEP_INTERVAL_MS);
-        };
-
-        const stopAutoLoop = () => {
-            if (autoLoopTimer) {
-                clearInterval(autoLoopTimer);
-                autoLoopTimer = null;
+        const syncTooltipStep = (step) => {
+            currentSyncedStep = step;
+            if (!isUserInteracting && !isMotionHidden() && isTrackInView) {
+                activateStep(step, false);
             }
         };
 
         const pauseForInteraction = () => {
             isUserInteracting = true;
-            stopAutoLoop();
             if (resumeDelayTimer) {
                 clearTimeout(resumeDelayTimer);
                 resumeDelayTimer = null;
@@ -1782,7 +1767,7 @@ document.addEventListener('DOMContentLoaded', () => {
             resumeDelayTimer = setTimeout(() => {
                 isUserInteracting = false;
                 if (!isMotionHidden() && isTrackInView) {
-                    startAutoLoop();
+                    activateStep(currentSyncedStep, false);
                 }
             }, 1800);
         };
@@ -1792,7 +1777,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const step = node.getAttribute('data-step');
             node.addEventListener('mouseenter', () => {
                 pauseForInteraction();
-                currentStepIndex = (steps.indexOf(step) + 1) % steps.length;
                 activateStep(step, true);
             });
             node.addEventListener('mouseleave', () => {
@@ -1801,7 +1785,6 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             node.addEventListener('focus', () => {
                 pauseForInteraction();
-                currentStepIndex = (steps.indexOf(step) + 1) % steps.length;
                 activateStep(step, true);
             });
             node.addEventListener('blur', () => {
@@ -1815,7 +1798,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 const isAlreadyHovered = hotspot && hotspot.classList.contains('hovered');
                 deactivateAll();
                 if (!isAlreadyHovered) {
-                    currentStepIndex = (steps.indexOf(step) + 1) % steps.length;
                     activateStep(step, true);
                 }
                 resumeAfterInteraction();
@@ -1829,7 +1811,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     const isAlreadyHovered = hotspot && hotspot.classList.contains('hovered');
                     deactivateAll();
                     if (!isAlreadyHovered) {
-                        currentStepIndex = (steps.indexOf(step) + 1) % steps.length;
                         activateStep(step, true);
                     }
                     resumeAfterInteraction();
@@ -1842,7 +1823,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const step = hotspot.getAttribute('data-step');
             hotspot.addEventListener('mouseenter', () => {
                 pauseForInteraction();
-                currentStepIndex = (steps.indexOf(step) + 1) % steps.length;
                 activateStep(step, true);
             });
             hotspot.addEventListener('mouseleave', () => {
@@ -1851,7 +1831,6 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             hotspot.addEventListener('focus', () => {
                 pauseForInteraction();
-                currentStepIndex = (steps.indexOf(step) + 1) % steps.length;
                 activateStep(step, true);
             });
             hotspot.addEventListener('blur', () => {
@@ -1864,7 +1843,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 const isAlreadyHovered = hotspot.classList.contains('hovered');
                 deactivateAll();
                 if (!isAlreadyHovered) {
-                    currentStepIndex = (steps.indexOf(step) + 1) % steps.length;
                     activateStep(step, true);
                 }
                 resumeAfterInteraction();
@@ -1877,7 +1855,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     const isAlreadyHovered = hotspot.classList.contains('hovered');
                     deactivateAll();
                     if (!isAlreadyHovered) {
-                        currentStepIndex = (steps.indexOf(step) + 1) % steps.length;
                         activateStep(step, true);
                     }
                     resumeAfterInteraction();
@@ -1894,12 +1871,287 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
+        // ---------------------------------------------------------------------
+        // Process Traveler Animated Dot
+        // ---------------------------------------------------------------------
+        const createProcessTraveler = () => {
+            const svg = processStageTrack.querySelector('.process-diagram-svg');
+            const travelerLayer = svg ? svg.querySelector('.process-traveler-layer') : null;
+            const guidesGroup = svg ? svg.querySelector('.process-motion-guides') : null;
+            if (!svg || !travelerLayer || !guidesGroup) {
+                return { start: () => { }, pause: () => { }, restart: () => { } };
+            }
+
+            const SVG_NS = 'http://www.w3.org/2000/svg';
+            const PARTICLE_COUNT = 7;
+            const DOT_RADIUS = 8.0;
+
+            const reducedMotionMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+            const prefersReducedMotion = () => !!(reducedMotionMQ && reducedMotionMQ.matches);
+
+            /** Pre-sample an SVG path element into a uniform arc-length lookup table. */
+            const buildGuideSampler = (pathEl) => {
+                if (!pathEl || typeof pathEl.getTotalLength !== 'function') return null;
+                const total = pathEl.getTotalLength();
+                if (!total || !Number.isFinite(total)) return null;
+                const count = Math.max(120, Math.min(900, Math.ceil(total / 3)));
+                const coords = new Float32Array((count + 1) * 2);
+                for (let i = 0; i <= count; i++) {
+                    const pt = pathEl.getPointAtLength((i / count) * total);
+                    coords[i * 2] = pt.x;
+                    coords[i * 2 + 1] = pt.y;
+                }
+                return { total, count, coords };
+            };
+
+            const sampleAt = (guide, len) => {
+                const clamped = Math.max(0, Math.min(guide.total, len));
+                const f = (clamped / guide.total) * guide.count;
+                const i0 = Math.floor(f);
+                const i1 = Math.min(guide.count, i0 + 1);
+                const frac = f - i0;
+                const x = guide.coords[i0 * 2] + (guide.coords[i1 * 2] - guide.coords[i0 * 2]) * frac;
+                const y = guide.coords[i0 * 2 + 1] + (guide.coords[i1 * 2 + 1] - guide.coords[i0 * 2 + 1]) * frac;
+                return [x, y];
+            };
+
+            const guides = {
+                tangled: buildGuideSampler(guidesGroup.querySelector('[data-guide="tangled"]')),
+                splits: Array.from({ length: 7 }, (_, i) =>
+                    buildGuideSampler(guidesGroup.querySelector(`[data-guide="split-${i}"]`))
+                ),
+                straight35: buildGuideSampler(guidesGroup.querySelector('[data-guide="straight-3-5"]')),
+                revert54: buildGuideSampler(guidesGroup.querySelector('[data-guide="revert-5-4"]')),
+                revert43: buildGuideSampler(guidesGroup.querySelector('[data-guide="revert-4-3"]'))
+            };
+
+            if (!guides.tangled || guides.splits.some(s => !s) || !guides.straight35 || !guides.revert54 || !guides.revert43) {
+                return { start: () => { }, pause: () => { }, restart: () => { } };
+            }
+
+            const STEM_END = 64.13;
+            const MERGE_START = 342.417;
+
+            const createSvgEl = (tag, attrs) => {
+                const el = document.createElementNS(SVG_NS, tag);
+                for (const [k, v] of Object.entries(attrs)) {
+                    el.setAttribute(k, v);
+                }
+                return el;
+            };
+
+            const createParticle = () => {
+                const dot = createSvgEl('circle', {
+                    class: 'process-cursor-dot',
+                    r: String(DOT_RADIUS),
+                    style: 'display:none;'
+                });
+                travelerLayer.appendChild(dot);
+                return { dot, visible: false };
+            };
+
+            const particles = Array.from({ length: PARTICLE_COUNT }, createParticle);
+
+            const hideParticle = (p) => {
+                if (p.visible) {
+                    p.dot.style.display = 'none';
+                    p.visible = false;
+                }
+            };
+
+            const hideAllParticles = () => {
+                particles.forEach(hideParticle);
+            };
+
+            const renderParticle = (p, [hx, hy], opacity = 1, scale = 1) => {
+                if (opacity <= 0.005) {
+                    hideParticle(p);
+                    return;
+                }
+                if (!p.visible) {
+                    p.dot.style.display = '';
+                    p.visible = true;
+                }
+
+                p.dot.setAttribute('opacity', opacity.toFixed(3));
+                p.dot.setAttribute('cx', hx.toFixed(2));
+                p.dot.setAttribute('cy', hy.toFixed(2));
+                p.dot.setAttribute('r', (DOT_RADIUS * scale).toFixed(2));
+            };
+
+            // Timeline milestones (ms) — extra slow pacing, synchronized tooltips, loops continuously
+            const T_PHASE1_END = 15500;                     // 1. Tangled line -> Stage 1 to 2
+            const T_PHASE2_END = T_PHASE1_END + 5200;       // 2. Divide into 7 -> Stage 2 to 3
+            const T_PHASE3_END = T_PHASE2_END + 6200;       // 3. Straight arrow -> Stage 3 to 5
+            const T_PHASE4A_END = T_PHASE3_END + 4600;      // 4a. Revert Stage 5 -> 4
+            const T_PHASE4B_END = T_PHASE4A_END + 4600;     // 4b. Revert Stage 4 -> 3
+            const T_PHASE5_END = T_PHASE4B_END + 6200;      // 5. Continue Stage 3 -> 5 again
+            const T_FADE5_END = T_PHASE5_END + 450;         // Fade out gently at Stage 5
+            const T_CYCLE_TOTAL = T_FADE5_END + 1600;       // Brief hold at Stage 5 before repeating
+
+            let rafId = null;
+            let startTimestamp = null;
+            let pausedElapsed = 0;
+            let lastElapsed = 0;
+
+            const renderFrame = (elapsed) => {
+                const t = elapsed % T_CYCLE_TOTAL;
+
+                // Phase 1: Tangled line end point -> Stage 1 to 2
+                if (t < T_PHASE1_END) {
+                    const p = t / T_PHASE1_END;
+                    const pt = sampleAt(guides.tangled, p * guides.tangled.total);
+                    const fadeIn = Math.min(1, t / 450);
+                    renderParticle(particles[0], pt, fadeIn, 1);
+                    for (let i = 1; i < PARTICLE_COUNT; i++) hideParticle(particles[i]);
+                    syncTooltipStep(t < T_PHASE1_END - 350 ? '1' : '2');
+                    return;
+                }
+
+                // Phase 2: Divide into 7 parts and follow stroke paths 2 -> 3
+                if (t < T_PHASE2_END) {
+                    const p = (t - T_PHASE1_END) / (T_PHASE2_END - T_PHASE1_END);
+                    syncTooltipStep(p < 0.86 ? '2' : '3');
+                    if (p < 0.14) {
+                        const u = p / 0.14;
+                        const pt = sampleAt(guides.splits[0], u * STEM_END);
+                        renderParticle(particles[0], pt, 1, 1);
+                        for (let i = 1; i < PARTICLE_COUNT; i++) hideParticle(particles[i]);
+                    } else if (p < 0.78) {
+                        const u = (p - 0.14) / 0.64;
+                        const splitScale = 0.74 + 0.26 * Math.max(0, 1 - Math.sin(u * Math.PI) * 1.15);
+                        const branchFadeIn = Math.min(1, u / 0.08);
+                        const branchFadeOut = Math.min(1, (1 - u) / 0.08);
+                        const branchAlpha = Math.min(branchFadeIn, branchFadeOut);
+
+                        const pt0 = sampleAt(guides.splits[0], STEM_END + u * (MERGE_START - STEM_END));
+                        renderParticle(particles[0], pt0, 1, splitScale);
+
+                        for (let i = 1; i < PARTICLE_COUNT; i++) {
+                            const g = guides.splits[i];
+                            const pt = sampleAt(g, u * g.total);
+                            renderParticle(particles[i], pt, 0.92 * branchAlpha, splitScale);
+                        }
+                    } else {
+                        const u = (p - 0.78) / 0.22;
+                        const pt = sampleAt(guides.splits[0], MERGE_START + u * (guides.splits[0].total - MERGE_START));
+                        renderParticle(particles[0], pt, 1, 1);
+                        for (let i = 1; i < PARTICLE_COUNT; i++) hideParticle(particles[i]);
+                    }
+                    return;
+                }
+
+                // Phase 3: Straight arrow Stage 3 -> 4 -> 5
+                if (t < T_PHASE3_END) {
+                    for (let i = 1; i < PARTICLE_COUNT; i++) hideParticle(particles[i]);
+                    const p = (t - T_PHASE2_END) / (T_PHASE3_END - T_PHASE2_END);
+                    syncTooltipStep(p < 0.44 ? '3' : (p < 0.93 ? '4' : '5'));
+                    const pt = sampleAt(guides.straight35, p * guides.straight35.total);
+                    renderParticle(particles[0], pt, 1, 1);
+                    return;
+                }
+
+                // Phase 4a: Reverting Stage 5 -> 4 (top dashed arc)
+                if (t < T_PHASE4A_END) {
+                    for (let i = 1; i < PARTICLE_COUNT; i++) hideParticle(particles[i]);
+                    const p = (t - T_PHASE3_END) / (T_PHASE4A_END - T_PHASE3_END);
+                    syncTooltipStep(p < 0.84 ? '5' : '4');
+                    const pt = sampleAt(guides.revert54, p * guides.revert54.total);
+                    renderParticle(particles[0], pt, 1, 1);
+                    return;
+                }
+
+                // Phase 4b: Reverting Stage 4 -> 3 (bottom dashed arc)
+                if (t < T_PHASE4B_END) {
+                    for (let i = 1; i < PARTICLE_COUNT; i++) hideParticle(particles[i]);
+                    const p = (t - T_PHASE4A_END) / (T_PHASE4B_END - T_PHASE4A_END);
+                    syncTooltipStep(p < 0.84 ? '4' : '3');
+                    const pt = sampleAt(guides.revert43, p * guides.revert43.total);
+                    renderParticle(particles[0], pt, 1, 1);
+                    return;
+                }
+
+                // Phase 5: Continue Stage 3 -> 5 again and settle at Stage 5
+                if (t < T_FADE5_END) {
+                    for (let i = 1; i < PARTICLE_COUNT; i++) hideParticle(particles[i]);
+                    const dt = t - T_PHASE4B_END;
+                    const travelDur = T_PHASE5_END - T_PHASE4B_END;
+                    const fadeDur = T_FADE5_END - T_PHASE5_END;
+                    const p = Math.min(1, dt / travelDur);
+                    syncTooltipStep(p < 0.44 ? '3' : (p < 0.93 ? '4' : '5'));
+                    const pt = sampleAt(guides.straight35, p * guides.straight35.total);
+                    const fadeOut = dt <= travelDur ? 1 : Math.max(0, 1 - (dt - travelDur) / fadeDur);
+                    renderParticle(particles[0], pt, fadeOut, 1);
+                    return;
+                }
+
+                hideAllParticles();
+                syncTooltipStep('5');
+            };
+
+            const tick = (now) => {
+                if (startTimestamp === null) {
+                    startTimestamp = now - pausedElapsed;
+                }
+                if (isMotionHidden() || prefersReducedMotion() || document.hidden || !isTrackInView) {
+                    pause();
+                    return;
+                }
+                const elapsed = now - startTimestamp;
+                lastElapsed = elapsed;
+                renderFrame(elapsed);
+                rafId = window.requestAnimationFrame(tick);
+            };
+
+            const start = () => {
+                if (isMotionHidden() || prefersReducedMotion() || document.hidden || !isTrackInView) {
+                    return;
+                }
+                if (rafId !== null) return;
+                startTimestamp = null;
+                rafId = window.requestAnimationFrame(tick);
+            };
+
+            const pause = () => {
+                if (rafId !== null) {
+                    window.cancelAnimationFrame(rafId);
+                    rafId = null;
+                    pausedElapsed = lastElapsed % T_CYCLE_TOTAL;
+                }
+                startTimestamp = null;
+                hideAllParticles();
+            };
+
+            const restart = () => {
+                pause();
+                pausedElapsed = 0;
+                lastElapsed = 0;
+                currentSyncedStep = '1';
+                start();
+            };
+
+            if (reducedMotionMQ && typeof reducedMotionMQ.addEventListener === 'function') {
+                reducedMotionMQ.addEventListener('change', (e) => {
+                    if (e.matches) {
+                        pause();
+                        deactivateAll();
+                    } else if (!isMotionHidden() && isTrackInView && !document.hidden) {
+                        start();
+                    }
+                });
+            }
+
+            return { start, pause, restart };
+        };
+
+        const processTraveler = createProcessTraveler();
+
         // Tab visibility handling
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) {
-                stopAutoLoop();
-            } else if (!isUserInteracting && !isMotionHidden() && isTrackInView) {
-                startAutoLoop();
+                processTraveler.pause();
+            } else if (!isMotionHidden() && isTrackInView) {
+                processTraveler.start();
             }
         });
 
@@ -1909,11 +2161,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 entries.forEach(entry => {
                     isTrackInView = entry.isIntersecting;
                     if (isTrackInView) {
-                        if (!isUserInteracting && !isMotionHidden()) {
-                            startAutoLoop();
+                        if (!isMotionHidden()) {
+                            processTraveler.start();
                         }
                     } else {
-                        stopAutoLoop();
+                        processTraveler.pause();
                         if (!isUserInteracting) {
                             deactivateAll();
                         }
@@ -1923,14 +2175,16 @@ document.addEventListener('DOMContentLoaded', () => {
             observer.observe(processStageTrack);
         } else {
             if (!isMotionHidden()) {
-                startAutoLoop();
+                processTraveler.start();
             }
         }
 
         window.__processLoop = {
-            start: startAutoLoop,
+            start: () => {
+                processTraveler.restart();
+            },
             stop: () => {
-                stopAutoLoop();
+                processTraveler.pause();
                 deactivateAll();
             }
         };

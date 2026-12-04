@@ -1097,6 +1097,25 @@ h3 {
     fill: none;
 }
 
+/* Process Traveler Animated Dot */
+.process-motion-guides {
+    fill: none;
+    stroke: none;
+    pointer-events: none;
+    visibility: hidden;
+}
+
+.process-traveler-layer {
+    pointer-events: none;
+}
+
+.process-cursor-dot {
+    fill: var(--cursor-color, #E2723A);
+    stroke: var(--bg-color, #fcfbf5);
+    stroke-width: 1.5px;
+    filter: drop-shadow(0 0 6px rgba(var(--cursor-rgb, 226, 114, 58), 0.55));
+}
+
 .process-hotspot:focus-visible {
     outline: 2px solid var(--accent-color, #E2723A);
     outline-offset: 4px;
@@ -3453,6 +3472,7 @@ html.page-fallback-enter .details-shell {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     ::view-transition-group(root),
     ::view-transition-old(root),
     ::view-transition-new(root) {
@@ -4068,6 +4088,10 @@ html.motion-hidden .process-pulse-ring {
     opacity: 0 !important;
 }
 
+html.motion-hidden .process-traveler-layer {
+    display: none !important;
+}
+
 html.motion-hidden .banner-return-icon-btn,
 html.motion-hidden .banner-return-label {
     transition: none !important;
@@ -4172,6 +4196,10 @@ html.motion-hidden .banner-return-label {
 
     .banner-return-label {
         transform: none !important;
+    }
+
+    .process-traveler-layer {
+        display: none !important;
     }
 }
 
