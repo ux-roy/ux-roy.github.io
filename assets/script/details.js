@@ -646,10 +646,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Elements to populate dynamically when switching case studies
     const els = {
-        index: document.getElementById('insight-index'),
         tags: document.getElementById('insight-tags'),
-        watchVideo: document.getElementById('insight-watch-video'),
-        liveDemo: document.getElementById('insight-live-demo'),
         subtitle: document.getElementById('insight-subtitle'),
         title: document.getElementById('insight-title'),
         summary: document.getElementById('insight-summary'),
@@ -735,20 +732,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         // Header & Hero
-        if (els.index) els.index.textContent = study.indexLabel;
         if (els.tags) {
             clearNode(els.tags);
             study.tags.forEach((tag) => {
                 els.tags.appendChild(createEl('span', 'meta-pill', tag));
             });
-        }
-        if (els.watchVideo) {
-            els.watchVideo.setAttribute('data-video-url', study.videoUrl);
-            els.watchVideo.setAttribute('aria-label', `Play Again: ${study.title} walkthrough video`);
-        }
-        if (els.liveDemo) {
-            els.liveDemo.setAttribute('href', study.demoUrl);
-            els.liveDemo.setAttribute('aria-label', `Live Demo: ${study.title} prototype (opens in a new tab)`);
         }
         if (els.subtitle) els.subtitle.textContent = study.subtitle;
         if (els.title) els.title.textContent = study.title;
