@@ -636,12 +636,17 @@ document.addEventListener('DOMContentLoaded', () => {
         insightPager.style.setProperty('--takeaways-pager-gap', `${spacerPx}px`);
     };
 
+    let syncScrollspyLayout = null;
+
     const syncTocLayout = () => {
         if (insightToc) {
             const tocHeight = Math.round(insightToc.getBoundingClientRect().height);
             document.documentElement.style.setProperty('--toc-height', `${tocHeight}px`);
         }
         syncReflectionSpacer();
+        if (syncScrollspyLayout) {
+            syncScrollspyLayout();
+        }
     };
 
     // Elements to populate dynamically when switching case studies
@@ -835,7 +840,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // 06 Reflection
         if (els.reflection) els.reflection.textContent = study.reflection;
-        syncReflectionSpacer();
+        syncTocLayout();
 
         // Bottom Sequential Pager
         if (els.pagerPrev && els.pagerPrevTitle) {
@@ -1056,66 +1061,109 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Scrollspy for In-Page Insights TOC (Native scroll-target-group + IntersectionObserver fallback)
+    // Scrollspy for In-Page Insights TOC (Native scroll-target-group + scroll/horizontal bar sync)
     const tocLinks = Array.from(document.querySelectorAll('#insight-toc .toc-link'));
     const insightSections = Array.from(document.querySelectorAll('.insight-section'));
 
     if (tocLinks.length > 0 && insightSections.length > 0) {
-        if (typeof CSS !== 'undefined' && CSS.supports && CSS.supports('scroll-target-group: auto')) {
-            const syncAriaCurrent = () => {
-                const currentLink = document.querySelector('#insight-toc a:target-current');
-                tocLinks.forEach((link) => {
-                    if (link === currentLink) {
-                        link.setAttribute('aria-current', 'true');
-                    } else {
-                        link.removeAttribute('aria-current');
-                    }
-                });
-            };
-            syncAriaCurrent();
-            document.addEventListener('scrollend', syncAriaCurrent, { passive: true });
-        } else {
-            let scrollSpyRaf = null;
-            const updateActiveTocLink = () => {
-                scrollSpyRaf = null;
-                const anchorOffset = getTocAnchorOffset();
-                const atBottom =
-                    window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+        const supportsScrollTargetGroup =
+            typeof CSS !== 'undefined' &&
+            CSS.supports &&
+            CSS.supports('scroll-target-group: auto');
 
-                let activeSection = insightSections[0];
-                if (atBottom) {
-                    activeSection = insightSections[insightSections.length - 1];
+        let scrollSpyRaf = null;
+        let pendingForceTocScroll = false;
+        let lastCenteredTocHref = null;
+
+        const scrollActiveTocLinkIntoView = (activeLink, force = false) => {
+            if (!insightToc || !activeLink) return;
+            if (insightToc.scrollWidth <= insightToc.clientWidth + 1) return;
+
+            const href = activeLink.getAttribute('href');
+            if (!force && href === lastCenteredTocHref) return;
+            lastCenteredTocHref = href;
+
+            const tocRect = insightToc.getBoundingClientRect();
+            const linkRect = activeLink.getBoundingClientRect();
+            const targetScrollLeft =
+                insightToc.scrollLeft +
+                (linkRect.left - tocRect.left) -
+                (tocRect.width - linkRect.width) / 2;
+
+            const maxScrollLeft = Math.max(0, insightToc.scrollWidth - insightToc.clientWidth);
+            const clampedLeft = Math.min(maxScrollLeft, Math.max(0, targetScrollLeft));
+
+            if (Math.abs(insightToc.scrollLeft - clampedLeft) < 2) return;
+
+            const reduceMotion =
+                (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
+                document.documentElement.classList.contains('motion-hidden');
+
+            insightToc.scrollTo({
+                left: clampedLeft,
+                behavior: reduceMotion ? 'auto' : 'smooth'
+            });
+        };
+
+        const getComputedActiveTocLink = () => {
+            const anchorOffset = getTocAnchorOffset();
+            const atBottom =
+                window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+
+            let activeSection = insightSections[0];
+            if (atBottom) {
+                activeSection = insightSections[insightSections.length - 1];
+            } else {
+                for (const section of insightSections) {
+                    if (section.getBoundingClientRect().top <= anchorOffset + 2) {
+                        activeSection = section;
+                    } else {
+                        break;
+                    }
+                }
+            }
+
+            const activeId = activeSection.getAttribute('id');
+            return tocLinks.find((link) => link.getAttribute('href') === `#${activeId}`) || tocLinks[0];
+        };
+
+        const updateActiveTocLink = () => {
+            scrollSpyRaf = null;
+            const forceTocScroll = pendingForceTocScroll;
+            pendingForceTocScroll = false;
+
+            const nativeCurrent = supportsScrollTargetGroup
+                ? document.querySelector('#insight-toc a:target-current')
+                : null;
+            const activeLink = nativeCurrent || getComputedActiveTocLink();
+
+            tocLinks.forEach((link) => {
+                const isActive = link === activeLink;
+                link.classList.toggle('target-current', !nativeCurrent && isActive);
+                if (isActive) {
+                    link.setAttribute('aria-current', 'true');
                 } else {
-                    for (const section of insightSections) {
-                        if (section.getBoundingClientRect().top <= anchorOffset + 2) {
-                            activeSection = section;
-                        } else {
-                            break;
-                        }
-                    }
+                    link.removeAttribute('aria-current');
                 }
+            });
 
-                const activeId = activeSection.getAttribute('id');
-                tocLinks.forEach((link) => {
-                    const isActive = link.getAttribute('href') === `#${activeId}`;
-                    link.classList.toggle('target-current', isActive);
-                    if (isActive) {
-                        link.setAttribute('aria-current', 'true');
-                    } else {
-                        link.removeAttribute('aria-current');
-                    }
-                });
-            };
+            scrollActiveTocLinkIntoView(activeLink, forceTocScroll);
+        };
 
-            const scheduleTocUpdate = () => {
-                if (scrollSpyRaf === null) {
-                    scrollSpyRaf = window.requestAnimationFrame(updateActiveTocLink);
-                }
-            };
+        const scheduleTocUpdate = ({ forceTocScroll = false } = {}) => {
+            if (forceTocScroll) {
+                pendingForceTocScroll = true;
+            }
+            if (scrollSpyRaf === null) {
+                scrollSpyRaf = window.requestAnimationFrame(updateActiveTocLink);
+            }
+        };
 
-            updateActiveTocLink();
-            window.addEventListener('scroll', scheduleTocUpdate, { passive: true });
-            window.addEventListener('resize', scheduleTocUpdate, { passive: true });
-        }
+        syncScrollspyLayout = () => scheduleTocUpdate({ forceTocScroll: true });
+
+        updateActiveTocLink();
+        window.addEventListener('scroll', () => scheduleTocUpdate(), { passive: true });
+        document.addEventListener('scrollend', () => scheduleTocUpdate(), { passive: true });
+        window.addEventListener('resize', () => scheduleTocUpdate({ forceTocScroll: true }), { passive: true });
     }
 });
