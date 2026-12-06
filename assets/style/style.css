@@ -190,14 +190,16 @@ html.has-custom-cursor #project-video {
     .process-hotspot *,
     .process-node,
     .process-node *,
-    .sidebar-icon-btn,
-    .sidebar-icon-btn *,
+    .menu-item,
+    .menu-item *,
     .panel-link,
     .panel-link *,
     .mobile-nav-btn,
     .mobile-nav-btn *,
     .logo-trigger,
     .logo-trigger *,
+    .hamburger-menu,
+    .hamburger-menu *,
     .tab-btn,
     .tab-btn *,
     .filter-chip,
@@ -286,7 +288,7 @@ html.has-custom-cursor #project-video {
     transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.header-utility-actions,
+.hamburger-wrapper,
 .logo-wrapper {
     pointer-events: auto;
 }
@@ -306,71 +308,85 @@ html.has-custom-cursor #project-video {
     opacity: 0;
 }
 
-.sidebar-utility-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.header-utility-actions {
+.hamburger-wrapper {
     position: absolute;
     top: 30px;
     right: 40px;
-    min-height: 48px;
     z-index: 1001;
     transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.header-utility-actions.header-hidden {
+.hamburger-wrapper.header-hidden {
     transform: translateY(-150px);
 }
 
-.sidebar-icon-btn {
-    inline-size: 34px;
-    block-size: 34px;
-    border-radius: 50%;
-    border: 1px solid var(--border-color);
-    background-color: rgba(255, 255, 255, 0.04);
-    color: var(--text-secondary);
-    display: inline-flex;
-    align-items: center;
+.hamburger-menu {
+    position: relative;
+    top: 0;
+    right: 0;
+    width: 48px;
+    height: 48px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
     justify-content: center;
+    align-items: center;
+    gap: 5px;
     cursor: pointer;
-    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+    z-index: 1000;
+    transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-[data-theme="light"] .sidebar-icon-btn {
-    background-color: rgba(0, 0, 0, 0.03);
-    border-color: rgba(0, 0, 0, 0.1);
+.hamburger-menu:active {
+    transform: scale(0.95);
 }
 
-.sidebar-icon-btn .menu-item-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    inline-size: 16px;
-    block-size: 16px;
-    color: inherit;
+.hamburger-menu.open {
+    background-color: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-color: var(--glass-border);
+    box-shadow: 0 15px 40px var(--shadow-color), inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 
-.sidebar-icon-btn .menu-icon {
-    display: block;
-    stroke: currentColor;
+.hamburger-line {
+    width: 20px;
+    height: 2px;
+    background-color: var(--accent-color);
+    border-radius: 2px;
+    transition: all 0.3s cubic-bezier(0.77, 0, 0.175, 1);
+    transform-origin: center;
 }
 
-.sidebar-icon-btn:hover {
-    color: var(--accent-color);
-    border-color: rgba(var(--accent-rgb), 0.45);
-    background-color: rgba(var(--accent-rgb), 0.08);
+.hamburger-menu:hover .hamburger-line,
+.hamburger-menu.open .hamburger-line {
+    background-color: var(--accent-color);
+    opacity: 1;
 }
 
-.sidebar-icon-btn:active {
-    transform: scale(0.94);
+/* Open state - Cross Icon */
+.hamburger-menu.open .hamburger-line {
+    animation: none !important;
+    position: absolute;
+    top: calc(50% - 1px);
+    left: calc(50% - 10px);
+    margin: 0;
+    transform-origin: center !important;
 }
 
-.sidebar-icon-btn:focus-visible {
-    outline: 2px solid var(--accent-color);
-    outline-offset: 2px;
+.hamburger-menu.open .hamburger-line:nth-child(1) {
+    transform: rotate(45deg) !important;
+}
+
+.hamburger-menu.open .hamburger-line:nth-child(2) {
+    opacity: 0 !important;
+    transform: scale(0) !important;
+}
+
+.hamburger-menu.open .hamburger-line:nth-child(3) {
+    transform: rotate(-45deg) !important;
 }
 
 
@@ -496,6 +512,10 @@ html.has-custom-cursor #project-video {
     .logo-link:hover .site-logo {
         transform: none;
     }
+
+    .hamburger-menu:hover {
+        transform: none;
+    }
 }
 
 /* Hover styles moved to consolidated block */
@@ -509,6 +529,98 @@ html.has-custom-cursor #project-video {
 .site-logo path {
     stroke-dasharray: none;
     stroke-dashoffset: 0;
+}
+
+.logo-menu {
+    position: absolute;
+    top: calc(100% + 15px);
+    right: 0;
+    left: auto;
+    transform-origin: top right;
+    width: max-content;
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    box-shadow: 0 15px 40px var(--shadow-color), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    padding: 8px;
+    margin: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(15px);
+    transition: all 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+    z-index: 1001;
+}
+
+.hamburger-wrapper.active .logo-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    width: 100%;
+    white-space: nowrap;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    letter-spacing: 0.5px;
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+}
+
+.menu-item-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    width: 16px;
+    height: 16px;
+}
+
+.menu-icon {
+    display: block;
+    stroke: var(--text-secondary);
+    transition: stroke 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.menu-item:hover,
+.menu-item:focus-visible {
+    background: transparent;
+    color: var(--accent-color);
+    transform: translateX(4px);
+    outline: none;
+}
+
+.menu-item:hover .menu-icon,
+.menu-item:focus-visible .menu-icon {
+    stroke: var(--accent-color);
+}
+
+.menu-item:hover::before,
+.menu-item:focus-visible::before {
+    opacity: 1;
+    transform: translateY(-50%) scaleY(1);
+}
+
+.menu-item:active {
+    transform: translateX(2px) scale(0.98);
 }
 
 .content-container {
@@ -3010,7 +3122,7 @@ dialog.modal.open .modal-content {
     }
 
     body.nav-menu-open .logo-wrapper,
-    body.nav-menu-open .header-utility-actions {
+    body.nav-menu-open .hamburger-wrapper {
         pointer-events: none !important;
         opacity: 0.6 !important;
         filter: grayscale(0.5) !important;
@@ -3063,16 +3175,37 @@ dialog.modal.open .modal-content {
         width: 40px;
     }
 
-    #mobile-header .header-utility-actions .sidebar-icon-btn {
+    #mobile-header .hamburger-menu,
+    #mobile-header.scrolling-up .hamburger-menu {
         background-color: var(--header-glass-bg);
         backdrop-filter: blur(12px) saturate(180%);
         -webkit-backdrop-filter: blur(12px) saturate(180%);
+        border: none !important;
+        border-radius: 12px;
         box-shadow: var(--header-shadow);
+    }
+
+    #mobile-header .hamburger-menu.open,
+    #mobile-header.scrolling-up .hamburger-menu.open {
+        background-color: var(--glass-bg);
+        backdrop-filter: blur(20px) saturate(180%);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        border: 1px solid var(--glass-border) !important;
+        box-shadow: 0 15px 40px var(--shadow-color), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    #mobile-header .hamburger-menu:active {
+        transform: scale(0.95);
     }
 
     @media (hover: hover) {
         #mobile-header .logo-link:hover {
             opacity: 1;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        }
+
+        #mobile-header .hamburger-menu:not(.open):hover {
+            transform: none;
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
         }
     }
@@ -3088,9 +3221,15 @@ dialog.modal.open .modal-content {
         width: 40px;
     }
 
-    .header-utility-actions {
+    .hamburger-wrapper {
         right: 20px;
         left: auto;
+    }
+
+    .hamburger-menu {
+        width: 48px;
+        height: 48px;
+        gap: 4px;
     }
 
     .logo-wrapper {
@@ -3102,7 +3241,7 @@ dialog.modal.open .modal-content {
         pointer-events: auto;
     }
 
-    .header-utility-actions.header-hidden,
+    .hamburger-wrapper.header-hidden,
     .logo-wrapper.header-hidden {
         transform: none !important;
     }
@@ -3469,7 +3608,9 @@ html.page-fallback-enter .details-shell {
     }
 }
 
-/* Remove panel outer stroke globally (both light and dark modes) */
+/* Remove menu and panel outer stroke globally (both light and dark modes) */
+.hamburger-menu:not(.open),
+.floating-header.scrolling-up .hamburger-menu:not(.open),
 .side-panel {
     border-color: transparent !important;
 }
@@ -3995,11 +4136,14 @@ dialog.safari-install-modal.open .safari-install-content {
 }
 
 /* Motion Control for Menu Hover Animations, Overlay Motion & Hover Uplifting */
+html.motion-hidden .menu-item,
 html.motion-hidden .panel-link,
 html.motion-hidden .panel-link::after,
+html.motion-hidden .logo-menu,
 html.motion-hidden .side-panel,
 html.motion-hidden .panel-nav,
-html.motion-hidden .sidebar-icon-btn,
+html.motion-hidden .hamburger-menu,
+html.motion-hidden .hamburger-line,
 html.motion-hidden .social-icon-btn,
 html.motion-hidden .logo-trigger,
 html.motion-hidden .site-logo,
@@ -4011,9 +4155,6 @@ html.motion-hidden .mobile-nav-icon {
 }
 
 /* Disable Hover & Click Transformations when Motion is Disabled */
-html.motion-hidden .sidebar-icon-btn,
-html.motion-hidden .sidebar-icon-btn:hover,
-html.motion-hidden .sidebar-icon-btn:active,
 html.motion-hidden .social-icon-btn,
 html.motion-hidden .social-icon-btn:hover,
 html.motion-hidden .social-icon-btn:active,
@@ -4083,13 +4224,16 @@ html.motion-hidden .banner-return-label {
 
 @media (prefers-reduced-motion: reduce) {
 
+    .menu-item,
     .contact-value,
     .contact-action-icon,
     .panel-link,
     .panel-link::after,
+    .logo-menu,
     .side-panel,
     .panel-nav,
-    .sidebar-icon-btn,
+    .hamburger-menu,
+    .hamburger-line,
     .social-icon-btn,
     .logo-trigger,
     .site-logo,
@@ -4113,9 +4257,12 @@ html.motion-hidden .banner-return-label {
     .social-icon-btn,
     .social-icon-btn:hover,
     .social-icon-btn:active,
-    .sidebar-icon-btn,
-    .sidebar-icon-btn:hover,
-    .sidebar-icon-btn:active,
+    .hamburger-menu,
+    .hamburger-menu:hover,
+    .hamburger-menu:active,
+    .hamburger-menu.open,
+    .hamburger-menu.open:hover,
+    .floating-header.scrolling-up .hamburger-menu,
     .logo-trigger,
     .logo-trigger:hover,
     .logo-trigger:active,

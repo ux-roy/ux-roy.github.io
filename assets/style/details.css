@@ -480,21 +480,6 @@
     gap: 28px;
 }
 
-.insight-topbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-}
-
-.insight-breadcrumb {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-}
-
 .insight-tags {
     display: flex;
     flex-wrap: wrap;
@@ -511,6 +496,18 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+}
+
+.insight-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+}
+
+.insight-title-row .insight-tags {
+    justify-content: flex-end;
 }
 
 .insight-subtitle {
@@ -1093,11 +1090,52 @@
     }
 
     .sidebar-logo-link {
-        display: none;
+        order: 2;
     }
 
     .sidebar-back-btn {
+        order: 1;
         display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-block-size: 38px;
+        padding-block: 6px;
+        padding-inline: 14px 16px;
+        border-radius: 999px;
+        border: 1px solid var(--border-color);
+        background-color: rgba(255, 255, 255, 0.04);
+        font-family: var(--font-body);
+        font-size: 0.92rem;
+        font-weight: 500;
+        line-height: 1.2;
+        color: var(--text-primary);
+        text-decoration: none;
+        transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    [data-theme="light"] .sidebar-back-btn {
+        background-color: rgba(0, 0, 0, 0.03);
+        border-color: rgba(0, 0, 0, 0.1);
+    }
+
+    .sidebar-back-btn svg {
+        flex-shrink: 0;
+    }
+
+    .sidebar-back-btn:hover,
+    .sidebar-back-btn:focus-visible {
+        color: var(--accent-color);
+        border-color: rgba(var(--accent-rgb), 0.45);
+        background-color: rgba(var(--accent-rgb), 0.08);
+    }
+
+    .sidebar-back-btn:active {
+        transform: scale(0.97);
+    }
+
+    .sidebar-back-btn:focus-visible {
+        outline: 2px solid var(--accent-color);
+        outline-offset: 2px;
     }
 
     .sidebar-group-trigger {
@@ -1140,6 +1178,16 @@
 @media screen and (max-width: 768px) {
     :root:has(.details-page) {
         --toc-height: 71px;
+    }
+
+    .insight-title-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .insight-title-row .insight-tags {
+        justify-content: flex-start;
     }
 
     .insight-toc {
@@ -1205,8 +1253,8 @@ html.motion-hidden .details-back-link,
 html.motion-hidden .details-back-link:hover,
 html.motion-hidden .details-back-link:active,
 html.motion-hidden .details-back-link .banner-return-label,
-html.motion-hidden .sidebar-icon-btn,
-html.motion-hidden .sidebar-icon-btn:active {
+html.motion-hidden .sidebar-back-btn,
+html.motion-hidden .sidebar-back-btn:active {
     transform: none !important;
     transition: none !important;
 }
@@ -1223,7 +1271,7 @@ html.motion-hidden .sidebar-group::details-content {
     .pager-card,
     .details-back-link,
     .details-back-link .banner-return-label,
-    .sidebar-icon-btn,
+    .sidebar-back-btn,
     .sidebar-group-chevron,
     .insight-toc,
     .toc-link {
