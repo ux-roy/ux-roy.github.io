@@ -1052,6 +1052,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Animation Toggle Logic
     const animationToggle = document.getElementById('animation-toggle');
     const animationStatusKey = 'animation_hidden';
+    let stopBannerStatsAnimation = null;
 
     const updateAnimationState = (isHidden, fromUserGesture = false) => {
         if (isHidden) {
@@ -1076,6 +1077,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (window.__processLoop && typeof window.__processLoop.stop === 'function') {
                 window.__processLoop.stop();
+            }
+
+            if (typeof stopBannerStatsAnimation === 'function') {
+                stopBannerStatsAnimation();
             }
         } else {
             document.documentElement.classList.remove('motion-hidden');
@@ -1149,7 +1154,8 @@ document.addEventListener('DOMContentLoaded', () => {
             slideSelector,
             prevBtnSelector,
             nextBtnSelector,
-            counterSelector
+            counterSelector,
+            onSlideChange
         } = options;
 
         const container = document.querySelector(containerSelector);
@@ -1165,7 +1171,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let currentIndex = 0;
 
-        const updateSlide = (index) => {
+        const updateSlide = (index, triggerCallback = true) => {
             currentIndex = (index + slides.length) % slides.length;
 
             slides.forEach((slide, idx) => {
@@ -1177,6 +1183,10 @@ document.addEventListener('DOMContentLoaded', () => {
             counters.forEach(counter => {
                 counter.textContent = `${currentIndex + 1} / ${slides.length}`;
             });
+
+            if (triggerCallback && typeof onSlideChange === 'function') {
+                onSlideChange(slides[currentIndex], currentIndex);
+            }
         };
 
         nextButtons.forEach(btn => {
@@ -1214,14 +1224,121 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }, { passive: true });
 
-        // Initialize display
-        updateSlide(0);
+        // Initialize display without firing slide-change animation while hidden
+        updateSlide(0, false);
 
         return {
             getIndex: () => currentIndex,
-            setIndex: (i) => updateSlide(i),
+            setIndex: (i) => updateSlide(i, true),
             count: slides.length
         };
+    };
+
+    // Dynamic Banner Stat Counter (animates numeric .stat-val elements on active slide)
+    const bannerStatValues = Array.from(document.querySelectorAll('#banner-display-view .stat-val'));
+    bannerStatValues.forEach((el) => {
+        el.dataset.statTarget = el.textContent.trim();
+    });
+
+    const activeStatAnimations = new Set();
+
+    stopBannerStatsAnimation = () => {
+        activeStatAnimations.forEach((cancel) => cancel());
+        activeStatAnimations.clear();
+        bannerStatValues.forEach((el) => {
+            if (el.dataset.statTarget) {
+                el.textContent = el.dataset.statTarget;
+            }
+            el.style.minInlineSize = '';
+        });
+    };
+
+    const parseStatMetric = (rawText) => {
+        const match = rawText.trim().match(/^([+-]\s*)?(\d+(?:\.\d+)?)(.*)$/);
+        if (!match) return null;
+        return {
+            raw: rawText.trim(),
+            prefix: match[1] || '',
+            target: parseFloat(match[2]),
+            decimals: (match[2].split('.')[1] || '').length,
+            suffix: match[3] || ''
+        };
+    };
+
+    const animateSlideStats = (slide) => {
+        if (!slide) return;
+        stopBannerStatsAnimation();
+
+        const isReducedMotion =
+            (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
+            document.documentElement.classList.contains('motion-hidden');
+
+        const statEls = Array.from(slide.querySelectorAll('.stat-val'));
+        if (statEls.length === 0) return;
+
+        statEls.forEach((el, idx) => {
+            const raw = el.dataset.statTarget || el.textContent.trim();
+            el.dataset.statTarget = raw;
+            const parsed = parseStatMetric(raw);
+
+            // Skip animation if non-numeric, reduced motion is active, or stats are hidden
+            if (!parsed || isReducedMotion || el.getClientRects().length === 0) {
+                el.textContent = raw;
+                el.style.minInlineSize = '';
+                return;
+            }
+
+            // Lock target width before counting up so neighboring columns stay aligned
+            el.textContent = raw;
+            const targetWidth = Math.ceil(el.getBoundingClientRect().width);
+            if (targetWidth > 0) {
+                el.style.minInlineSize = `${targetWidth}px`;
+            }
+
+            const duration = 1400;
+            const delay = idx * 120;
+            let rafId = null;
+            let startTime = null;
+            let cancelled = false;
+
+            const cancel = () => {
+                cancelled = true;
+                if (rafId !== null) {
+                    cancelAnimationFrame(rafId);
+                    rafId = null;
+                }
+            };
+            activeStatAnimations.add(cancel);
+
+            el.textContent = `${parsed.prefix}${(0).toFixed(parsed.decimals)}${parsed.suffix}`;
+
+            const step = (timestamp) => {
+                if (cancelled) return;
+                if (startTime === null) startTime = timestamp + delay;
+
+                const elapsed = timestamp - startTime;
+                if (elapsed < 0) {
+                    rafId = requestAnimationFrame(step);
+                    return;
+                }
+
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const currentVal = parsed.target * eased;
+
+                el.textContent = `${parsed.prefix}${currentVal.toFixed(parsed.decimals)}${parsed.suffix}`;
+
+                if (progress < 1) {
+                    rafId = requestAnimationFrame(step);
+                } else {
+                    el.textContent = parsed.raw;
+                    el.style.minInlineSize = '';
+                    activeStatAnimations.delete(cancel);
+                }
+            };
+
+            rafId = requestAnimationFrame(step);
+        });
     };
 
     // Initialize Banner Carousel
@@ -1231,8 +1348,30 @@ document.addEventListener('DOMContentLoaded', () => {
         slideSelector: '.carousel-slide',
         prevBtnSelector: '.banner-prev-btn, .prev-btn',
         nextBtnSelector: '.banner-next-btn, .next-btn',
-        counterSelector: '.banner-slide-counter, .slide-counter'
+        counterSelector: '.banner-slide-counter, .slide-counter',
+        onSlideChange: (activeSlide) => {
+            animateSlideStats(activeSlide);
+        }
     });
+
+    // Trigger initial count-up if banner view is scrolled into viewport directly
+    const bannerDisplayEl = document.getElementById('banner-display-view');
+    if (bannerDisplayEl && 'IntersectionObserver' in window) {
+        let hasAnimatedInitialBanner = false;
+        const bannerStatsObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting && !hasAnimatedInitialBanner) {
+                    const activeSlide = bannerDisplayEl.querySelector('.carousel-slide.active');
+                    if (activeSlide && activeSlide.getClientRects().length > 0) {
+                        hasAnimatedInitialBanner = true;
+                        animateSlideStats(activeSlide);
+                        bannerStatsObserver.disconnect();
+                    }
+                }
+            });
+        }, { threshold: 0.25 });
+        bannerStatsObserver.observe(bannerDisplayEl);
+    }
 
     // Initialize Quick Display Carousel
     const quickCarousel = setupCarousel({

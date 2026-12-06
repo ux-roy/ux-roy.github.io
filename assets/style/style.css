@@ -1853,11 +1853,13 @@ h3 {
     min-inline-size: 0;
     display: flex;
     align-items: center;
+    justify-content: center;
 }
 
 .project-stats-row {
     display: flex;
     align-items: stretch;
+    justify-content: center;
     gap: 0;
     flex-wrap: wrap;
     max-inline-size: 100%;
@@ -1867,10 +1869,11 @@ h3 {
 .stat-badge {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     justify-content: center;
-    gap: 4px;
-    padding: 2px 22px;
+    text-align: center;
+    gap: 5px;
+    padding: 2px 24px;
     background: transparent;
     border: none;
     user-select: none;
@@ -1898,21 +1901,23 @@ h3 {
 
 .stat-val {
     font-family: var(--font-heading);
-    font-size: clamp(1.35rem, 1.15rem + 0.65vw, 1.65rem);
+    font-size: clamp(1.75rem, 1.35rem + 1.25vw, 2.35rem);
     font-weight: 700;
     color: var(--text-primary);
-    line-height: 1.1;
-    letter-spacing: -0.02em;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
     font-variant-numeric: tabular-nums;
+    text-align: center;
     white-space: nowrap;
 }
 
 .stat-lbl {
     font-family: var(--font-body);
-    font-size: 0.84rem;
+    font-size: clamp(0.86rem, 0.82rem + 0.18vw, 0.96rem);
     font-weight: 400;
     color: var(--text-secondary);
     line-height: 1.25;
+    text-align: center;
     white-space: nowrap;
 }
 
@@ -1924,10 +1929,15 @@ h3 {
     color: #475569;
 }
 
-@container banner-card (inline-size <= 680px) {
+@container banner-card (inline-size <= 760px) {
     .project-header-area {
         align-items: flex-start;
         gap: 16px 24px;
+    }
+
+    .project-desc-col {
+        inline-size: 100%;
+        justify-content: center;
     }
 
     .stat-badge {
@@ -1964,12 +1974,51 @@ h3 {
     font-family: var(--font-body);
     font-size: 1.2rem;
     font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
+    display: block;
     margin-bottom: 14px;
     line-height: 1.3;
     color: var(--accent-color);
+}
+
+.detail-title-tag {
+    font-weight: 400;
+    font-size: 0.92em;
+}
+
+.detail-title-tag--context {
+    color: #fca5a5;
+}
+
+.detail-title-tag--action {
+    color: #93c5fd;
+}
+
+.detail-title-tag--results {
+    color: #6ee7b7;
+}
+
+[data-theme="dark"] .detail-title-tag--context {
+    color: #fca5a5;
+}
+
+[data-theme="dark"] .detail-title-tag--action {
+    color: #93c5fd;
+}
+
+[data-theme="dark"] .detail-title-tag--results {
+    color: #6ee7b7;
+}
+
+[data-theme="light"] .detail-title-tag--context {
+    color: #b91c1c;
+}
+
+[data-theme="light"] .detail-title-tag--action {
+    color: #1d4ed8;
+}
+
+[data-theme="light"] .detail-title-tag--results {
+    color: #047857;
 }
 
 .detail-list {
