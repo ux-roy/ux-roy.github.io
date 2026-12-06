@@ -30,7 +30,6 @@ const safeStorage = {
 document.addEventListener('DOMContentLoaded', () => {
     const tabButtons = document.querySelectorAll('.panel-link, .mobile-nav-btn');
     const tabContents = document.querySelectorAll('.tab-content');
-    const hamburgerMenu = document.getElementById('hamburger-menu');
     const sidePanel = document.getElementById('side-panel');
     const panelNav = sidePanel ? sidePanel.querySelector('.panel-nav') : null;
     const mobileHeader = document.getElementById('mobile-header');
@@ -140,56 +139,6 @@ document.addEventListener('DOMContentLoaded', () => {
             panelNav.style.transform = '';
         });
     }
-
-    // Hamburger Dropdown (Options Menu) Logic
-    const hamburgerDropdown = document.getElementById('hamburger-dropdown');
-
-    if (hamburgerMenu && hamburgerDropdown) {
-        hamburgerMenu.addEventListener('click', (e) => {
-            e.stopPropagation();
-            hamburgerDropdown.classList.toggle('active');
-            const isExpanded = hamburgerDropdown.classList.contains('active');
-            hamburgerMenu.setAttribute('aria-expanded', isExpanded);
-            hamburgerMenu.setAttribute('aria-label', isExpanded ? 'Close menu' : 'Open menu');
-            hamburgerMenu.classList.toggle('open', isExpanded);
-
-            // Hide/Show navigation panel with the hamburger menu toggle on mobile
-            if (window.innerWidth <= 768 && sidePanel) {
-                if (isExpanded) {
-                    sidePanel.classList.add('header-hidden');
-                    updateBodyScrollLock();
-                } else {
-                    const currentScrollY = window.scrollY;
-                    if (currentScrollY <= headerThreshold || currentScrollY < lastScrollY) {
-                        sidePanel.classList.remove('header-hidden');
-                        updateBodyScrollLock();
-                    }
-                }
-            }
-        });
-
-        // Close dropdown when clicking outside
-        document.addEventListener('click', (e) => {
-            if (!hamburgerDropdown.contains(e.target)) {
-                const wasActive = hamburgerDropdown.classList.contains('active');
-                hamburgerDropdown.classList.remove('active');
-                hamburgerMenu.setAttribute('aria-expanded', 'false');
-                hamburgerMenu.setAttribute('aria-label', 'Open menu');
-                hamburgerMenu.classList.remove('open');
-
-                // Restore navigation panel visibility if menu was closed
-                if (wasActive && window.innerWidth <= 768 && sidePanel) {
-                    const currentScrollY = window.scrollY;
-                    if (currentScrollY <= headerThreshold || currentScrollY < lastScrollY) {
-                        sidePanel.classList.remove('header-hidden');
-                        updateBodyScrollLock();
-                    }
-                }
-            }
-        });
-    }
-
-
 
     // Scroll to section on click
     tabButtons.forEach(button => {
@@ -367,22 +316,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     mobileNav.classList.remove('nav-hidden');
                 }
 
-                // Close options dropdown on scroll
-                if (hamburgerDropdown && hamburgerDropdown.classList.contains('active')) {
-                    hamburgerDropdown.classList.remove('active');
-                    if (hamburgerMenu) {
-                        hamburgerMenu.setAttribute('aria-expanded', 'false');
-                        hamburgerMenu.setAttribute('aria-label', 'Open menu');
-                        hamburgerMenu.classList.remove('open');
-                    }
-                    // Restore navigation panel visibility if we auto-closed it on scroll
-                    if (window.innerWidth <= 768 && sidePanel) {
-                        if (currentScrollY <= headerThreshold || currentScrollY < lastScrollY) {
-                            sidePanel.classList.remove('header-hidden');
-                        }
-                    }
-                }
-
                 updateBodyScrollLock();
                 lastScrollY = currentScrollY;
                 scrollTicking = false;
@@ -472,8 +405,11 @@ document.addEventListener('DOMContentLoaded', () => {
             statusBarMeta.setAttribute('content', isDark ? 'black-translucent' : 'default');
         }
 
-        // Update Theme Toggle Icon and Text
+        // Update Theme Toggle Icon and Accessible Labels
         if (themeToggle) {
+            const labelText = isDark ? 'Change Light Mode' : 'Change Dark Mode';
+            themeToggle.setAttribute('aria-label', labelText);
+            themeToggle.setAttribute('title', labelText);
             const textSpan = themeToggle.querySelector('.menu-item-text');
             const iconSpan = themeToggle.querySelector('.menu-item-icon');
             if (textSpan) {
@@ -481,8 +417,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             if (iconSpan) {
                 iconSpan.innerHTML = isDark
-                    ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`
-                    : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+                    ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`
+                    : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
             }
         }
     };
@@ -509,16 +445,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.documentElement.setAttribute('data-theme', newTheme);
                 safeStorage.setItem('theme', newTheme);
                 updateThemeAppearance(newTheme);
-
-                // Close menu after selection
-                if (hamburgerDropdown) {
-                    hamburgerDropdown.classList.remove('active');
-                    if (hamburgerMenu) {
-                        hamburgerMenu.setAttribute('aria-expanded', 'false');
-                        hamburgerMenu.setAttribute('aria-label', 'Open menu');
-                        hamburgerMenu.classList.remove('open');
-                    }
-                }
             };
 
             // SMOOTH THEME CHANGE REVEAL
@@ -1056,11 +982,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isHidden) {
             document.documentElement.classList.add('motion-hidden');
             if (animationToggle) {
+                animationToggle.setAttribute('aria-label', 'Play Motion Effect');
+                animationToggle.setAttribute('title', 'Play Motion Effect');
                 const textSpan = animationToggle.querySelector('.menu-item-text');
                 const iconSpan = animationToggle.querySelector('.menu-item-icon');
-                if (textSpan) textSpan.textContent = 'Play Effect';
+                if (textSpan) textSpan.textContent = 'Play Motion Effect';
                 if (iconSpan) {
-                    iconSpan.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>`;
+                    iconSpan.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon" aria-hidden="true"><path d="M12 2a10 10 0 0 1 7.38 16.75"></path><path d="M2.5 8.875a10 10 0 0 0-.5 3"></path><path d="M2.83 16a10 10 0 0 0 2.43 3.4"></path><path d="M4.636 5.235a10 10 0 0 1 .891-.857"></path><path d="M8.644 21.42a10 10 0 0 0 7.631-.38"></path><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z"></path></svg>`;
                 }
             }
             calmAudio.setEffectEnabled(false, fromUserGesture);
@@ -1077,9 +1005,11 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             document.documentElement.classList.remove('motion-hidden');
             if (animationToggle) {
+                animationToggle.setAttribute('aria-label', 'Stop Motion Effect');
+                animationToggle.setAttribute('title', 'Stop Motion Effect');
                 const textSpan = animationToggle.querySelector('.menu-item-text');
                 const iconSpan = animationToggle.querySelector('.menu-item-icon');
-                if (textSpan) textSpan.textContent = 'Stop Effect';
+                if (textSpan) textSpan.textContent = 'Stop Motion Effect';
                 if (iconSpan) {
                     iconSpan.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="10" y1="15" x2="10" y2="9"></line><line x1="14" y1="15" x2="14" y2="9"></line></svg>`;
                 }
@@ -1098,7 +1028,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    // Apply initial animation state (Play Effect active by default)
+    // Apply initial animation state (Play Motion Effect active by default)
     let isAnimationHidden = safeStorage.getItem(animationStatusKey) === 'true';
     if (safeStorage.getItem('play_effect_initialized') !== 'v2') {
         safeStorage.setItem('play_effect_initialized', 'v2');
@@ -1114,16 +1044,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             updateAnimationState(newState, true);
             safeStorage.setItem(animationStatusKey, newState);
-
-            // Close dropdown
-            if (hamburgerDropdown) {
-                hamburgerDropdown.classList.remove('active');
-                if (hamburgerMenu) {
-                    hamburgerMenu.setAttribute('aria-expanded', 'false');
-                    hamburgerMenu.setAttribute('aria-label', 'Open menu');
-                    hamburgerMenu.classList.remove('open');
-                }
-            }
         });
     }
 
@@ -1507,7 +1427,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         // Event Delegation for Hover Target Detection (with safety type checks - video excluded so custom cursor stays visible)
-        const interactiveSelector = 'a, button, input, textarea, select, [role="button"], .process-hotspot, .process-node, .logo-trigger, .logo-link, .hamburger-menu, .menu-item, .panel-link, .mobile-nav-btn, .btn-outline, .open-project-modal, .more-details-btn, .return-back-btn, .nav-btn, .contact-value, .social-icon-btn, .pwa-install, .back-to-top, .tab-btn, .filter-chip, .btn, .nav-link, .close-modal, .safari-install-close, .pwa-install-close, .pwa-btn-dismiss, .pwa-btn-install';
+        const interactiveSelector = 'a, button, input, textarea, select, [role="button"], .process-hotspot, .process-node, .logo-trigger, .logo-link, .sidebar-icon-btn, .panel-link, .mobile-nav-btn, .btn-outline, .open-project-modal, .more-details-btn, .return-back-btn, .nav-btn, .contact-value, .social-icon-btn, .pwa-install, .back-to-top, .tab-btn, .filter-chip, .btn, .nav-link, .close-modal, .safari-install-close, .pwa-install-close, .pwa-btn-dismiss, .pwa-btn-install';
 
         const handlePointerMove = (e) => {
             mouseX = e.clientX;
