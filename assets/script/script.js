@@ -407,7 +407,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Update Theme Toggle Icon and Accessible Labels
         if (themeToggle) {
-            const labelText = isDark ? 'Change Light Mode' : 'Change Dark Mode';
+            const labelText = isDark ? 'Switch to Light' : 'Switch to Dark';
             themeToggle.setAttribute('aria-label', labelText);
             themeToggle.setAttribute('title', labelText);
             const textSpan = themeToggle.querySelector('.menu-item-text');
@@ -982,11 +982,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isHidden) {
             document.documentElement.classList.add('motion-hidden');
             if (animationToggle) {
-                animationToggle.setAttribute('aria-label', 'Play Motion Effect');
-                animationToggle.setAttribute('title', 'Play Motion Effect');
+                animationToggle.setAttribute('aria-label', 'Turn on Motion');
+                animationToggle.setAttribute('title', 'Turn on Motion');
                 const textSpan = animationToggle.querySelector('.menu-item-text');
                 const iconSpan = animationToggle.querySelector('.menu-item-icon');
-                if (textSpan) textSpan.textContent = 'Play Motion Effect';
+                if (textSpan) textSpan.textContent = 'Turn on Motion';
                 if (iconSpan) {
                     iconSpan.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon" aria-hidden="true"><path d="M12 2a10 10 0 0 1 7.38 16.75"></path><path d="M2.5 8.875a10 10 0 0 0-.5 3"></path><path d="M2.83 16a10 10 0 0 0 2.43 3.4"></path><path d="M4.636 5.235a10 10 0 0 1 .891-.857"></path><path d="M8.644 21.42a10 10 0 0 0 7.631-.38"></path><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z"></path></svg>`;
                 }
@@ -1005,11 +1005,11 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             document.documentElement.classList.remove('motion-hidden');
             if (animationToggle) {
-                animationToggle.setAttribute('aria-label', 'Stop Motion Effect');
-                animationToggle.setAttribute('title', 'Stop Motion Effect');
+                animationToggle.setAttribute('aria-label', 'Turn off Motion');
+                animationToggle.setAttribute('title', 'Turn off Motion');
                 const textSpan = animationToggle.querySelector('.menu-item-text');
                 const iconSpan = animationToggle.querySelector('.menu-item-icon');
-                if (textSpan) textSpan.textContent = 'Stop Motion Effect';
+                if (textSpan) textSpan.textContent = 'Turn off Motion';
                 if (iconSpan) {
                     iconSpan.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="10" y1="15" x2="10" y2="9"></line><line x1="14" y1="15" x2="14" y2="9"></line></svg>`;
                 }
