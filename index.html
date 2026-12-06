@@ -185,41 +185,42 @@
             </a>
         </div>
 
-        <!-- Theme & Motion Effect -->
-        <div class="sidebar-utility-actions header-utility-actions">
-            <button type="button" class="sidebar-icon-btn" id="theme-toggle" aria-label="Toggle color theme"
-                title="Toggle color theme">
-                <span class="menu-item-icon">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon"
-                        aria-hidden="true">
-                        <circle cx="12" cy="12" r="5"></circle>
-                        <line x1="12" y1="1" x2="12" y2="3"></line>
-                        <line x1="12" y1="21" x2="12" y2="23"></line>
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                        <line x1="1" y1="12" x2="3" y2="12"></line>
-                        <line x1="21" y1="12" x2="23" y2="12"></line>
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                    </svg>
-                </span>
+        <!-- Hamburger Dropdown -->
+        <div class="hamburger-wrapper" id="hamburger-dropdown">
+            <button class="hamburger-menu" id="hamburger-menu" aria-label="Open menu" title="Open menu"
+                aria-haspopup="true" aria-expanded="false">
+                <span class="hamburger-line"></span>
+                <span class="hamburger-line"></span>
+                <span class="hamburger-line"></span>
             </button>
-            <button type="button" class="sidebar-icon-btn" id="animation-toggle" aria-label="Toggle motion effect"
-                title="Toggle motion effect">
-                <span class="menu-item-icon">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon"
-                        aria-hidden="true">
-                        <path d="M12 2a10 10 0 0 1 7.38 16.75" />
-                        <path d="M2.5 8.875a10 10 0 0 0-.5 3" />
-                        <path d="M2.83 16a10 10 0 0 0 2.43 3.4" />
-                        <path d="M4.636 5.235a10 10 0 0 1 .891-.857" />
-                        <path d="M8.644 21.42a10 10 0 0 0 7.631-.38" />
-                        <path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" />
-                    </svg>
-                </span>
-            </button>
+            <ul class="logo-menu hamburger-menu-dropdown" role="menu">
+                <li role="none">
+                    <button class="menu-item" id="theme-toggle" role="menuitem">
+                        <span class="menu-item-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon"
+                                aria-hidden="true">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                            </svg>
+                        </span>
+                        <span class="menu-item-text">Switch to Light</span>
+                    </button>
+                </li>
+                <li role="none">
+                    <button class="menu-item" id="animation-toggle" role="menuitem">
+                        <span class="menu-item-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon"
+                                aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="10" y1="15" x2="10" y2="9"></line>
+                                <line x1="14" y1="15" x2="14" y2="9"></line>
+                            </svg>
+                        </span>
+                        <span class="menu-item-text">Turn off Motion</span>
+                    </button>
+                </li>
+            </ul>
         </div>
     </header>
 
