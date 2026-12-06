@@ -956,7 +956,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Mark backward navigation direction for cross-document view transitions
-    document.querySelectorAll('.details-back-link, .sidebar-logo-link, .sidebar-contact-link').forEach((backLink) => {
+    document.querySelectorAll('.details-back-link, .sidebar-logo-link, .sidebar-back-btn, .sidebar-contact-link').forEach((backLink) => {
         backLink.addEventListener('click', (e) => {
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
             try {

@@ -269,6 +269,11 @@
     outline-offset: 2px;
 }
 
+.sidebar-back-btn {
+    display: none;
+    text-decoration: none;
+}
+
 .sidebar-accordions {
     display: flex;
     flex-direction: column;
@@ -1132,6 +1137,14 @@
 
     .sidebar-brand-bar {
         padding-block-end: 12px;
+    }
+
+    .sidebar-logo-link {
+        display: none;
+    }
+
+    .sidebar-back-btn {
+        display: inline-flex;
     }
 
     .sidebar-group-trigger {
