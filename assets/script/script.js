@@ -2352,6 +2352,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const ctx = canvas.getContext('2d', { alpha: true });
         if (!ctx) return null;
 
+        const isDetailsPage = document.body.classList.contains('details-page');
+        const mobileDetailsMq = isDetailsPage && window.matchMedia
+            ? window.matchMedia('(max-width: 768px)')
+            : null;
+        const isBackgroundDisabled = () => Boolean(mobileDetailsMq && mobileDetailsMq.matches);
+
         // Compact 3D Simplex Noise generator for organic topographic elevation
         const createSimplex3D = () => {
             const F3 = 1 / 3;
@@ -2523,6 +2529,13 @@ document.addEventListener('DOMContentLoaded', () => {
         ];
 
         const resize = () => {
+            if (isBackgroundDisabled()) {
+                if (width > 0 && height > 0) {
+                    ctx.clearRect(0, 0, width, height);
+                }
+                return;
+            }
+
             width = window.innerWidth;
             height = window.innerHeight;
             dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -2804,6 +2817,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const start = () => {
             if (isRunning) return;
+            if (isBackgroundDisabled()) return;
             const isMotionHidden = document.documentElement.classList.contains('motion-hidden');
             if (isMotionHidden) return;
 
@@ -2813,7 +2827,8 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         const stop = () => {
-            if (!isRunning) return;
+            const disabled = isBackgroundDisabled();
+            if (!isRunning && !disabled) return;
             isRunning = false;
             if (animFrameId) {
                 cancelAnimationFrame(animFrameId);
@@ -2826,7 +2841,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 clearTimeout(mouseInactivityTimer);
                 mouseInactivityTimer = null;
             }
-            render(0, false);
+            if (disabled) {
+                if (width > 0 && height > 0) {
+                    ctx.clearRect(0, 0, width, height);
+                }
+            } else {
+                render(0, false);
+            }
         };
 
         // Pointer, Scroll & Visibility Event Listeners
@@ -2873,7 +2894,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Initialize dimensions and bind events
         updateTheme();
-        resize();
+        if (!isBackgroundDisabled()) {
+            resize();
+        }
 
         window.addEventListener('resize', onResize, { passive: true });
         window.addEventListener('pointermove', onPointerMove, { passive: true });
@@ -2886,7 +2909,7 @@ document.addEventListener('DOMContentLoaded', () => {
             for (const mutation of mutations) {
                 if (mutation.attributeName === 'data-theme') {
                     updateTheme();
-                    if (!isRunning) render(0, false);
+                    if (!isRunning && !isBackgroundDisabled()) render(0, false);
                 } else if (mutation.attributeName === 'class') {
                     const isHidden = document.documentElement.classList.contains('motion-hidden');
                     if (isHidden && isRunning) {
@@ -2903,15 +2926,38 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         // Check initial motion state
-        const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const isExplicitlyActive = safeStorage.getItem('animation_hidden') === 'false';
-        const isInitiallyHidden = document.documentElement.classList.contains('motion-hidden');
+        const shouldRunAnimation = () => {
+            const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const isExplicitlyActive = safeStorage.getItem('animation_hidden') === 'false';
+            const isHidden = document.documentElement.classList.contains('motion-hidden');
+            return !isHidden && (!prefersReducedMotion || isExplicitlyActive);
+        };
 
-        if (!isInitiallyHidden && (!prefersReducedMotion || isExplicitlyActive)) {
-            start();
-        } else {
-            // Render 1 static frame for paused surface
-            render(0, false);
+        if (!isBackgroundDisabled()) {
+            if (shouldRunAnimation()) {
+                start();
+            } else {
+                // Render 1 static frame for paused surface
+                render(0, false);
+            }
+        }
+
+        if (mobileDetailsMq) {
+            const onMobileDetailsChange = () => {
+                if (isBackgroundDisabled()) {
+                    stop();
+                } else {
+                    resize();
+                    if (shouldRunAnimation()) {
+                        start();
+                    }
+                }
+            };
+            if (typeof mobileDetailsMq.addEventListener === 'function') {
+                mobileDetailsMq.addEventListener('change', onMobileDetailsChange);
+            } else if (typeof mobileDetailsMq.addListener === 'function') {
+                mobileDetailsMq.addListener(onMobileDetailsChange);
+            }
         }
 
         const controller = { start, stop, resize, render };

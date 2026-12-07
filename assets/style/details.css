@@ -1177,6 +1177,10 @@
 }
 
 @media screen and (max-width: 768px) {
+    .details-page .bg-abstract-canvas {
+        display: none;
+    }
+
     :root:has(.details-page) {
         --toc-height: 71px;
     }
