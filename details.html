@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" class="motion-hidden">
+<html lang="en" data-theme="dark">
 
 <head>
     <!-- --------------------------------------------------------------------- -->
@@ -37,7 +37,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <script>
         try {
-            const savedTheme = localStorage.getItem('theme') || 'dark';
+            const savedTheme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark';
             const isDark = savedTheme === 'dark';
             document.documentElement.setAttribute('data-theme', savedTheme);
             const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
@@ -46,6 +46,9 @@
             if (themeColorMeta) themeColorMeta.content = isDark ? '#151922' : '#fcfbf5';
             const statusBarMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
             if (statusBarMeta) statusBarMeta.content = isDark ? 'black-translucent' : 'default';
+            const isMotionHidden = localStorage.getItem('pop_motion_initialized') === 'v3' &&
+                localStorage.getItem('animation_hidden') === 'true';
+            document.documentElement.classList.toggle('motion-hidden', isMotionHidden);
         } catch {
             // Ignore storage errors when site data is restricted
         }
@@ -68,7 +71,8 @@
             if (!e.viewTransition) return;
             let motionDisabled = false;
             try {
-                motionDisabled = localStorage.getItem('animation_hidden') === 'true';
+                motionDisabled = localStorage.getItem('pop_motion_initialized') === 'v3' &&
+                    localStorage.getItem('animation_hidden') === 'true';
             } catch {
                 // Ignore storage errors
             }
@@ -135,7 +139,7 @@
     <!-- --------------------------------------------------------------------- -->
     <!-- Local System Scripts (Deferred)                                       -->
     <!-- --------------------------------------------------------------------- -->
-    <script src="assets/script/script.js?v=51" defer></script>
+    <script src="assets/script/script.js?v=52" defer></script>
     <script src="assets/script/details.js?v=9" defer></script>
 </head>
 

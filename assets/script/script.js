@@ -441,7 +441,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Theme Toggle Logic
     const themeToggle = document.getElementById('theme-toggle');
     const savedTheme = safeStorage.getItem('theme');
-    const initialTheme = savedTheme || 'dark'; // Defaults to dark theme
+    const initialTheme = savedTheme === 'light' ? 'light' : 'dark'; // Defaults to dark theme
+    if (!savedTheme) {
+        safeStorage.setItem('theme', 'dark');
+    }
 
     // Function to update theme appearance (meta tags and toggle icon/text)
     const updateThemeAppearance = (theme) => {
@@ -1058,13 +1061,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isHidden) {
             document.documentElement.classList.add('motion-hidden');
             if (animationToggle) {
-                animationToggle.setAttribute('aria-label', 'Play Effect');
-                animationToggle.setAttribute('title', 'Play Effect');
+                animationToggle.setAttribute('aria-label', 'Pop Motion');
+                animationToggle.setAttribute('title', 'Pop Motion');
                 const textSpan = animationToggle.querySelector('.menu-item-text');
                 const iconSpan = animationToggle.querySelector('.menu-item-icon');
-                if (textSpan) textSpan.textContent = 'Play Effect';
+                if (textSpan) textSpan.textContent = 'Pop Motion';
                 if (iconSpan) {
-                    iconSpan.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon" aria-hidden="true"><path d="M12 2a10 10 0 0 1 7.38 16.75"></path><path d="M2.5 8.875a10 10 0 0 0-.5 3"></path><path d="M2.83 16a10 10 0 0 0 2.43 3.4"></path><path d="M4.636 5.235a10 10 0 0 1 .891-.857"></path><path d="M8.644 21.42a10 10 0 0 0 7.631-.38"></path><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z"></path></svg>`;
+                    iconSpan.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon" aria-hidden="true"><path d="m12.342 9.316 1.764-3.527"></path><path d="m12.59 14.545 2.35 3.759"></path><path d="m13.982 12.332 4.03.447"></path><path d="M5.414 17.586 8.88 14.12"></path><path d="M9.025 9.742 5.317 5.505"></path><circle cx="11" cy="12" r="3"></circle><circle cx="15" cy="4" r="2"></circle><circle cx="16" cy="20" r="2"></circle><circle cx="20" cy="13" r="2"></circle><circle cx="4" cy="19" r="2"></circle><circle cx="4" cy="4" r="2"></circle></svg>`;
                 }
             }
             calmAudio.setEffectEnabled(false, fromUserGesture);
@@ -1085,13 +1088,13 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             document.documentElement.classList.remove('motion-hidden');
             if (animationToggle) {
-                animationToggle.setAttribute('aria-label', 'Stop Effect');
-                animationToggle.setAttribute('title', 'Stop Effect');
+                animationToggle.setAttribute('aria-label', 'Zen Motion');
+                animationToggle.setAttribute('title', 'Zen Motion');
                 const textSpan = animationToggle.querySelector('.menu-item-text');
                 const iconSpan = animationToggle.querySelector('.menu-item-icon');
-                if (textSpan) textSpan.textContent = 'Stop Effect';
+                if (textSpan) textSpan.textContent = 'Zen Motion';
                 if (iconSpan) {
-                    iconSpan.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="10" y1="15" x2="10" y2="9"></line><line x1="14" y1="15" x2="14" y2="9"></line></svg>`;
+                    iconSpan.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon" aria-hidden="true"><path d="M18 12.5V10a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1.4"></path><path d="M14 11V9a2 2 0 1 0-4 0v2"></path><path d="M10 10.5V5a2 2 0 1 0-4 0v9"></path><path d="m7 15-1.76-1.76a2 2 0 0 0-2.83 2.82l3.6 3.6C7.5 21.14 9.2 22 12 22h2a8 8 0 0 0 8-8V7a2 2 0 1 0-4 0v5"></path></svg>`;
                 }
             }
             calmAudio.setEffectEnabled(true, fromUserGesture);
@@ -1108,10 +1111,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    // Apply initial animation state (Play Motion Effect active by default)
+    // Apply initial animation state (Pop Motion active by default)
     let isAnimationHidden = safeStorage.getItem(animationStatusKey) === 'true';
-    if (safeStorage.getItem('play_effect_initialized') !== 'v2') {
-        safeStorage.setItem('play_effect_initialized', 'v2');
+    if (safeStorage.getItem('pop_motion_initialized') !== 'v3') {
+        safeStorage.setItem('pop_motion_initialized', 'v3');
         safeStorage.setItem(animationStatusKey, 'false');
         isAnimationHidden = false;
     }
