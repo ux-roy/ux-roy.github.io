@@ -335,43 +335,43 @@
 <path d="M482 450H466V466H482V450Z" fill="white"/>
 </mask>
 <g mask="url(#mask0_205_7340)">
-<path d="M500 0H0V500H500V0Z" fill="#E2723A"/>
+<path d="M500 0H0V500H500V0Z" fill="#FF6B6B"/>
 </g>
 <mask id="mask1_205_7340" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="18" y="18" width="112" height="112">
 <path d="M18 18V130H130V18H18ZM34 34H114V114H34V34Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
 </mask>
 <g mask="url(#mask1_205_7340)">
-<path d="M130 18H18V130H130V18Z" fill="#E2723A"/>
+<path d="M130 18H18V130H130V18Z" fill="#FF6B6B"/>
 </g>
 <mask id="mask2_205_7340" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="50" y="50" width="48" height="48">
 <path d="M98 50H50V98H98V50Z" fill="white"/>
 </mask>
 <g mask="url(#mask2_205_7340)">
-<path d="M98 50H50V98H98V50Z" fill="#E2723A"/>
+<path d="M98 50H50V98H98V50Z" fill="#FF6B6B"/>
 </g>
 <mask id="mask3_205_7340" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="370" y="18" width="112" height="112">
 <path d="M482 18L370 18V130H482V18ZM466 34V114H386V34L466 34Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
 </mask>
 <g mask="url(#mask3_205_7340)">
-<path d="M482 18H370V130H482V18Z" fill="#E2723A"/>
+<path d="M482 18H370V130H482V18Z" fill="#FF6B6B"/>
 </g>
 <mask id="mask4_205_7340" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="402" y="50" width="48" height="48">
 <path d="M450 98V50H402V98H450Z" fill="white"/>
 </mask>
 <g mask="url(#mask4_205_7340)">
-<path d="M450 50H402V98H450V50Z" fill="#E2723A"/>
+<path d="M450 50H402V98H450V50Z" fill="#FF6B6B"/>
 </g>
 <mask id="mask5_205_7340" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="18" y="370" width="112" height="112">
 <path d="M18 482H130V370H18L18 482ZM34 466L34 386H114V466H34Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
 </mask>
 <g mask="url(#mask5_205_7340)">
-<path d="M130 370H18V482H130V370Z" fill="#E2723A"/>
+<path d="M130 370H18V482H130V370Z" fill="#FF6B6B"/>
 </g>
 <mask id="mask6_205_7340" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="50" y="402" width="48" height="48">
 <path d="M50 402V450H98V402H50Z" fill="white"/>
 </mask>
 <g mask="url(#mask6_205_7340)">
-<path d="M98 402H50V450H98V402Z" fill="#E2723A"/>
+<path d="M98 402H50V450H98V402Z" fill="#FF6B6B"/>
 </g>
 </g>
 <defs>

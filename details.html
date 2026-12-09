@@ -30,7 +30,7 @@
     <!-- PWA & Mobile Web App                                                  -->
     <!-- --------------------------------------------------------------------- -->
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#151922">
+    <meta name="theme-color" content="#0B1426">
     <meta name="apple-mobile-web-app-title" content="SKR">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -43,7 +43,7 @@
             const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
             if (colorSchemeMeta) colorSchemeMeta.content = isDark ? 'dark' : 'light';
             const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-            if (themeColorMeta) themeColorMeta.content = isDark ? '#151922' : '#fcfbf5';
+            if (themeColorMeta) themeColorMeta.content = isDark ? '#0B1426' : '#F0F7FF';
             const statusBarMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
             if (statusBarMeta) statusBarMeta.content = isDark ? 'black-translucent' : 'default';
             const isMotionHidden = localStorage.getItem('pop_motion_initialized') === 'v3' &&
@@ -121,8 +121,8 @@
     <!-- --------------------------------------------------------------------- -->
     <!-- Site Stylesheets                                                      -->
     <!-- --------------------------------------------------------------------- -->
-    <link rel="stylesheet" href="assets/style/style.css?v=72">
-    <link rel="stylesheet" href="assets/style/details.css?v=18">
+    <link rel="stylesheet" href="assets/style/style.css?v=73">
+    <link rel="stylesheet" href="assets/style/details.css?v=19">
     <link rel="expect" href="#insights-article" blocking="render">
 
     <!-- --------------------------------------------------------------------- -->
@@ -139,7 +139,7 @@
     <!-- --------------------------------------------------------------------- -->
     <!-- Local System Scripts (Deferred)                                       -->
     <!-- --------------------------------------------------------------------- -->
-    <script src="assets/script/script.js?v=52" defer></script>
+    <script src="assets/script/script.js?v=53" defer></script>
     <script src="assets/script/details.js?v=9" defer></script>
 </head>
 
@@ -182,15 +182,15 @@
                             class="sidebar-logo" aria-hidden="true">
                             <path
                                 d="M126.483 19.846H98.758V54L67 28.7184L94.3086 3H124.342C135.639 3 144 8.19529 144 18.985C144 31.5296 134.956 34.5483 125.974 34.5483H114.164C114.164 34.5483 144 31.5 144 54"
-                                stroke="#E2723A" stroke-width="6" stroke-miterlimit="1.5" stroke-linecap="round"
+                                stroke="var(--accent-color, #FF6B6B)" stroke-width="6" stroke-miterlimit="1.5" stroke-linecap="round"
                                 stroke-linejoin="round" />
                             <path
                                 d="M29 36L21.5655 36.2619C9.5 36.2619 3 29.0378 3 19.5C3 10.502 8.5 3.50195 21.5655 3H57V54"
-                                stroke="#E2723A" stroke-width="6" stroke-miterlimit="1.5" stroke-linecap="round"
+                                stroke="var(--accent-color, #FF6B6B)" stroke-width="6" stroke-miterlimit="1.5" stroke-linecap="round"
                                 stroke-linejoin="round" />
                             <path
                                 d="M3 54.002H10H29.5C38.6127 54.002 46 46.6147 46 37.502C46 28.3893 38.6127 21.002 29.5 21.002H20"
-                                stroke="#E2723A" stroke-width="6" stroke-miterlimit="1.5" stroke-linecap="round"
+                                stroke="var(--accent-color, #FF6B6B)" stroke-width="6" stroke-miterlimit="1.5" stroke-linecap="round"
                                 stroke-linejoin="round" />
                         </svg>
                     </a>

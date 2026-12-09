@@ -6,8 +6,8 @@
   "scope": "./",
   "id": "https://ux-roy.github.io/",
   "display": "standalone",
-  "background_color": "#151922",
-  "theme_color": "#151922",
+  "background_color": "#0B1426",
+  "theme_color": "#0B1426",
   "orientation": "portrait",
   "categories": ["portfolio", "design"],
   "icons": [

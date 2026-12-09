@@ -449,7 +449,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Function to update theme appearance (meta tags and toggle icon/text)
     const updateThemeAppearance = (theme) => {
         const isDark = theme === 'dark';
-        const themeColor = isDark ? '#151922' : '#fcfbf5';
+        const themeColor = isDark ? '#0B1426' : '#F0F7FF';
 
         // Sync color-scheme meta tag for native browser UI
         let colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
@@ -2502,11 +2502,11 @@ document.addEventListener('DOMContentLoaded', () => {
         // Theme palette cache synced with CSS variables
         let lastThemeAttr = null;
         let themeColors = {
-            lineRGB: '226, 232, 240',
-            lineAlpha: 0.03,
-            indexAlpha: 0.052,
-            accentRGB: '226, 114, 58',
-            accentAlpha: 0.12
+            lineRGB: '148, 205, 255',
+            lineAlpha: 0.04,
+            indexAlpha: 0.068,
+            accentRGB: '255, 107, 107',
+            accentAlpha: 0.16
         };
 
         const updateTheme = () => {
@@ -2515,11 +2515,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const styles = getComputedStyle(document.documentElement);
 
             themeColors = {
-                lineRGB: styles.getPropertyValue('--topo-line-rgb').trim() || (isDark ? '226, 232, 240' : '28, 25, 23'),
-                lineAlpha: parseFloat(styles.getPropertyValue('--topo-line-alpha')) || (isDark ? 0.03 : 0.032),
-                indexAlpha: parseFloat(styles.getPropertyValue('--topo-index-alpha')) || (isDark ? 0.052 : 0.055),
-                accentRGB: styles.getPropertyValue('--accent-rgb').trim() || '226, 114, 58',
-                accentAlpha: parseFloat(styles.getPropertyValue('--topo-accent-alpha')) || 0.12
+                lineRGB: styles.getPropertyValue('--topo-line-rgb').trim() || (isDark ? '148, 205, 255' : '11, 30, 62'),
+                lineAlpha: parseFloat(styles.getPropertyValue('--topo-line-alpha')) || 0.04,
+                indexAlpha: parseFloat(styles.getPropertyValue('--topo-index-alpha')) || 0.068,
+                accentRGB: styles.getPropertyValue('--accent-rgb').trim() || (isDark ? '255, 107, 107' : '206, 59, 51'),
+                accentAlpha: parseFloat(styles.getPropertyValue('--topo-accent-alpha')) || (isDark ? 0.16 : 0.14)
             };
             lastThemeAttr = attr || (isDark ? 'dark' : 'light');
         };

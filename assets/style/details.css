@@ -22,13 +22,13 @@
     padding: 10px 18px;
     border-radius: 10px;
     background-color: var(--accent-color);
-    color: #ffffff;
+    color: var(--accent-contrast);
     font-family: var(--font-body);
     font-size: 0.9rem;
     font-weight: 600;
     text-decoration: none;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-    outline: 2px solid #ffffff;
+    box-shadow: 0 8px 24px rgba(4, 9, 20, 0.35);
+    outline: 2px solid var(--accent-contrast);
     outline-offset: 2px;
 }
 
@@ -166,12 +166,12 @@
     scrollbar-gutter: stable;
     overscroll-behavior: contain;
     border-inline-start: 1px solid var(--border-color);
-    background-color: rgba(255, 255, 255, 0.02);
+    background-color: rgba(125, 211, 252, 0.03);
 }
 
 [data-theme="light"] .studies-sidebar {
-    background-color: rgba(255, 255, 255, 0.16);
-    border-inline-start-color: rgba(0, 0, 0, 0.08);
+    background-color: rgba(255, 255, 255, 0.45);
+    border-inline-start-color: rgba(11, 20, 38, 0.10);
 }
 
 .studies-sidebar-inner {
@@ -541,7 +541,7 @@
 }
 
 [data-theme="dark"] .insight-summary {
-    color: #cbd5e1;
+    color: #DCEBFA;
 }
 
 /* Minimal 4-Column Spec Strip */
@@ -591,12 +591,12 @@
     padding: 18px 20px;
     border-radius: 14px;
     border: 1px solid var(--border-color);
-    background-color: rgba(255, 255, 255, 0.025);
+    background-color: rgba(125, 211, 252, 0.035);
 }
 
 [data-theme="light"] .kpi-card {
-    background-color: rgba(255, 255, 255, 0.7);
-    border-color: rgba(0, 0, 0, 0.08);
+    background-color: rgba(255, 255, 255, 0.85);
+    border-color: rgba(11, 20, 38, 0.09);
 }
 
 .kpi-value {
@@ -616,7 +616,7 @@
 }
 
 [data-theme="dark"] .kpi-label {
-    color: #cbd5e1;
+    color: #DCEBFA;
 }
 
 /* Visual Cover Figure */
@@ -656,7 +656,7 @@
     -webkit-overflow-scrolling: touch;
     gap: clamp(3px, 0.65vw, 10px);
     padding-block: 32px 0;
-    background-color: rgba(21, 25, 34, 0.92);
+    background-color: rgba(11, 20, 38, 0.92);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-block-end: 1px solid var(--border-color);
@@ -669,7 +669,7 @@
 }
 
 [data-theme="light"] .insight-toc {
-    background-color: rgba(252, 251, 245, 0.92);
+    background-color: rgba(240, 247, 255, 0.92);
 }
 
 .insight-toc.is-stuck {
@@ -770,7 +770,7 @@
 }
 
 [data-theme="dark"] .insight-prose {
-    color: #cbd5e1;
+    color: #DCEBFA;
 }
 
 /* Pain Points & Impact Lists */
@@ -795,7 +795,7 @@
 
 [data-theme="dark"] .insight-bullet-grid li,
 [data-theme="dark"] .impact-list li {
-    color: #cbd5e1;
+    color: #DCEBFA;
 }
 
 .insight-bullet-grid li::before,
@@ -839,15 +839,15 @@
     padding: 18px;
     border-radius: 14px;
     border: 1px solid var(--border-color);
-    background-color: rgba(255, 255, 255, 0.02);
+    background-color: rgba(125, 211, 252, 0.03);
     display: flex;
     flex-direction: column;
     gap: 6px;
 }
 
 [data-theme="light"] .finding-card {
-    background-color: rgba(255, 255, 255, 0.65);
-    border-color: rgba(0, 0, 0, 0.08);
+    background-color: rgba(255, 255, 255, 0.85);
+    border-color: rgba(11, 20, 38, 0.09);
 }
 
 .finding-card h3 {
@@ -868,7 +868,7 @@
 }
 
 [data-theme="dark"] .finding-card p {
-    color: #cbd5e1;
+    color: #DCEBFA;
 }
 
 /* Friction -> Decision Matrix */
@@ -885,12 +885,12 @@
     padding: 18px 20px;
     border-radius: 14px;
     border: 1px solid var(--border-color);
-    background-color: rgba(255, 255, 255, 0.02);
+    background-color: rgba(125, 211, 252, 0.03);
 }
 
 [data-theme="light"] .decision-row {
-    background-color: rgba(255, 255, 255, 0.65);
-    border-color: rgba(0, 0, 0, 0.08);
+    background-color: rgba(255, 255, 255, 0.85);
+    border-color: rgba(11, 20, 38, 0.09);
 }
 
 .decision-problem,
@@ -906,11 +906,11 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--text-secondary);
+    color: var(--semantic-context);
 }
 
 .decision-tag.accent {
-    color: var(--accent-color);
+    color: var(--semantic-action);
 }
 
 .decision-problem p,
@@ -922,7 +922,7 @@
 }
 
 [data-theme="dark"] .decision-action p {
-    color: #e2e8f0;
+    color: #F0F7FF;
 }
 
 /* Solution Architecture Pillars */
@@ -936,15 +936,15 @@
     padding: 20px;
     border-radius: 14px;
     border: 1px solid var(--border-color);
-    background-color: rgba(255, 255, 255, 0.02);
+    background-color: rgba(125, 211, 252, 0.03);
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
 
 [data-theme="light"] .pillar-item {
-    background-color: rgba(255, 255, 255, 0.65);
-    border-color: rgba(0, 0, 0, 0.08);
+    background-color: rgba(255, 255, 255, 0.85);
+    border-color: rgba(11, 20, 38, 0.09);
 }
 
 .pillar-item h3 {
@@ -963,7 +963,7 @@
 }
 
 [data-theme="dark"] .pillar-item p {
-    color: #cbd5e1;
+    color: #DCEBFA;
 }
 
 /* Bottom Sequential Case Study Pager */
@@ -983,14 +983,14 @@
     min-block-size: 44px;
     border-radius: 14px;
     border: 1px solid var(--border-color);
-    background-color: rgba(255, 255, 255, 0.02);
+    background-color: rgba(125, 211, 252, 0.03);
     text-decoration: none;
     transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
 }
 
 [data-theme="light"] .pager-card {
-    background-color: rgba(255, 255, 255, 0.65);
-    border-color: rgba(0, 0, 0, 0.08);
+    background-color: rgba(255, 255, 255, 0.85);
+    border-color: rgba(11, 20, 38, 0.09);
 }
 
 .pager-card.pager-next {

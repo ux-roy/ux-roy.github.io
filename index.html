@@ -30,7 +30,7 @@
     <!-- PWA & Mobile Web App                                                  -->
     <!-- --------------------------------------------------------------------- -->
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#151922">
+    <meta name="theme-color" content="#0B1426">
     <meta name="apple-mobile-web-app-title" content="SKR">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -43,7 +43,7 @@
             const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
             if (colorSchemeMeta) colorSchemeMeta.content = isDark ? 'dark' : 'light';
             const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-            if (themeColorMeta) themeColorMeta.content = isDark ? '#151922' : '#fcfbf5';
+            if (themeColorMeta) themeColorMeta.content = isDark ? '#0B1426' : '#F0F7FF';
             const statusBarMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
             if (statusBarMeta) statusBarMeta.content = isDark ? 'black-translucent' : 'default';
             const isMotionHidden = localStorage.getItem('pop_motion_initialized') === 'v3' &&
@@ -116,7 +116,7 @@
     <!-- --------------------------------------------------------------------- -->
     <!-- Site Stylesheet                                                       -->
     <!-- --------------------------------------------------------------------- -->
-    <link rel="stylesheet" href="assets/style/style.css?v=72">
+    <link rel="stylesheet" href="assets/style/style.css?v=73">
 
     <!-- --------------------------------------------------------------------- -->
     <!-- Analytics & Tracking (Google Tag)                                     -->
@@ -155,7 +155,7 @@
     <!-- --------------------------------------------------------------------- -->
     <!-- Local System Scripts (Deferred)                                       -->
     <!-- --------------------------------------------------------------------- -->
-    <script src="assets/script/script.js?v=52" defer></script>
+    <script src="assets/script/script.js?v=53" defer></script>
 </head>
 
 <body>
@@ -176,14 +176,14 @@
                     class="site-logo">
                     <path
                         d="M126.483 19.846H98.758V54L67 28.7184L94.3086 3H124.342C135.639 3 144 8.19529 144 18.985C144 31.5296 134.956 34.5483 125.974 34.5483H114.164C114.164 34.5483 144 31.5 144 54"
-                        stroke="#E2723A" stroke-width="6" stroke-miterlimit="1.5" stroke-linecap="round"
+                        stroke="var(--accent-color, #FF6B6B)" stroke-width="6" stroke-miterlimit="1.5" stroke-linecap="round"
                         stroke-linejoin="round" pathLength="1" />
                     <path d="M29 36L21.5655 36.2619C9.5 36.2619 3 29.0378 3 19.5C3 10.502 8.5 3.50195 21.5655 3H57V54"
-                        stroke="#E2723A" stroke-width="6" stroke-miterlimit="1.5" stroke-linecap="round"
+                        stroke="var(--accent-color, #FF6B6B)" stroke-width="6" stroke-miterlimit="1.5" stroke-linecap="round"
                         stroke-linejoin="round" pathLength="1" />
                     <path
                         d="M3 54.002H10H29.5C38.6127 54.002 46 46.6147 46 37.502C46 28.3893 38.6127 21.002 29.5 21.002H20"
-                        stroke="#E2723A" stroke-width="6" stroke-miterlimit="1.5" stroke-linecap="round"
+                        stroke="var(--accent-color, #FF6B6B)" stroke-width="6" stroke-miterlimit="1.5" stroke-linecap="round"
                         stroke-linejoin="round" pathLength="1" />
                 </svg>
             </a>
@@ -1516,12 +1516,12 @@
                                 aria-label="1. Friction Framing">
                                 <title>1. Friction Framing</title>
                                 <circle cx="103.01" cy="111" r="25" class="process-pulse-ring" fill="none"
-                                    stroke="var(--accent-color, #E2723A)" stroke-width="2" />
+                                    stroke="var(--accent-color, #FF6B6B)" stroke-width="2" />
                                 <circle cx="103.01" cy="111" r="25" class="process-circle"
-                                    fill="var(--accent-color, #E2723A)" stroke="var(--bg-color, #151922)"
+                                    fill="var(--accent-color, #FF6B6B)" stroke="var(--bg-color, #0B1426)"
                                     stroke-width="3" />
                                 <text x="103.01" y="111" text-anchor="middle" dominant-baseline="central"
-                                    font-family="'Poppins', sans-serif" font-size="24" font-weight="700" fill="#ffffff"
+                                    font-family="'Poppins', sans-serif" font-size="24" font-weight="700" fill="var(--accent-contrast, #0B1426)"
                                     class="process-number">1</text>
                             </g>
 
@@ -1530,12 +1530,12 @@
                                 aria-label="2. Product Thinking">
                                 <title>2. Product Thinking</title>
                                 <circle cx="553.01" cy="111" r="25" class="process-pulse-ring" fill="none"
-                                    stroke="var(--accent-color, #E2723A)" stroke-width="2" />
+                                    stroke="var(--accent-color, #FF6B6B)" stroke-width="2" />
                                 <circle cx="553.01" cy="111" r="25" class="process-circle"
-                                    fill="var(--accent-color, #E2723A)" stroke="var(--bg-color, #151922)"
+                                    fill="var(--accent-color, #FF6B6B)" stroke="var(--bg-color, #0B1426)"
                                     stroke-width="3" />
                                 <text x="553.01" y="111" text-anchor="middle" dominant-baseline="central"
-                                    font-family="'Poppins', sans-serif" font-size="24" font-weight="700" fill="#ffffff"
+                                    font-family="'Poppins', sans-serif" font-size="24" font-weight="700" fill="var(--accent-contrast, #0B1426)"
                                     class="process-number">2</text>
                             </g>
 
@@ -1544,12 +1544,12 @@
                                 aria-label="3. Solution Shaping">
                                 <title>3. Solution Shaping</title>
                                 <circle cx="1003.01" cy="111" r="25" class="process-pulse-ring" fill="none"
-                                    stroke="var(--accent-color, #E2723A)" stroke-width="2" />
+                                    stroke="var(--accent-color, #FF6B6B)" stroke-width="2" />
                                 <circle cx="1003.01" cy="111" r="25" class="process-circle"
-                                    fill="var(--accent-color, #E2723A)" stroke="var(--bg-color, #151922)"
+                                    fill="var(--accent-color, #FF6B6B)" stroke="var(--bg-color, #0B1426)"
                                     stroke-width="3" />
                                 <text x="1003.01" y="111" text-anchor="middle" dominant-baseline="central"
-                                    font-family="'Poppins', sans-serif" font-size="24" font-weight="700" fill="#ffffff"
+                                    font-family="'Poppins', sans-serif" font-size="24" font-weight="700" fill="var(--accent-contrast, #0B1426)"
                                     class="process-number">3</text>
                             </g>
 
@@ -1558,12 +1558,12 @@
                                 aria-label="4. Iterative Testing">
                                 <title>4. Iterative Testing</title>
                                 <circle cx="1453.01" cy="111" r="25" class="process-pulse-ring" fill="none"
-                                    stroke="var(--accent-color, #E2723A)" stroke-width="2" />
+                                    stroke="var(--accent-color, #FF6B6B)" stroke-width="2" />
                                 <circle cx="1453.01" cy="111" r="25" class="process-circle"
-                                    fill="var(--accent-color, #E2723A)" stroke="var(--bg-color, #151922)"
+                                    fill="var(--accent-color, #FF6B6B)" stroke="var(--bg-color, #0B1426)"
                                     stroke-width="3" />
                                 <text x="1453.01" y="111" text-anchor="middle" dominant-baseline="central"
-                                    font-family="'Poppins', sans-serif" font-size="24" font-weight="700" fill="#ffffff"
+                                    font-family="'Poppins', sans-serif" font-size="24" font-weight="700" fill="var(--accent-contrast, #0B1426)"
                                     class="process-number">4</text>
                             </g>
 
@@ -1572,7 +1572,7 @@
                                 aria-label="5. Outcome Driving">
                                 <title>5. Outcome Driving</title>
                                 <circle cx="1903.01" cy="111" r="25" class="process-pulse-ring" fill="none"
-                                    stroke="var(--accent-color, #E2723A)" stroke-width="2" />
+                                    stroke="var(--accent-color, #FF6B6B)" stroke-width="2" />
                                 <path d="M1929.05 89.15 A34 34 0 0 1 1929.05 132.85"
                                     class="process-forward-ripple process-forward-ripple-1" />
                                 <path d="M1937.48 82.07 A45 45 0 0 1 1937.48 139.93"
@@ -1582,10 +1582,10 @@
                                 <path d="M1954.33 67.93 A67 67 0 0 1 1954.33 154.07"
                                     class="process-forward-ripple process-forward-ripple-4" />
                                 <circle cx="1903.01" cy="111" r="25" class="process-circle"
-                                    fill="var(--accent-color, #E2723A)" stroke="var(--bg-color, #151922)"
+                                    fill="var(--accent-color, #FF6B6B)" stroke="var(--bg-color, #0B1426)"
                                     stroke-width="3" />
                                 <text x="1903.01" y="111" text-anchor="middle" dominant-baseline="central"
-                                    font-family="'Poppins', sans-serif" font-size="24" font-weight="700" fill="#ffffff"
+                                    font-family="'Poppins', sans-serif" font-size="24" font-weight="700" fill="var(--accent-contrast, #0B1426)"
                                     class="process-number">5</text>
                             </g>
                         </svg>
