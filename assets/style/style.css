@@ -931,7 +931,7 @@ h3 {
 .process-circle {
     transition: transform 0.5s ease, stroke 0.5s ease, stroke-width 0.5s ease, filter 0.5s ease;
     fill: var(--accent-color, #FF6B6B);
-    stroke: var(--bg-color, #0B1426);
+    stroke: #ffffff;
     stroke-width: 3px;
     filter: drop-shadow(0 2px 8px rgba(var(--accent-rgb, 255, 107, 107), 0.35));
 }
@@ -939,7 +939,7 @@ h3 {
 .process-number {
     user-select: none;
     pointer-events: none;
-    fill: var(--accent-contrast, #0B1426);
+    fill: #ffffff;
     font-weight: 700;
 }
 
@@ -952,7 +952,7 @@ h3 {
 .process-node:hover .process-circle,
 .process-node.hovered .process-circle,
 .process-node.active .process-circle {
-    stroke: var(--text-primary, #F0F7FF);
+    stroke: #ffffff;
     stroke-width: 2.5px;
     filter: drop-shadow(0 4px 14px rgba(var(--accent-rgb, 255, 107, 107), 0.65));
 }
@@ -960,7 +960,7 @@ h3 {
 .process-node:hover .process-number,
 .process-node.hovered .process-number,
 .process-node.active .process-number {
-    fill: var(--accent-contrast, #0B1426);
+    fill: #ffffff;
 }
 
 /* Auto-expanding animated pulse rings */
@@ -1250,7 +1250,7 @@ h3 {
 .process-stage-track:has(.process-hotspot[data-step="3"]:hover) .process-node[data-step="3"] .process-circle,
 .process-stage-track:has(.process-hotspot[data-step="4"]:hover) .process-node[data-step="4"] .process-circle,
 .process-stage-track:has(.process-hotspot[data-step="5"]:hover) .process-node[data-step="5"] .process-circle {
-    stroke: var(--text-primary, #F0F7FF);
+    stroke: #ffffff;
     stroke-width: 2.5px;
     filter: drop-shadow(0 4px 14px rgba(var(--accent-rgb, 255, 107, 107), 0.65));
 }
@@ -1260,7 +1260,7 @@ h3 {
 .process-stage-track:has(.process-hotspot[data-step="3"]:hover) .process-node[data-step="3"] .process-number,
 .process-stage-track:has(.process-hotspot[data-step="4"]:hover) .process-node[data-step="4"] .process-number,
 .process-stage-track:has(.process-hotspot[data-step="5"]:hover) .process-node[data-step="5"] .process-number {
-    fill: var(--accent-contrast, #0B1426);
+    fill: #ffffff;
 }
 
 /* Active / Press tactile feedback for Number Circles */
