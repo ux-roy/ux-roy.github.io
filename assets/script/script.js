@@ -475,7 +475,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Update Theme Toggle Icon and Accessible Labels
         if (themeToggle) {
-            const labelText = isDark ? 'Light Mode' : 'Dark Mode';
+            const labelText = isDark ? 'Turn on Light' : 'Shift to Dark';
             themeToggle.setAttribute('aria-label', labelText);
             themeToggle.setAttribute('title', labelText);
             const textSpan = themeToggle.querySelector('.menu-item-text');
@@ -1061,11 +1061,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isHidden) {
             document.documentElement.classList.add('motion-hidden');
             if (animationToggle) {
-                animationToggle.setAttribute('aria-label', 'Pop Motion');
-                animationToggle.setAttribute('title', 'Pop Motion');
+                animationToggle.setAttribute('aria-label', 'Make It Pop');
+                animationToggle.setAttribute('title', 'Make It Pop');
                 const textSpan = animationToggle.querySelector('.menu-item-text');
                 const iconSpan = animationToggle.querySelector('.menu-item-icon');
-                if (textSpan) textSpan.textContent = 'Pop Motion';
+                if (textSpan) textSpan.textContent = 'Make It Pop';
                 if (iconSpan) {
                     iconSpan.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon" aria-hidden="true"><path d="m12.342 9.316 1.764-3.527"></path><path d="m12.59 14.545 2.35 3.759"></path><path d="m13.982 12.332 4.03.447"></path><path d="M5.414 17.586 8.88 14.12"></path><path d="M9.025 9.742 5.317 5.505"></path><circle cx="11" cy="12" r="3"></circle><circle cx="15" cy="4" r="2"></circle><circle cx="16" cy="20" r="2"></circle><circle cx="20" cy="13" r="2"></circle><circle cx="4" cy="19" r="2"></circle><circle cx="4" cy="4" r="2"></circle></svg>`;
                 }
@@ -1088,11 +1088,11 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             document.documentElement.classList.remove('motion-hidden');
             if (animationToggle) {
-                animationToggle.setAttribute('aria-label', 'Zen Motion');
-                animationToggle.setAttribute('title', 'Zen Motion');
+                animationToggle.setAttribute('aria-label', 'Keep It Zen');
+                animationToggle.setAttribute('title', 'Keep It Zen');
                 const textSpan = animationToggle.querySelector('.menu-item-text');
                 const iconSpan = animationToggle.querySelector('.menu-item-icon');
-                if (textSpan) textSpan.textContent = 'Zen Motion';
+                if (textSpan) textSpan.textContent = 'Keep It Zen';
                 if (iconSpan) {
                     iconSpan.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon" aria-hidden="true"><path d="M18 12.5V10a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1.4"></path><path d="M14 11V9a2 2 0 1 0-4 0v2"></path><path d="M10 10.5V5a2 2 0 1 0-4 0v9"></path><path d="m7 15-1.76-1.76a2 2 0 0 0-2.83 2.82l3.6 3.6C7.5 21.14 9.2 22 12 22h2a8 8 0 0 0 8-8V7a2 2 0 1 0-4 0v5"></path></svg>`;
                 }
@@ -1646,6 +1646,322 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const lerp = (start, end, amt) => (1 - amt) * start + amt * end;
 
+        // Pop Mode Cursor Effects Controller (disabled in Zen mode & reduced motion)
+        const reducedMotionMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+        const isPopCursorActive = () => (
+            !document.documentElement.classList.contains('motion-hidden') &&
+            !(reducedMotionMq && reducedMotionMq.matches)
+        );
+
+        const fxCanvas = document.createElement('canvas');
+        fxCanvas.id = 'custom-cursor-fx';
+        fxCanvas.setAttribute('aria-hidden', 'true');
+        if (cursorRing.parentNode) {
+            cursorRing.parentNode.insertBefore(fxCanvas, cursorRing);
+        } else {
+            document.body.appendChild(fxCanvas);
+        }
+        const fxCtx = fxCanvas.getContext('2d', { alpha: true });
+
+        let fxWidth = 0;
+        let fxHeight = 0;
+        let fxDpr = 1;
+        const resizeFxCanvas = () => {
+            if (!fxCtx) return;
+            fxWidth = window.innerWidth;
+            fxHeight = window.innerHeight;
+            fxDpr = Math.min(window.devicePixelRatio || 1, 2);
+            fxCanvas.width = Math.round(fxWidth * fxDpr);
+            fxCanvas.height = Math.round(fxHeight * fxDpr);
+            fxCtx.setTransform(fxDpr, 0, 0, fxDpr, 0, 0);
+        };
+        resizeFxCanvas();
+        window.addEventListener('resize', resizeFxCanvas, { passive: true });
+
+        let fxColors = {
+            cursorRGB: '255, 107, 107',
+            iceRGB: '125, 211, 252',
+            isDark: true
+        };
+        const syncFxColors = () => {
+            const attr = document.documentElement.getAttribute('data-theme');
+            const isDark = attr !== 'light';
+            const styles = getComputedStyle(document.documentElement);
+            fxColors = {
+                cursorRGB: styles.getPropertyValue('--cursor-rgb').trim() || (isDark ? '255, 107, 107' : '206, 59, 51'),
+                iceRGB: styles.getPropertyValue('--ice-rgb').trim() || (isDark ? '125, 211, 252' : '3, 105, 161'),
+                isDark
+            };
+        };
+        syncFxColors();
+
+        const TRAIL_LIFESPAN = 220;
+        const MAX_TRAIL_POINTS = 16;
+        const MAX_SPARKS = 96;
+        const MAX_RIPPLES = 12;
+        const trailPoints = [];
+        const clickRipples = [];
+        const sparks = [];
+        let auraAlpha = 0;
+        let lastSparkX = -100;
+        let lastSparkY = -100;
+        let lastMoveTime = 0;
+        let isFxLoopRunning = false;
+
+        const clearFxState = () => {
+            trailPoints.length = 0;
+            clickRipples.length = 0;
+            sparks.length = 0;
+            auraAlpha = 0;
+            lastSparkX = -100;
+            lastSparkY = -100;
+            lastMoveTime = 0;
+            isFxLoopRunning = false;
+            if (cursorRing.style.transform) {
+                cursorRing.style.transform = '';
+            }
+            if (fxCtx) {
+                fxCtx.clearRect(0, 0, fxWidth, fxHeight);
+            }
+        };
+
+        const pushSpark = (spark) => {
+            if (sparks.length >= MAX_SPARKS) {
+                sparks.shift();
+            }
+            sparks.push(spark);
+        };
+
+        const spawnMoveSparks = (x, y, dx, dy, now) => {
+            const dist = Math.hypot(dx, dy);
+            const count = dist > 28 ? 3 : 2;
+            const baseAngle = Math.atan2(dy, dx) + Math.PI;
+            for (let i = 0; i < count; i++) {
+                const spread = (Math.random() - 0.5) * 1.6;
+                const speed = 0.4 + Math.random() * 1.05;
+                const isCoralSpark = i === 0 || Math.random() < 0.65;
+                const useIce = !isCoralSpark && Math.random() < 0.35;
+                pushSpark({
+                    x: x + (Math.random() - 0.5) * 8,
+                    y: y + (Math.random() - 0.5) * 8,
+                    vx: Math.cos(baseAngle + spread) * speed,
+                    vy: Math.sin(baseAngle + spread) * speed,
+                    size: isCoralSpark ? (1.9 + Math.random() * 1.7) : (1.2 + Math.random() * 1.1),
+                    startTime: now,
+                    duration: isCoralSpark ? (440 + Math.random() * 200) : (340 + Math.random() * 160),
+                    colorRGB: useIce ? fxColors.iceRGB : fxColors.cursorRGB,
+                    hasGlow: isCoralSpark
+                });
+            }
+        };
+
+        const spawnClickBurst = (x, y, isOverInteractive) => {
+            if (!fxCtx || !isPopCursorActive()) return;
+            const now = performance.now();
+
+            const pushRipple = (ripple) => {
+                if (clickRipples.length >= MAX_RIPPLES) {
+                    clickRipples.shift();
+                }
+                clickRipples.push(ripple);
+            };
+
+            pushRipple({
+                x,
+                y,
+                startTime: now,
+                duration: isOverInteractive ? 420 : 480,
+                maxRadius: isOverInteractive ? 26 : 38,
+                colorRGB: fxColors.cursorRGB,
+                lineWidth: 1.6
+            });
+
+            pushRipple({
+                x,
+                y,
+                startTime: now + 65,
+                duration: isOverInteractive ? 480 : 560,
+                maxRadius: isOverInteractive ? 34 : 50,
+                colorRGB: fxColors.iceRGB,
+                lineWidth: 1.25
+            });
+
+            const sparkCount = isOverInteractive ? 8 : 11;
+            for (let i = 0; i < sparkCount; i++) {
+                const angle = (Math.PI * 2 * i) / sparkCount + (Math.random() - 0.5) * 0.42;
+                const speed = (isOverInteractive ? 1.45 : 2.05) + Math.random() * 1.9;
+                const isCoralSpark = i % 3 !== 2;
+                const useIce = !isCoralSpark;
+                pushSpark({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    size: isCoralSpark ? (2.2 + Math.random() * 1.8) : (1.3 + Math.random() * 1.1),
+                    startTime: now,
+                    duration: isCoralSpark ? (480 + Math.random() * 180) : (400 + Math.random() * 140),
+                    colorRGB: useIce ? fxColors.iceRGB : fxColors.cursorRGB,
+                    hasGlow: isCoralSpark
+                });
+            }
+
+            startFxLoop();
+        };
+
+        const startFxLoop = () => {
+            if (!fxCtx || isFxLoopRunning || !isPopCursorActive()) return;
+            isFxLoopRunning = true;
+            requestAnimationFrame(renderFx);
+        };
+
+        const renderFx = (now) => {
+            if (!fxCtx || !isPopCursorActive()) {
+                clearFxState();
+                return;
+            }
+
+            fxCtx.clearRect(0, 0, fxWidth, fxHeight);
+
+            while (trailPoints.length > 0 && now - trailPoints[0].time > TRAIL_LIFESPAN) {
+                trailPoints.shift();
+            }
+
+            const isHovering = document.body.classList.contains('cursor-hover');
+            const isRecentlyMoving = now - lastMoveTime < 750;
+            const targetAura = (isCursorActive && !isHovering && isRecentlyMoving && ringX > -50) ? 1 : 0;
+            auraAlpha += (targetAura - auraAlpha) * (targetAura > auraAlpha ? 0.14 : 0.08);
+
+            // Subtle Coral-to-Ice Ambient Aura around cursor ring
+            if (auraAlpha > 0.008 && ringX > -50) {
+                const auraRadius = 38;
+                const grad = fxCtx.createRadialGradient(ringX, ringY, 2, ringX, ringY, auraRadius);
+                const peakAlpha = (fxColors.isDark ? 0.11 : 0.085) * auraAlpha;
+                const midAlpha = (fxColors.isDark ? 0.045 : 0.035) * auraAlpha;
+                grad.addColorStop(0, `rgba(${fxColors.cursorRGB}, ${peakAlpha})`);
+                grad.addColorStop(0.55, `rgba(${fxColors.iceRGB}, ${midAlpha})`);
+                grad.addColorStop(1, `rgba(${fxColors.iceRGB}, 0)`);
+                fxCtx.fillStyle = grad;
+                fxCtx.beginPath();
+                fxCtx.arc(ringX, ringY, auraRadius, 0, Math.PI * 2);
+                fxCtx.fill();
+            }
+
+            // Silky Tapered Kinetic Trail Ribbon
+            if (trailPoints.length > 1) {
+                fxCtx.lineCap = 'round';
+                fxCtx.lineJoin = 'round';
+                const maxTrailAlpha = fxColors.isDark ? 0.28 : 0.21;
+                for (let i = 1; i < trailPoints.length; i++) {
+                    const p0 = trailPoints[i - 1];
+                    const p1 = trailPoints[i];
+                    const ageRatio = 1 - (now - p1.time) / TRAIL_LIFESPAN;
+                    if (ageRatio <= 0) continue;
+                    const progress = i / (trailPoints.length - 1);
+                    const segAlpha = Math.max(0, ageRatio * progress * maxTrailAlpha);
+                    const colorRGB = progress > 0.42 ? fxColors.cursorRGB : fxColors.iceRGB;
+                    fxCtx.strokeStyle = `rgba(${colorRGB}, ${segAlpha.toFixed(3)})`;
+                    fxCtx.lineWidth = 0.6 + progress * 2.1;
+                    fxCtx.beginPath();
+                    fxCtx.moveTo(p0.x, p0.y);
+                    fxCtx.lineTo(p1.x, p1.y);
+                    fxCtx.stroke();
+                }
+            }
+
+            // Concentric Pulse Ripples on Click
+            for (let i = clickRipples.length - 1; i >= 0; i--) {
+                const r = clickRipples[i];
+                const elapsed = now - r.startTime;
+                if (elapsed < 0) continue;
+                const p = elapsed / r.duration;
+                if (p >= 1) {
+                    clickRipples.splice(i, 1);
+                    continue;
+                }
+                const ease = 1 - Math.pow(1 - p, 3);
+                const radius = 5 + (r.maxRadius - 5) * ease;
+                const alpha = Math.pow(1 - p, 2) * (fxColors.isDark ? 0.6 : 0.48);
+                fxCtx.strokeStyle = `rgba(${r.colorRGB}, ${alpha.toFixed(3)})`;
+                fxCtx.lineWidth = Math.max(0.5, r.lineWidth * (1 - p * 0.55));
+                fxCtx.beginPath();
+                fxCtx.arc(r.x, r.y, radius, 0, Math.PI * 2);
+                fxCtx.stroke();
+            }
+
+            // Micro-Sparks & Coral Circles
+            for (let i = sparks.length - 1; i >= 0; i--) {
+                const s = sparks[i];
+                const elapsed = now - s.startTime;
+                const p = elapsed / s.duration;
+                if (p >= 1) {
+                    sparks.splice(i, 1);
+                    continue;
+                }
+                s.x += s.vx;
+                s.y += s.vy;
+                s.vx *= 0.92;
+                s.vy *= 0.92;
+
+                const baseAlpha = s.hasGlow ? (fxColors.isDark ? 0.92 : 0.82) : (fxColors.isDark ? 0.8 : 0.68);
+                const alpha = Math.pow(1 - p, 1.55) * baseAlpha;
+                const currentSize = s.size * (1 - p * 0.42);
+                if (s.hasGlow) {
+                    fxCtx.fillStyle = `rgba(${s.colorRGB}, ${(alpha * 0.24).toFixed(3)})`;
+                    fxCtx.beginPath();
+                    fxCtx.arc(s.x, s.y, currentSize * 1.7, 0, Math.PI * 2);
+                    fxCtx.fill();
+                }
+                fxCtx.fillStyle = `rgba(${s.colorRGB}, ${alpha.toFixed(3)})`;
+                fxCtx.beginPath();
+                fxCtx.arc(s.x, s.y, currentSize, 0, Math.PI * 2);
+                fxCtx.fill();
+            }
+
+            const hasActiveFx =
+                trailPoints.length > 0 ||
+                clickRipples.length > 0 ||
+                sparks.length > 0 ||
+                targetAura > 0 ||
+                auraAlpha > 0.015;
+
+            if (!hasActiveFx) {
+                isFxLoopRunning = false;
+                fxCtx.clearRect(0, 0, fxWidth, fxHeight);
+                return;
+            }
+
+            requestAnimationFrame(renderFx);
+        };
+
+        const fxObserver = new MutationObserver((mutations) => {
+            for (const mutation of mutations) {
+                if (mutation.attributeName === 'data-theme') {
+                    syncFxColors();
+                } else if (mutation.attributeName === 'class') {
+                    if (!isPopCursorActive()) {
+                        clearFxState();
+                    } else if (isCursorActive) {
+                        syncFxColors();
+                        startFxLoop();
+                    }
+                }
+            }
+        });
+        fxObserver.observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ['data-theme', 'class']
+        });
+
+        if (reducedMotionMq && typeof reducedMotionMq.addEventListener === 'function') {
+            reducedMotionMq.addEventListener('change', () => {
+                if (!isPopCursorActive()) {
+                    clearFxState();
+                } else if (isCursorActive) {
+                    startFxLoop();
+                }
+            });
+        }
+
         const startRenderLoop = () => {
             if (!isLoopRunning) {
                 isLoopRunning = true;
@@ -1657,6 +1973,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const interactiveSelector = 'a, button, input, textarea, select, [role="button"], .process-hotspot, .process-node, .logo-trigger, .logo-link, .hamburger-menu, .menu-item, .panel-link, .mobile-nav-btn, .btn-outline, .open-project-modal, .more-details-btn, .return-back-btn, .nav-btn, .contact-value, .social-icon-btn, .pwa-install, .back-to-top, .tab-btn, .filter-chip, .btn, .nav-link, .close-modal, .safari-install-close, .pwa-install-close, .pwa-btn-dismiss, .pwa-btn-install';
 
         const handlePointerMove = (e) => {
+            if (e.pointerType === 'touch') return;
             mouseX = e.clientX;
             mouseY = e.clientY;
 
@@ -1668,6 +1985,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     ringY = mouseY;
                     dotX = mouseX;
                     dotY = mouseY;
+                    lastSparkX = mouseX;
+                    lastSparkY = mouseY;
                 }
             }
 
@@ -1685,6 +2004,29 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
+            if (isPopCursorActive()) {
+                const now = performance.now();
+                lastMoveTime = now;
+                if (!isHoveringInteractive) {
+                    const lastPt = trailPoints[trailPoints.length - 1];
+                    if (!lastPt || Math.hypot(mouseX - lastPt.x, mouseY - lastPt.y) >= 2) {
+                        trailPoints.push({ x: mouseX, y: mouseY, time: now });
+                        if (trailPoints.length > MAX_TRAIL_POINTS) {
+                            trailPoints.shift();
+                        }
+                    }
+
+                    const sparkDx = mouseX - lastSparkX;
+                    const sparkDy = mouseY - lastSparkY;
+                    if (Math.hypot(sparkDx, sparkDy) >= 11) {
+                        spawnMoveSparks(mouseX, mouseY, sparkDx, sparkDy, now);
+                        lastSparkX = mouseX;
+                        lastSparkY = mouseY;
+                    }
+                }
+                startFxLoop();
+            }
+
             startRenderLoop();
         };
 
@@ -1694,6 +2036,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.body.classList.add('cursor-active');
             }
             startRenderLoop();
+            if (isPopCursorActive()) {
+                startFxLoop();
+            }
         };
 
         const deactivateCursor = (e) => {
@@ -1701,6 +2046,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 isCursorActive = false;
                 document.body.classList.remove('cursor-active');
                 document.body.classList.remove('cursor-hover');
+                trailPoints.length = 0;
             }
         };
 
@@ -1724,6 +2070,7 @@ document.addEventListener('DOMContentLoaded', () => {
             isCursorActive = false;
             document.body.classList.remove('cursor-active');
             document.body.classList.remove('cursor-hover');
+            clearFxState();
         });
 
         document.addEventListener('visibilitychange', () => {
@@ -1733,6 +2080,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 isCursorActive = false;
                 document.body.classList.remove('cursor-active');
                 document.body.classList.remove('cursor-hover');
+                clearFxState();
             }
         });
 
@@ -1755,13 +2103,24 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }, { passive: true });
 
-        window.addEventListener('mousedown', () => {
-            document.body.classList.add('cursor-click');
-        });
-
-        window.addEventListener('mouseup', () => {
-            document.body.classList.remove('cursor-click');
-        });
+        if (window.PointerEvent) {
+            window.addEventListener('pointerdown', (e) => {
+                if (e.pointerType === 'touch') return;
+                document.body.classList.add('cursor-click');
+                spawnClickBurst(e.clientX, e.clientY, document.body.classList.contains('cursor-hover'));
+            }, { passive: true });
+            window.addEventListener('pointerup', () => {
+                document.body.classList.remove('cursor-click');
+            }, { passive: true });
+        } else {
+            window.addEventListener('mousedown', (e) => {
+                document.body.classList.add('cursor-click');
+                spawnClickBurst(e.clientX, e.clientY, document.body.classList.contains('cursor-hover'));
+            });
+            window.addEventListener('mouseup', () => {
+                document.body.classList.remove('cursor-click');
+            });
+        }
 
         document.body.addEventListener('mouseover', (e) => {
             if (e.target && e.target.closest && e.target.closest(interactiveSelector)) {
@@ -1782,6 +2141,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const renderCursor = () => {
             if (!isCursorActive) {
                 isLoopRunning = false;
+                if (cursorRing.style.transform) {
+                    cursorRing.style.transform = '';
+                }
                 return;
             }
 
@@ -1796,6 +2158,25 @@ document.addEventListener('DOMContentLoaded', () => {
             ringY = lerp(ringY, mouseY, 0.15);
             cursorRing.style.left = `${ringX}px`;
             cursorRing.style.top = `${ringY}px`;
+
+            // Velocity-reactive elastic stretch in Pop mode
+            const vx = mouseX - ringX;
+            const vy = mouseY - ringY;
+            const speed = Math.hypot(vx, vy);
+            if (
+                isPopCursorActive() &&
+                !document.body.classList.contains('cursor-click') &&
+                !document.body.classList.contains('cursor-hover') &&
+                speed > 1.2
+            ) {
+                const angle = Math.atan2(vy, vx);
+                const stretch = Math.min(speed * 0.011, 0.34);
+                const sx = (1 + stretch).toFixed(3);
+                const sy = (1 - stretch * 0.42).toFixed(3);
+                cursorRing.style.transform = `translate(-50%, -50%) rotate(${angle.toFixed(3)}rad) scale(${sx}, ${sy})`;
+            } else if (cursorRing.style.transform) {
+                cursorRing.style.transform = '';
+            }
 
             // Check if cursor has fully settled
             const isIdle =
@@ -1814,6 +2195,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 cursorDot.style.top = `${dotY}px`;
                 cursorRing.style.left = `${ringX}px`;
                 cursorRing.style.top = `${ringY}px`;
+                if (cursorRing.style.transform) {
+                    cursorRing.style.transform = '';
+                }
                 isLoopRunning = false;
                 return;
             }
