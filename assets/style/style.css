@@ -331,6 +331,10 @@ html.has-custom-cursor #project-video {
     .pwa-btn-install *,
     .carousel-controls button,
     .carousel-controls button *,
+    summary,
+    summary *,
+    .sidebar-group-trigger,
+    .sidebar-group-trigger *,
     .logo-link,
     .logo-link * {
         cursor: pointer !important;
@@ -593,10 +597,15 @@ html.has-custom-cursor #project-video {
     border: none;
     padding: 0;
     cursor: pointer;
-    outline: none;
+    border-radius: 8px;
     transition: opacity 0.3s ease;
     z-index: 1002;
     height: 48px;
+}
+
+.logo-link:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 4px;
 }
 
 .logo-link:hover {
@@ -701,18 +710,16 @@ html.has-custom-cursor #project-video {
     background: transparent;
     color: var(--accent-color);
     transform: translateX(4px);
-    outline: none;
+}
+
+.menu-item:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: -2px;
 }
 
 .menu-item:hover .menu-icon,
 .menu-item:focus-visible .menu-icon {
     stroke: var(--accent-color);
-}
-
-.menu-item:hover::before,
-.menu-item:focus-visible::before {
-    opacity: 1;
-    transform: translateY(-50%) scaleY(1);
 }
 
 .menu-item:active {
@@ -1874,7 +1881,6 @@ h3 {
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
-    flex-wrap: balance;
 }
 
 .project-banner-desc {
@@ -3173,7 +3179,6 @@ dialog.modal.open .modal-content {
     .mobile-nav-btn {
         background: transparent;
         border: none;
-        outline: none;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -3218,6 +3223,11 @@ dialog.modal.open .modal-content {
         white-space: nowrap;
         color: inherit;
         transition: color 0.25s ease, font-weight 0.25s ease;
+    }
+
+    .mobile-nav-btn:focus-visible {
+        outline: 2px solid var(--accent-color);
+        outline-offset: -2px;
     }
 
     /* Active and tap states */
@@ -4424,6 +4434,12 @@ html.motion-hidden .banner-return-label {
 }
 
 /* Scroll Lock Helper */
-body.nav-menu-open {
+body.nav-menu-open,
+body.modal-open {
     overflow: hidden !important;
+}
+
+:where(.hamburger-menu, .panel-link, .btn-outline, .nav-btn, .social-icon-btn, .back-to-top, .pwa-install, .close-modal, .pwa-btn-dismiss, .pwa-btn-install):focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 3px;
 }

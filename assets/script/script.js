@@ -40,6 +40,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let isScrollingToSection = false;
     let scrollTimeout = null;
+    let lastScrollY = window.scrollY;
+    const headerThreshold = 80;
+
+    const setActiveNavTarget = (targetId) => {
+        tabButtons.forEach(btn => {
+            const isMatch = btn.getAttribute('data-target') === targetId;
+            btn.classList.toggle('active', isMatch);
+            if (isMatch) {
+                btn.setAttribute('aria-current', 'true');
+            } else {
+                btn.removeAttribute('aria-current');
+            }
+        });
+    };
 
     // Helper to lock/unlock scroll and modal semantics on mobile based on navigation menu visibility
     const updateBodyScrollLock = () => {
@@ -64,6 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (mainContent) mainContent.inert = isMenuVisible;
         if (siteFooter) siteFooter.inert = isMenuVisible;
+        if (mobileNav) mobileNav.inert = isMenuVisible;
     };
 
     // Branding Logo click logic to toggle navigation panel
@@ -144,18 +159,39 @@ document.addEventListener('DOMContentLoaded', () => {
     // Hamburger Dropdown (Options Menu) Logic
     const hamburgerDropdown = document.getElementById('hamburger-dropdown');
 
+    const closeHamburgerDropdown = ({ restoreFocus = false } = {}) => {
+        if (!hamburgerDropdown || !hamburgerDropdown.classList.contains('active')) return;
+        hamburgerDropdown.classList.remove('active');
+        if (hamburgerMenu) {
+            hamburgerMenu.setAttribute('aria-expanded', 'false');
+            hamburgerMenu.setAttribute('aria-label', 'Open menu');
+            hamburgerMenu.classList.remove('open');
+            if (restoreFocus) hamburgerMenu.focus();
+        }
+
+        if (window.innerWidth <= 768 && sidePanel) {
+            const currentScrollY = window.scrollY;
+            if (currentScrollY <= headerThreshold || currentScrollY < lastScrollY) {
+                sidePanel.classList.remove('header-hidden');
+                updateBodyScrollLock();
+            }
+        }
+    };
+
     if (hamburgerMenu && hamburgerDropdown) {
+        const menuItems = Array.from(hamburgerDropdown.querySelectorAll('[role="menuitem"]'));
+
         hamburgerMenu.addEventListener('click', (e) => {
             e.stopPropagation();
-            hamburgerDropdown.classList.toggle('active');
-            const isExpanded = hamburgerDropdown.classList.contains('active');
-            hamburgerMenu.setAttribute('aria-expanded', isExpanded);
-            hamburgerMenu.setAttribute('aria-label', isExpanded ? 'Close menu' : 'Open menu');
-            hamburgerMenu.classList.toggle('open', isExpanded);
+            const willExpand = !hamburgerDropdown.classList.contains('active');
+            hamburgerDropdown.classList.toggle('active', willExpand);
+            hamburgerMenu.setAttribute('aria-expanded', String(willExpand));
+            hamburgerMenu.setAttribute('aria-label', willExpand ? 'Close menu' : 'Open menu');
+            hamburgerMenu.classList.toggle('open', willExpand);
 
             // Hide/Show navigation panel with the hamburger menu toggle on mobile
             if (window.innerWidth <= 768 && sidePanel) {
-                if (isExpanded) {
+                if (willExpand) {
                     sidePanel.classList.add('header-hidden');
                     updateBodyScrollLock();
                 } else {
@@ -168,23 +204,28 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
+        hamburgerDropdown.addEventListener('keydown', (e) => {
+            if (!hamburgerDropdown.classList.contains('active')) return;
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                closeHamburgerDropdown({ restoreFocus: true });
+                return;
+            }
+            if (menuItems.length > 0 && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+                e.preventDefault();
+                const currentIdx = menuItems.indexOf(document.activeElement);
+                const dir = e.key === 'ArrowDown' ? 1 : -1;
+                const nextIdx = currentIdx === -1
+                    ? (dir === 1 ? 0 : menuItems.length - 1)
+                    : (currentIdx + dir + menuItems.length) % menuItems.length;
+                menuItems[nextIdx].focus();
+            }
+        });
+
         // Close dropdown when clicking outside
         document.addEventListener('click', (e) => {
             if (!hamburgerDropdown.contains(e.target)) {
-                const wasActive = hamburgerDropdown.classList.contains('active');
-                hamburgerDropdown.classList.remove('active');
-                hamburgerMenu.setAttribute('aria-expanded', 'false');
-                hamburgerMenu.setAttribute('aria-label', 'Open menu');
-                hamburgerMenu.classList.remove('open');
-
-                // Restore navigation panel visibility if menu was closed
-                if (wasActive && window.innerWidth <= 768 && sidePanel) {
-                    const currentScrollY = window.scrollY;
-                    if (currentScrollY <= headerThreshold || currentScrollY < lastScrollY) {
-                        sidePanel.classList.remove('header-hidden');
-                        updateBodyScrollLock();
-                    }
-                }
+                closeHamburgerDropdown();
             }
         });
     }
@@ -201,13 +242,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (scrollTimeout) clearTimeout(scrollTimeout);
 
                 // Update active state immediately on all matching buttons
-                tabButtons.forEach(btn => {
-                    if (btn.getAttribute('data-target') === targetId) {
-                        btn.classList.add('active');
-                    } else {
-                        btn.classList.remove('active');
-                    }
-                });
+                setActiveNavTarget(targetId);
 
                 if (mobileHeader) {
                     mobileHeader.classList.remove('header-hidden');
@@ -261,13 +296,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const activeId = entry.target.getAttribute('id');
 
                 // Update active on all matching desktop & mobile buttons
-                tabButtons.forEach(btn => {
-                    if (btn.getAttribute('data-target') === activeId) {
-                        btn.classList.add('active');
-                    } else {
-                        btn.classList.remove('active');
-                    }
-                });
+                setActiveNavTarget(activeId);
             }
         });
     }, observerOptions);
@@ -287,11 +316,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const hashId = window.location.hash ? window.location.hash.slice(1) : '';
             const hashTarget = hashId ? document.getElementById(hashId) : null;
             if (hashTarget) {
-                tabButtons.forEach(btn => {
-                    btn.classList.toggle('active', btn.getAttribute('data-target') === hashId);
-                });
-                hashTarget.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            } else {
+                setActiveNavTarget(hashId);
+                if (hashId === 'contact') {
+                    const contactLayout = hashTarget.querySelector('.contact-layout') || hashTarget;
+                    contactLayout.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                    hashTarget.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            } else if (!document.body.classList.contains('details-page')) {
                 window.scrollTo({
                     top: 0,
                     behavior: 'smooth'
@@ -302,92 +334,81 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Header & Side Panel Visibility on Scroll (requestAnimationFrame optimized)
-    let lastScrollY = window.scrollY;
-    const headerThreshold = 80;
     let scrollTicking = false;
 
-    window.addEventListener('scroll', () => {
-        if (!scrollTicking) {
-            window.requestAnimationFrame(() => {
-                const currentScrollY = window.scrollY;
+    if (mobileHeader || sidePanel || mobileNav || hamburgerDropdown) {
+        window.addEventListener('scroll', () => {
+            if (!scrollTicking) {
+                window.requestAnimationFrame(() => {
+                    const currentScrollY = window.scrollY;
 
-                // Background logic - separate from visibility
-                if (currentScrollY > 10) { // Small threshold for background
-                    if (mobileHeader) mobileHeader.classList.add('header-floating');
-                } else {
-                    if (mobileHeader) mobileHeader.classList.remove('header-floating');
-                }
+                    // Background logic - separate from visibility
+                    if (currentScrollY > 10) { // Small threshold for background
+                        if (mobileHeader) mobileHeader.classList.add('header-floating');
+                    } else {
+                        if (mobileHeader) mobileHeader.classList.remove('header-floating');
+                    }
 
-                // Visibility toggle logic
-                if (isScrollingToSection) {
-                    if (mobileHeader) {
-                        mobileHeader.classList.remove('header-hidden');
-                    }
-                    if (sidePanel) {
-                        sidePanel.classList.remove('header-hidden');
-                    }
-                    if (mobileNav) {
-                        mobileNav.classList.remove('nav-hidden');
-                    }
-                } else if (currentScrollY > lastScrollY && currentScrollY > headerThreshold) {
-                    // Scrolling Down (Drag/Scroll Upward) - Hide
-                    if (mobileHeader) {
-                        mobileHeader.classList.add('header-hidden');
-                        mobileHeader.classList.remove('scrolling-up');
-                    }
-                    if (sidePanel) {
-                        sidePanel.classList.add('header-hidden');
-                    }
-                    if (mobileNav) {
-                        mobileNav.classList.add('nav-hidden');
-                    }
-                } else if (currentScrollY < lastScrollY) {
-                    // Scrolling Up (Drag/Scroll Downward) - Show
-                    if (mobileHeader) {
-                        mobileHeader.classList.remove('header-hidden');
-                        // Apply floating background style only when scrolled away from top
-                        if (currentScrollY > 20) {
-                            mobileHeader.classList.add('scrolling-up');
-                        } else {
-                            mobileHeader.classList.remove('scrolling-up');
+                    // Visibility toggle logic
+                    if (isScrollingToSection) {
+                        if (mobileHeader) {
+                            mobileHeader.classList.remove('header-hidden');
                         }
-                    }
-                    if (sidePanel) {
-                        sidePanel.classList.remove('header-hidden');
-                    }
-                    if (mobileNav) {
-                        mobileNav.classList.remove('nav-hidden');
-                    }
-                }
-
-                // Always reveal nav when near the top of the page
-                if (currentScrollY <= headerThreshold && mobileNav) {
-                    mobileNav.classList.remove('nav-hidden');
-                }
-
-                // Close options dropdown on scroll
-                if (hamburgerDropdown && hamburgerDropdown.classList.contains('active')) {
-                    hamburgerDropdown.classList.remove('active');
-                    if (hamburgerMenu) {
-                        hamburgerMenu.setAttribute('aria-expanded', 'false');
-                        hamburgerMenu.setAttribute('aria-label', 'Open menu');
-                        hamburgerMenu.classList.remove('open');
-                    }
-                    // Restore navigation panel visibility if we auto-closed it on scroll
-                    if (window.innerWidth <= 768 && sidePanel) {
-                        if (currentScrollY <= headerThreshold || currentScrollY < lastScrollY) {
+                        if (sidePanel) {
                             sidePanel.classList.remove('header-hidden');
                         }
+                        if (mobileNav) {
+                            mobileNav.classList.remove('nav-hidden');
+                        }
+                    } else if (currentScrollY > lastScrollY && currentScrollY > headerThreshold) {
+                        // Scrolling Down (Drag/Scroll Upward) - Hide
+                        if (mobileHeader) {
+                            mobileHeader.classList.add('header-hidden');
+                            mobileHeader.classList.remove('scrolling-up');
+                        }
+                        if (sidePanel) {
+                            sidePanel.classList.add('header-hidden');
+                        }
+                        if (mobileNav) {
+                            mobileNav.classList.add('nav-hidden');
+                        }
+                    } else if (currentScrollY < lastScrollY) {
+                        // Scrolling Up (Drag/Scroll Downward) - Show
+                        if (mobileHeader) {
+                            mobileHeader.classList.remove('header-hidden');
+                            // Apply floating background style only when scrolled away from top
+                            if (currentScrollY > 20) {
+                                mobileHeader.classList.add('scrolling-up');
+                            } else {
+                                mobileHeader.classList.remove('scrolling-up');
+                            }
+                        }
+                        if (sidePanel) {
+                            sidePanel.classList.remove('header-hidden');
+                        }
+                        if (mobileNav) {
+                            mobileNav.classList.remove('nav-hidden');
+                        }
                     }
-                }
 
-                updateBodyScrollLock();
-                lastScrollY = currentScrollY;
-                scrollTicking = false;
-            });
-            scrollTicking = true;
-        }
-    }, { passive: true });
+                    // Always reveal nav when near the top of the page
+                    if (currentScrollY <= headerThreshold && mobileNav) {
+                        mobileNav.classList.remove('nav-hidden');
+                    }
+
+                    // Close options dropdown on scroll
+                    if (hamburgerDropdown && hamburgerDropdown.classList.contains('active')) {
+                        closeHamburgerDropdown();
+                    }
+
+                    updateBodyScrollLock();
+                    lastScrollY = currentScrollY;
+                    scrollTicking = false;
+                });
+                scrollTicking = true;
+            }
+        }, { passive: true });
+    }
 
     // Touch drag tracking for mobile bottom navigation bar (drag upward to hide, drag downward to reveal)
     let touchDragStartY = 0;
@@ -515,14 +536,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 updateThemeAppearance(newTheme);
 
                 // Close menu after selection
-                if (hamburgerDropdown) {
-                    hamburgerDropdown.classList.remove('active');
-                    if (hamburgerMenu) {
-                        hamburgerMenu.setAttribute('aria-expanded', 'false');
-                        hamburgerMenu.setAttribute('aria-label', 'Open menu');
-                        hamburgerMenu.classList.remove('open');
-                    }
-                }
+                closeHamburgerDropdown();
             };
 
             // SMOOTH THEME CHANGE REVEAL
@@ -1097,7 +1111,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     iconSpan.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon" aria-hidden="true"><path d="M18 12.5V10a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1.4"></path><path d="M14 11V9a2 2 0 1 0-4 0v2"></path><path d="M10 10.5V5a2 2 0 1 0-4 0v9"></path><path d="m7 15-1.76-1.76a2 2 0 0 0-2.83 2.82l3.6 3.6C7.5 21.14 9.2 22 12 22h2a8 8 0 0 0 8-8V7a2 2 0 1 0-4 0v5"></path></svg>`;
                 }
             }
-            calmAudio.setEffectEnabled(true, fromUserGesture);
+            if (animationToggle) {
+                calmAudio.setEffectEnabled(true, fromUserGesture);
+            }
 
             if (window.__bgTopoPattern && typeof window.__bgTopoPattern.start === 'function') {
                 window.__bgTopoPattern.start();
@@ -1111,12 +1127,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    // Apply initial animation state (Pop Motion active by default)
+    // Apply initial animation state (Pop Motion active by default unless OS prefers reduced motion)
+    const prefersReducedMotionInit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let isAnimationHidden = safeStorage.getItem(animationStatusKey) === 'true';
     if (safeStorage.getItem('pop_motion_initialized') !== 'v3') {
         safeStorage.setItem('pop_motion_initialized', 'v3');
-        safeStorage.setItem(animationStatusKey, 'false');
-        isAnimationHidden = false;
+        isAnimationHidden = Boolean(prefersReducedMotionInit);
+        safeStorage.setItem(animationStatusKey, isAnimationHidden ? 'true' : 'false');
+    } else if (prefersReducedMotionInit && safeStorage.getItem('animation_user_set') !== 'true') {
+        isAnimationHidden = true;
     }
     updateAnimationState(isAnimationHidden, false);
 
@@ -1125,26 +1144,23 @@ document.addEventListener('DOMContentLoaded', () => {
             const isCurrentlyHidden = document.documentElement.classList.contains('motion-hidden');
             const newState = !isCurrentlyHidden;
 
-            updateAnimationState(newState, true);
+            safeStorage.setItem('animation_user_set', 'true');
             safeStorage.setItem(animationStatusKey, newState);
+            updateAnimationState(newState, true);
 
             // Close dropdown
-            if (hamburgerDropdown) {
-                hamburgerDropdown.classList.remove('active');
-                if (hamburgerMenu) {
-                    hamburgerMenu.setAttribute('aria-expanded', 'false');
-                    hamburgerMenu.setAttribute('aria-label', 'Open menu');
-                    hamburgerMenu.classList.remove('open');
-                }
-            }
+            closeHamburgerDropdown();
         });
     }
 
-    // Update layout states on window resize
+    // Update layout states on window resize (avoid closing mobile drawer on vertical viewport-bar jitters)
     window.addEventListener('resize', () => {
         if (sidePanel) {
-            sidePanel.classList.remove('active');
-            sidePanel.classList.remove('logo-hidden');
+            if (window.innerWidth > 768) {
+                sidePanel.classList.remove('active');
+            } else {
+                sidePanel.classList.remove('logo-hidden');
+            }
         }
         updateBodyScrollLock();
     }, { passive: true });
@@ -1531,14 +1547,27 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    // Shared modal inert/focus helper for custom dialog overlays
+    let lastModalTrigger = null;
+    const setBackgroundInertForModal = (isOpen) => {
+        document.body.classList.toggle('modal-open', isOpen);
+        [mobileHeader, sidePanel, mobileNav, mainContent, siteFooter].forEach((el) => {
+            if (el) el.inert = isOpen;
+        });
+        if (!isOpen) {
+            updateBodyScrollLock();
+        }
+    };
+
     // Modal Logic for multiple projects
     const modal = document.getElementById('project-modal');
     const projectVideo = document.getElementById('project-video');
     const videoSource = projectVideo ? projectVideo.querySelector('source') : null;
     const closeModalBtn = document.querySelector('.close-modal');
 
-    const openModal = (videoUrl) => {
+    const openModal = (videoUrl, triggerEl = null) => {
         if (modal && projectVideo) {
+            lastModalTrigger = triggerEl || document.activeElement;
             if (videoSource) {
                 videoSource.src = videoUrl;
             }
@@ -1549,6 +1578,10 @@ document.addEventListener('DOMContentLoaded', () => {
             projectVideo.play().catch(() => { });
 
             modal.classList.add('open');
+            setBackgroundInertForModal(true);
+            if (closeModalBtn) {
+                closeModalBtn.focus();
+            }
         }
     };
 
@@ -1566,6 +1599,11 @@ document.addEventListener('DOMContentLoaded', () => {
             projectVideo.load();
             projectVideo.style.display = 'none';
         }
+        setBackgroundInertForModal(false);
+        if (lastModalTrigger && typeof lastModalTrigger.focus === 'function' && lastModalTrigger.isConnected) {
+            lastModalTrigger.focus();
+        }
+        lastModalTrigger = null;
         calmAudio.setMediaPaused(false, true);
     };
 
@@ -1595,7 +1633,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (button) {
             const videoUrl = button.getAttribute('data-video-url');
             if (videoUrl) {
-                openModal(videoUrl);
+                openModal(videoUrl, button);
             }
         }
     });
@@ -1944,7 +1982,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         // Event Delegation for Hover Target Detection (with safety type checks - video excluded so custom cursor stays visible)
-        const interactiveSelector = 'a, button, input, textarea, select, [role="button"], .process-hotspot, .process-node, .logo-trigger, .logo-link, .hamburger-menu, .menu-item, .panel-link, .mobile-nav-btn, .btn-outline, .open-project-modal, .more-details-btn, .return-back-btn, .nav-btn, .contact-value, .social-icon-btn, .pwa-install, .back-to-top, .tab-btn, .filter-chip, .btn, .nav-link, .close-modal, .safari-install-close, .pwa-install-close, .pwa-btn-dismiss, .pwa-btn-install';
+        const interactiveSelector = 'a, button, summary, input, textarea, select, [role="button"], .sidebar-group-trigger, .process-hotspot, .process-node, .logo-trigger, .logo-link, .hamburger-menu, .menu-item, .panel-link, .mobile-nav-btn, .btn-outline, .open-project-modal, .more-details-btn, .return-back-btn, .nav-btn, .contact-value, .social-icon-btn, .pwa-install, .back-to-top, .tab-btn, .filter-chip, .btn, .nav-link, .close-modal, .safari-install-close, .pwa-install-close, .pwa-btn-dismiss, .pwa-btn-install';
 
         const handlePointerMove = (e) => {
             if (e.pointerType === 'touch') return;
@@ -3288,7 +3326,9 @@ document.addEventListener('DOMContentLoaded', () => {
         // Check initial motion state
         const shouldRunAnimation = () => {
             const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            const isExplicitlyActive = safeStorage.getItem('animation_hidden') === 'false';
+            const isExplicitlyActive =
+                safeStorage.getItem('animation_user_set') === 'true' &&
+                safeStorage.getItem('animation_hidden') === 'false';
             const isHidden = document.documentElement.classList.contains('motion-hidden');
             return !isHidden && (!prefersReducedMotion || isExplicitlyActive);
         };
@@ -3347,6 +3387,19 @@ const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
 const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
 
 // Function to initialize PWA install modal event listeners
+let lastPwaTrigger = null;
+const setPwaBackgroundInert = (isOpen) => {
+    document.body.classList.toggle('modal-open', isOpen);
+    ['mobile-header', 'side-panel', 'mobile-nav'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.inert = isOpen;
+    });
+    const mainEl = document.querySelector('main');
+    const footerEl = document.querySelector('.site-footer');
+    if (mainEl) mainEl.inert = isOpen;
+    if (footerEl) footerEl.inert = isOpen;
+};
+
 const initPWAInstallModal = (modal) => {
     if (!modal || modal.dataset.initialized === 'true') return;
     modal.dataset.initialized = 'true';
@@ -3362,6 +3415,11 @@ const initPWAInstallModal = (modal) => {
             guideEl.style.display = 'none';
             guideEl.innerHTML = '';
         }
+        setPwaBackgroundInert(false);
+        if (lastPwaTrigger && typeof lastPwaTrigger.focus === 'function' && lastPwaTrigger.isConnected) {
+            lastPwaTrigger.focus();
+        }
+        lastPwaTrigger = null;
     };
 
     if (closeBtn) closeBtn.addEventListener('click', closeModal);
@@ -3418,7 +3476,10 @@ if (existingModal) {
 }
 
 // Function to show PWA installation instructions or browser prompt modal
-const showPWAInstallModal = () => {
+const showPWAInstallModal = (triggerEl = null) => {
+    const projectModal = document.getElementById('project-modal');
+    if (projectModal && projectModal.classList.contains('open')) return;
+
     let modal = document.getElementById('pwa-install-modal');
 
     if (!modal) {
@@ -3452,8 +3513,12 @@ const showPWAInstallModal = () => {
         document.body.appendChild(modal);
     }
 
+    lastPwaTrigger = triggerEl || document.activeElement;
     initPWAInstallModal(modal);
     modal.classList.add('open');
+    setPwaBackgroundInert(true);
+    const focusTarget = modal.querySelector('#pwa-install-action-btn') || modal.querySelector('#pwa-dismiss-btn');
+    if (focusTarget) focusTarget.focus();
 };
 
 // Show the install button on page load if not already installed/standalone
@@ -3496,7 +3561,7 @@ if (isMobile && isFirstTime && !isStandalone && isSafari) {
 
 if (pwaInstallBtn) {
     pwaInstallBtn.addEventListener('click', () => {
-        showPWAInstallModal();
+        showPWAInstallModal(pwaInstallBtn);
     });
 }
 

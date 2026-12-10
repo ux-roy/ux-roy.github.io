@@ -1,12 +1,12 @@
-const CACHE_NAME = 'ux-roy-portfolio-v96';
+const CACHE_NAME = 'ux-roy-portfolio-v97';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './details.html',
-  './assets/style/style.css?v=76',
+  './assets/style/style.css?v=77',
   './assets/style/details.css?v=19',
-  './assets/script/script.js?v=57',
-  './assets/script/details.js?v=7',
+  './assets/script/script.js?v=58',
+  './assets/script/details.js?v=10',
   './manifest.json',
   './assets/image/pwa-icon.png',
   './assets/image/pwa-icon.png?v=2',
@@ -70,7 +70,7 @@ self.addEventListener('fetch', (event) => {
         return caches.match(event.request).then((cachedResponse) => {
           if (cachedResponse) return cachedResponse;
           if (event.request.mode === 'navigate') {
-            return caches.match('./index.html') || caches.match('./');
+            return caches.match('./index.html').then((fallback) => fallback || caches.match('./'));
           }
         });
       })

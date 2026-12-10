@@ -902,6 +902,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Brief fade-out -> swap DOM -> fade-in transition
         articleEl.classList.add('is-switching');
         switchTimer = setTimeout(() => {
+            switchTimer = null;
             populateStudy(nextIndex);
             window.requestAnimationFrame(() => {
                 articleEl.classList.remove('is-switching');
@@ -1021,6 +1022,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!summaryEl || !bodyEl || typeof detailsEl.animate !== 'function') return;
 
             let activeAnim = null;
+            let pendingOpenState = detailsEl.open;
             summaryEl.addEventListener('click', (e) => {
                 const reduceMotion =
                     (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
@@ -1028,9 +1030,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (reduceMotion) return;
 
                 e.preventDefault();
-                if (activeAnim) activeAnim.cancel();
+                if (activeAnim) {
+                    activeAnim.cancel();
+                } else {
+                    pendingOpenState = detailsEl.open;
+                }
 
-                const isOpening = !detailsEl.open;
+                const isOpening = !pendingOpenState;
+                pendingOpenState = isOpening;
                 const startHeight = `${detailsEl.offsetHeight}px`;
 
                 if (isOpening) {
@@ -1052,6 +1059,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (!isOpening) detailsEl.open = false;
                     detailsEl.style.overflow = '';
                     activeAnim = null;
+                    pendingOpenState = detailsEl.open;
                 };
                 activeAnim.oncancel = () => {
                     detailsEl.style.overflow = '';
