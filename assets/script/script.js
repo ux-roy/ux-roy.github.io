@@ -1061,11 +1061,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isHidden) {
             document.documentElement.classList.add('motion-hidden');
             if (animationToggle) {
-                animationToggle.setAttribute('aria-label', 'Make It Pop');
-                animationToggle.setAttribute('title', 'Make It Pop');
+                animationToggle.setAttribute('aria-label', 'Play the Pop');
+                animationToggle.setAttribute('title', 'Play the Pop');
                 const textSpan = animationToggle.querySelector('.menu-item-text');
                 const iconSpan = animationToggle.querySelector('.menu-item-icon');
-                if (textSpan) textSpan.textContent = 'Make It Pop';
+                if (textSpan) textSpan.textContent = 'Play the Pop';
                 if (iconSpan) {
                     iconSpan.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon" aria-hidden="true"><path d="m12.342 9.316 1.764-3.527"></path><path d="m12.59 14.545 2.35 3.759"></path><path d="m13.982 12.332 4.03.447"></path><path d="M5.414 17.586 8.88 14.12"></path><path d="M9.025 9.742 5.317 5.505"></path><circle cx="11" cy="12" r="3"></circle><circle cx="15" cy="4" r="2"></circle><circle cx="16" cy="20" r="2"></circle><circle cx="20" cy="13" r="2"></circle><circle cx="4" cy="19" r="2"></circle><circle cx="4" cy="4" r="2"></circle></svg>`;
                 }
@@ -1088,11 +1088,11 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             document.documentElement.classList.remove('motion-hidden');
             if (animationToggle) {
-                animationToggle.setAttribute('aria-label', 'Keep It Zen');
-                animationToggle.setAttribute('title', 'Keep It Zen');
+                animationToggle.setAttribute('aria-label', 'Step into Zen');
+                animationToggle.setAttribute('title', 'Step into Zen');
                 const textSpan = animationToggle.querySelector('.menu-item-text');
                 const iconSpan = animationToggle.querySelector('.menu-item-icon');
-                if (textSpan) textSpan.textContent = 'Keep It Zen';
+                if (textSpan) textSpan.textContent = 'Step into Zen';
                 if (iconSpan) {
                     iconSpan.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon" aria-hidden="true"><path d="M18 12.5V10a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1.4"></path><path d="M14 11V9a2 2 0 1 0-4 0v2"></path><path d="M10 10.5V5a2 2 0 1 0-4 0v9"></path><path d="m7 15-1.76-1.76a2 2 0 0 0-2.83 2.82l3.6 3.6C7.5 21.14 9.2 22 12 22h2a8 8 0 0 0 8-8V7a2 2 0 1 0-4 0v5"></path></svg>`;
                 }
@@ -1679,8 +1679,7 @@ document.addEventListener('DOMContentLoaded', () => {
         window.addEventListener('resize', resizeFxCanvas, { passive: true });
 
         let fxColors = {
-            cursorRGB: '255, 107, 107',
-            iceRGB: '125, 211, 252',
+            lightCoralRGB: '255, 166, 166',
             isDark: true
         };
         const syncFxColors = () => {
@@ -1688,8 +1687,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const isDark = attr !== 'light';
             const styles = getComputedStyle(document.documentElement);
             fxColors = {
-                cursorRGB: styles.getPropertyValue('--cursor-rgb').trim() || (isDark ? '255, 107, 107' : '206, 59, 51'),
-                iceRGB: styles.getPropertyValue('--ice-rgb').trim() || (isDark ? '125, 211, 252' : '3, 105, 161'),
+                lightCoralRGB: styles.getPropertyValue('--cursor-light-rgb').trim() || (isDark ? '255, 166, 166' : '242, 124, 117'),
                 isDark
             };
         };
@@ -1697,25 +1695,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const TRAIL_LIFESPAN = 220;
         const MAX_TRAIL_POINTS = 16;
-        const MAX_SPARKS = 96;
+        const MAX_BUBBLES = 96;
         const MAX_RIPPLES = 12;
         const trailPoints = [];
         const clickRipples = [];
-        const sparks = [];
-        let auraAlpha = 0;
-        let lastSparkX = -100;
-        let lastSparkY = -100;
-        let lastMoveTime = 0;
+        const bubbles = [];
+        let lastBubbleX = -100;
+        let lastBubbleY = -100;
         let isFxLoopRunning = false;
 
         const clearFxState = () => {
             trailPoints.length = 0;
             clickRipples.length = 0;
-            sparks.length = 0;
-            auraAlpha = 0;
-            lastSparkX = -100;
-            lastSparkY = -100;
-            lastMoveTime = 0;
+            bubbles.length = 0;
+            lastBubbleX = -100;
+            lastBubbleY = -100;
             isFxLoopRunning = false;
             if (cursorRing.style.transform) {
                 cursorRing.style.transform = '';
@@ -1725,32 +1719,29 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
 
-        const pushSpark = (spark) => {
-            if (sparks.length >= MAX_SPARKS) {
-                sparks.shift();
+        const pushBubble = (bubble) => {
+            if (bubbles.length >= MAX_BUBBLES) {
+                bubbles.shift();
             }
-            sparks.push(spark);
+            bubbles.push(bubble);
         };
 
-        const spawnMoveSparks = (x, y, dx, dy, now) => {
+        const spawnMoveBubbles = (x, y, dx, dy, now) => {
             const dist = Math.hypot(dx, dy);
             const count = dist > 28 ? 3 : 2;
             const baseAngle = Math.atan2(dy, dx) + Math.PI;
             for (let i = 0; i < count; i++) {
-                const spread = (Math.random() - 0.5) * 1.6;
-                const speed = 0.4 + Math.random() * 1.05;
-                const isCoralSpark = i === 0 || Math.random() < 0.65;
-                const useIce = !isCoralSpark && Math.random() < 0.35;
-                pushSpark({
-                    x: x + (Math.random() - 0.5) * 8,
-                    y: y + (Math.random() - 0.5) * 8,
+                const spread = (Math.random() - 0.5) * 1.7;
+                const speed = 0.35 + Math.random() * 0.9;
+                pushBubble({
+                    x: x + (Math.random() - 0.5) * 10,
+                    y: y + (Math.random() - 0.5) * 10,
                     vx: Math.cos(baseAngle + spread) * speed,
-                    vy: Math.sin(baseAngle + spread) * speed,
-                    size: isCoralSpark ? (1.9 + Math.random() * 1.7) : (1.2 + Math.random() * 1.1),
+                    vy: Math.sin(baseAngle + spread) * speed - 0.18,
+                    size: 2.3 + Math.random() * 2.8,
                     startTime: now,
-                    duration: isCoralSpark ? (440 + Math.random() * 200) : (340 + Math.random() * 160),
-                    colorRGB: useIce ? fxColors.iceRGB : fxColors.cursorRGB,
-                    hasGlow: isCoralSpark
+                    duration: 520 + Math.random() * 240,
+                    phase: Math.random() * Math.PI * 2
                 });
             }
         };
@@ -1772,36 +1763,31 @@ document.addEventListener('DOMContentLoaded', () => {
                 startTime: now,
                 duration: isOverInteractive ? 420 : 480,
                 maxRadius: isOverInteractive ? 26 : 38,
-                colorRGB: fxColors.cursorRGB,
-                lineWidth: 1.6
+                lineWidth: 1.5
             });
 
             pushRipple({
                 x,
                 y,
-                startTime: now + 65,
+                startTime: now + 70,
                 duration: isOverInteractive ? 480 : 560,
                 maxRadius: isOverInteractive ? 34 : 50,
-                colorRGB: fxColors.iceRGB,
-                lineWidth: 1.25
+                lineWidth: 1.15
             });
 
-            const sparkCount = isOverInteractive ? 8 : 11;
-            for (let i = 0; i < sparkCount; i++) {
-                const angle = (Math.PI * 2 * i) / sparkCount + (Math.random() - 0.5) * 0.42;
-                const speed = (isOverInteractive ? 1.45 : 2.05) + Math.random() * 1.9;
-                const isCoralSpark = i % 3 !== 2;
-                const useIce = !isCoralSpark;
-                pushSpark({
+            const bubbleCount = isOverInteractive ? 7 : 10;
+            for (let i = 0; i < bubbleCount; i++) {
+                const angle = (Math.PI * 2 * i) / bubbleCount + (Math.random() - 0.5) * 0.45;
+                const speed = (isOverInteractive ? 1.2 : 1.75) + Math.random() * 1.6;
+                pushBubble({
                     x,
                     y,
                     vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed,
-                    size: isCoralSpark ? (2.2 + Math.random() * 1.8) : (1.3 + Math.random() * 1.1),
+                    vy: Math.sin(angle) * speed - 0.25,
+                    size: 2.6 + Math.random() * 3.2,
                     startTime: now,
-                    duration: isCoralSpark ? (480 + Math.random() * 180) : (400 + Math.random() * 140),
-                    colorRGB: useIce ? fxColors.iceRGB : fxColors.cursorRGB,
-                    hasGlow: isCoralSpark
+                    duration: 540 + Math.random() * 220,
+                    phase: angle
                 });
             }
 
@@ -1826,31 +1812,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 trailPoints.shift();
             }
 
-            const isHovering = document.body.classList.contains('cursor-hover');
-            const isRecentlyMoving = now - lastMoveTime < 750;
-            const targetAura = (isCursorActive && !isHovering && isRecentlyMoving && ringX > -50) ? 1 : 0;
-            auraAlpha += (targetAura - auraAlpha) * (targetAura > auraAlpha ? 0.14 : 0.08);
-
-            // Subtle Coral-to-Ice Ambient Aura around cursor ring
-            if (auraAlpha > 0.008 && ringX > -50) {
-                const auraRadius = 38;
-                const grad = fxCtx.createRadialGradient(ringX, ringY, 2, ringX, ringY, auraRadius);
-                const peakAlpha = (fxColors.isDark ? 0.11 : 0.085) * auraAlpha;
-                const midAlpha = (fxColors.isDark ? 0.045 : 0.035) * auraAlpha;
-                grad.addColorStop(0, `rgba(${fxColors.cursorRGB}, ${peakAlpha})`);
-                grad.addColorStop(0.55, `rgba(${fxColors.iceRGB}, ${midAlpha})`);
-                grad.addColorStop(1, `rgba(${fxColors.iceRGB}, 0)`);
-                fxCtx.fillStyle = grad;
-                fxCtx.beginPath();
-                fxCtx.arc(ringX, ringY, auraRadius, 0, Math.PI * 2);
-                fxCtx.fill();
-            }
-
-            // Silky Tapered Kinetic Trail Ribbon
+            // Silky Tapered Kinetic Trail Ribbon (Lighter Coral)
             if (trailPoints.length > 1) {
                 fxCtx.lineCap = 'round';
                 fxCtx.lineJoin = 'round';
-                const maxTrailAlpha = fxColors.isDark ? 0.28 : 0.21;
+                const maxTrailAlpha = fxColors.isDark ? 0.24 : 0.2;
                 for (let i = 1; i < trailPoints.length; i++) {
                     const p0 = trailPoints[i - 1];
                     const p1 = trailPoints[i];
@@ -1858,9 +1824,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (ageRatio <= 0) continue;
                     const progress = i / (trailPoints.length - 1);
                     const segAlpha = Math.max(0, ageRatio * progress * maxTrailAlpha);
-                    const colorRGB = progress > 0.42 ? fxColors.cursorRGB : fxColors.iceRGB;
-                    fxCtx.strokeStyle = `rgba(${colorRGB}, ${segAlpha.toFixed(3)})`;
-                    fxCtx.lineWidth = 0.6 + progress * 2.1;
+                    fxCtx.strokeStyle = `rgba(${fxColors.lightCoralRGB}, ${segAlpha.toFixed(3)})`;
+                    fxCtx.lineWidth = 0.6 + progress * 2.0;
                     fxCtx.beginPath();
                     fxCtx.moveTo(p0.x, p0.y);
                     fxCtx.lineTo(p1.x, p1.y);
@@ -1868,7 +1833,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
-            // Concentric Pulse Ripples on Click
+            // Concentric Pulse Ripples on Click (Lighter Coral)
             for (let i = clickRipples.length - 1; i >= 0; i--) {
                 const r = clickRipples[i];
                 const elapsed = now - r.startTime;
@@ -1880,49 +1845,58 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 const ease = 1 - Math.pow(1 - p, 3);
                 const radius = 5 + (r.maxRadius - 5) * ease;
-                const alpha = Math.pow(1 - p, 2) * (fxColors.isDark ? 0.6 : 0.48);
-                fxCtx.strokeStyle = `rgba(${r.colorRGB}, ${alpha.toFixed(3)})`;
+                const alpha = Math.pow(1 - p, 2) * (fxColors.isDark ? 0.56 : 0.48);
+                fxCtx.strokeStyle = `rgba(${fxColors.lightCoralRGB}, ${alpha.toFixed(3)})`;
                 fxCtx.lineWidth = Math.max(0.5, r.lineWidth * (1 - p * 0.55));
                 fxCtx.beginPath();
                 fxCtx.arc(r.x, r.y, radius, 0, Math.PI * 2);
                 fxCtx.stroke();
             }
 
-            // Micro-Sparks & Coral Circles
-            for (let i = sparks.length - 1; i >= 0; i--) {
-                const s = sparks[i];
-                const elapsed = now - s.startTime;
-                const p = elapsed / s.duration;
+            // Floating Lighter-Coral Bubbles
+            for (let i = bubbles.length - 1; i >= 0; i--) {
+                const b = bubbles[i];
+                const elapsed = now - b.startTime;
+                const p = elapsed / b.duration;
                 if (p >= 1) {
-                    sparks.splice(i, 1);
+                    bubbles.splice(i, 1);
                     continue;
                 }
-                s.x += s.vx;
-                s.y += s.vy;
-                s.vx *= 0.92;
-                s.vy *= 0.92;
+                b.x += b.vx + Math.sin(now * 0.008 + b.phase) * 0.22;
+                b.y += b.vy;
+                b.vx *= 0.94;
+                b.vy = b.vy * 0.94 - 0.016;
 
-                const baseAlpha = s.hasGlow ? (fxColors.isDark ? 0.92 : 0.82) : (fxColors.isDark ? 0.8 : 0.68);
-                const alpha = Math.pow(1 - p, 1.55) * baseAlpha;
-                const currentSize = s.size * (1 - p * 0.42);
-                if (s.hasGlow) {
-                    fxCtx.fillStyle = `rgba(${s.colorRGB}, ${(alpha * 0.24).toFixed(3)})`;
-                    fxCtx.beginPath();
-                    fxCtx.arc(s.x, s.y, currentSize * 1.7, 0, Math.PI * 2);
-                    fxCtx.fill();
-                }
-                fxCtx.fillStyle = `rgba(${s.colorRGB}, ${alpha.toFixed(3)})`;
+                const fadeIn = Math.min(1, p * 5);
+                const fadeOut = Math.pow(1 - p, 1.45);
+                const alpha = fadeIn * fadeOut * (fxColors.isDark ? 0.84 : 0.76);
+                const radius = b.size * (0.92 + p * 0.28);
+
+                // Delicate translucent bubble body
+                fxCtx.fillStyle = `rgba(${fxColors.lightCoralRGB}, ${(alpha * 0.14).toFixed(3)})`;
                 fxCtx.beginPath();
-                fxCtx.arc(s.x, s.y, currentSize, 0, Math.PI * 2);
+                fxCtx.arc(b.x, b.y, radius, 0, Math.PI * 2);
+                fxCtx.fill();
+
+                // Crisp bubble rim
+                fxCtx.strokeStyle = `rgba(${fxColors.lightCoralRGB}, ${(alpha * 0.82).toFixed(3)})`;
+                fxCtx.lineWidth = 1.05;
+                fxCtx.beginPath();
+                fxCtx.arc(b.x, b.y, radius, 0, Math.PI * 2);
+                fxCtx.stroke();
+
+                // Tiny inner specular highlight dot
+                const glintRadius = Math.max(0.55, radius * 0.22);
+                fxCtx.fillStyle = `rgba(${fxColors.lightCoralRGB}, ${(alpha * 0.68).toFixed(3)})`;
+                fxCtx.beginPath();
+                fxCtx.arc(b.x - radius * 0.34, b.y - radius * 0.34, glintRadius, 0, Math.PI * 2);
                 fxCtx.fill();
             }
 
             const hasActiveFx =
                 trailPoints.length > 0 ||
                 clickRipples.length > 0 ||
-                sparks.length > 0 ||
-                targetAura > 0 ||
-                auraAlpha > 0.015;
+                bubbles.length > 0;
 
             if (!hasActiveFx) {
                 isFxLoopRunning = false;
@@ -1985,8 +1959,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     ringY = mouseY;
                     dotX = mouseX;
                     dotY = mouseY;
-                    lastSparkX = mouseX;
-                    lastSparkY = mouseY;
+                    lastBubbleX = mouseX;
+                    lastBubbleY = mouseY;
                 }
             }
 
@@ -2006,7 +1980,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (isPopCursorActive()) {
                 const now = performance.now();
-                lastMoveTime = now;
                 if (!isHoveringInteractive) {
                     const lastPt = trailPoints[trailPoints.length - 1];
                     if (!lastPt || Math.hypot(mouseX - lastPt.x, mouseY - lastPt.y) >= 2) {
@@ -2016,12 +1989,12 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                     }
 
-                    const sparkDx = mouseX - lastSparkX;
-                    const sparkDy = mouseY - lastSparkY;
-                    if (Math.hypot(sparkDx, sparkDy) >= 11) {
-                        spawnMoveSparks(mouseX, mouseY, sparkDx, sparkDy, now);
-                        lastSparkX = mouseX;
-                        lastSparkY = mouseY;
+                    const bubbleDx = mouseX - lastBubbleX;
+                    const bubbleDy = mouseY - lastBubbleY;
+                    if (Math.hypot(bubbleDx, bubbleDy) >= 12) {
+                        spawnMoveBubbles(mouseX, mouseY, bubbleDx, bubbleDy, now);
+                        lastBubbleX = mouseX;
+                        lastBubbleY = mouseY;
                     }
                 }
                 startFxLoop();
