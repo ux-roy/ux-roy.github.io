@@ -1,0 +1,41 @@
+{
+  "extends": [
+    "development"
+  ],
+  "hints": {
+    "compat-api/html": [
+      "default",
+      {
+        "ignore": [
+          "meta[name=theme-color]",
+          "link[blocking]",
+          "link[fetchpriority]",
+          "img[fetchpriority]"
+        ]
+      }
+    ],
+    "compat-api/css": [
+      "default",
+      {
+        "ignore": [
+          "text-wrap",
+          "text-wrap: balance",
+          "text-wrap: pretty",
+          "scrollbar-width",
+          "scrollbar-width: none",
+          "scrollbar-width: thin",
+          "scrollbar-color",
+          "scrollbar-gutter",
+          "scrollbar-gutter: stable",
+          "overflow-x: clip",
+          "overflow: clip",
+          "color-mix",
+          "color-mix()",
+          "background-color: color-mix(in srgb, var(--card-bg) 88%, var(--accent-color))",
+          "interpolate-size",
+          "scroll-target-group"
+        ]
+      }
+    ]
+  }
+}

@@ -238,6 +238,7 @@
     padding-block: 16px;
     padding-inline: 2px;
     cursor: pointer;
+    -webkit-user-select: none;
     user-select: none;
     transition: color 0.2s ease;
 }
@@ -653,12 +654,11 @@
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
     gap: clamp(3px, 0.65vw, 10px);
     padding-block: 32px 0;
     background-color: rgba(11, 20, 38, 0.92);
-    backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
     border-block-end: 1px solid var(--border-color);
     box-shadow: 0 18px 14px -18px transparent;
     transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
@@ -1106,8 +1106,8 @@
         overflow: visible;
         border-inline-start: none;
         background-color: transparent;
-        backdrop-filter: none;
         -webkit-backdrop-filter: none;
+        backdrop-filter: none;
     }
 
     .studies-sidebar-inner {

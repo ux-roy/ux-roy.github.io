@@ -122,8 +122,8 @@ body {
     isolation: isolate;
     will-change: left, top, opacity;
     opacity: 0;
-    user-select: none;
     -webkit-user-select: none;
+    user-select: none;
     box-shadow: none;
     transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.25, 1, 0.5, 1);
 }
@@ -373,6 +373,7 @@ html.has-custom-cursor #project-video {
     z-index: -1;
     overflow: hidden;
     pointer-events: none;
+    -webkit-user-select: none;
     user-select: none;
     opacity: 1;
     transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
@@ -395,8 +396,8 @@ html.has-custom-cursor #project-video {
 
 .floating-header.header-floating {
     background-color: transparent;
-    backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     border-bottom: none;
     box-shadow: none;
     pointer-events: none;
@@ -445,8 +446,8 @@ html.has-custom-cursor #project-video {
 
 .hamburger-menu.open {
     background-color: var(--glass-bg);
-    backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
     border-color: var(--glass-border);
     box-shadow: 0 15px 40px var(--shadow-color), inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
@@ -501,8 +502,8 @@ html.has-custom-cursor #project-video {
     width: max-content;
     height: auto;
     background-color: var(--panel-bg);
-    backdrop-filter: blur(12px) saturate(180%);
     -webkit-backdrop-filter: blur(12px) saturate(180%);
+    backdrop-filter: blur(12px) saturate(180%);
     border: 1px solid var(--border-color);
     border-radius: 100px;
     box-shadow: 0 15px 50px var(--shadow-color), 0 0 20px rgba(var(--accent-rgb), 0.05);
@@ -644,8 +645,8 @@ html.has-custom-cursor #project-video {
     transform-origin: top right;
     width: max-content;
     background: var(--glass-bg);
-    backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
     border: 1px solid var(--glass-border);
     border-radius: 12px;
     box-shadow: 0 15px 40px var(--shadow-color), inset 0 1px 0 rgba(255, 255, 255, 0.15);
@@ -973,7 +974,6 @@ h3 {
     overflow-x: auto;
     overflow-y: visible;
     padding: 76px 75px 28px 75px;
-    -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
     scrollbar-color: var(--accent-light) transparent;
 }
@@ -1022,6 +1022,7 @@ h3 {
 }
 
 .process-number {
+    -webkit-user-select: none;
     user-select: none;
     pointer-events: none;
     fill: #ffffff;
@@ -1175,10 +1176,35 @@ h3 {
     transform: translate(-50%, -50%);
     width: 48px;
     height: 48px;
+    padding: 0;
+    border: none;
     border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font: inherit;
     pointer-events: auto;
     cursor: pointer;
     z-index: 10;
+}
+
+.process-hotspot[data-step="1"] {
+    left: 5.30%;
+}
+
+.process-hotspot[data-step="2"] {
+    left: 28.45%;
+}
+
+.process-hotspot[data-step="3"] {
+    left: 51.60%;
+}
+
+.process-hotspot[data-step="4"] {
+    left: 74.74%;
+}
+
+.process-hotspot[data-step="5"] {
+    left: 97.89%;
 }
 
 .process-hotspot:hover,
@@ -1901,6 +1927,7 @@ h3 {
     letter-spacing: 0.3px;
     line-height: 1.2;
     white-space: nowrap;
+    -webkit-user-select: none;
     user-select: none;
     transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -1969,6 +1996,7 @@ h3 {
     gap: 0;
     flex-wrap: wrap;
     max-inline-size: 100%;
+    -webkit-user-select: none;
     user-select: none;
 }
 
@@ -1978,10 +2006,12 @@ h3 {
     align-items: center;
     justify-content: center;
     text-align: center;
-    gap: 5px;
-    padding: 2px 24px;
+    gap: clamp(3px, 0.25rem + 0.2vw, 6px);
+    padding-block: 2px;
+    padding-inline: clamp(10px, 0.4rem + 1.5vw, 24px);
     background: transparent;
     border: none;
+    -webkit-user-select: none;
     user-select: none;
 }
 
@@ -2007,7 +2037,7 @@ h3 {
 
 .stat-val {
     font-family: var(--font-heading);
-    font-size: 1.75rem;
+    font-size: clamp(1.25rem, 0.9rem + 1.1vw, 1.85rem);
     font-weight: 700;
     color: var(--text-primary);
     line-height: 1.08;
@@ -2019,12 +2049,27 @@ h3 {
 
 .stat-lbl {
     font-family: var(--font-body);
-    font-size: clamp(0.86rem, 0.82rem + 0.18vw, 0.96rem);
+    font-size: clamp(0.76rem, 0.66rem + 0.32vw, 0.98rem);
     font-weight: 400;
     color: var(--text-secondary);
     line-height: 1.25;
     text-align: center;
     white-space: nowrap;
+}
+
+@supports (font-size: 1cqi) {
+    .stat-badge {
+        gap: clamp(3px, 0.2rem + 0.25cqi, 6px);
+        padding-inline: clamp(10px, 0.3rem + 1.7cqi, 24px);
+    }
+
+    .stat-val {
+        font-size: clamp(1.25rem, 0.9rem + 1.15cqi, 1.85rem);
+    }
+
+    .stat-lbl {
+        font-size: clamp(0.76rem, 0.66rem + 0.35cqi, 0.98rem);
+    }
 }
 
 [data-theme="dark"] .stat-lbl {
@@ -2044,10 +2089,6 @@ h3 {
     .project-desc-col {
         inline-size: 100%;
         justify-content: center;
-    }
-
-    .stat-badge {
-        padding: 2px 16px;
     }
 }
 
@@ -2369,6 +2410,7 @@ h3 {
     justify-content: center;
     align-self: stretch;
     padding: 0 12px;
+    -webkit-user-select: none;
     user-select: none;
 }
 
@@ -2644,8 +2686,8 @@ dialog.modal {
     padding: 0;
     margin: 0;
     background-color: var(--modal-overlay);
-    backdrop-filter: blur(10px) saturate(180%);
     -webkit-backdrop-filter: blur(10px) saturate(180%);
+    backdrop-filter: blur(10px) saturate(180%);
     align-items: center;
     justify-content: center;
     overflow: hidden;
@@ -3072,8 +3114,8 @@ dialog.modal.open .modal-content {
         width: auto;
         height: auto;
         background-color: rgba(0, 0, 0, 0.25);
-        backdrop-filter: blur(6px);
         -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
         border: none;
         border-radius: 0;
         box-shadow: none;
@@ -3152,8 +3194,8 @@ dialog.modal.open .modal-content {
         width: 100%;
         height: auto;
         background-color: rgba(240, 247, 255, 0.92);
-        backdrop-filter: blur(20px) saturate(180%);
         -webkit-backdrop-filter: blur(20px) saturate(180%);
+        backdrop-filter: blur(20px) saturate(180%);
         border-top: 1px solid var(--border-color);
         z-index: 1000;
         padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)) 8px;
@@ -3194,8 +3236,8 @@ dialog.modal.open .modal-content {
         transition: color 0.25s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
         position: relative;
         border-radius: 12px;
-        user-select: none;
         -webkit-user-select: none;
+        user-select: none;
     }
 
     .mobile-nav-icon {
@@ -3277,8 +3319,8 @@ dialog.modal.open .modal-content {
         background: transparent !important;
         border-color: transparent !important;
         box-shadow: none !important;
-        backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
     }
 
     body.menu-open .floating-header>* {
@@ -3294,8 +3336,8 @@ dialog.modal.open .modal-content {
         width: auto;
         padding: 0 14px;
         background-color: var(--header-glass-bg);
-        backdrop-filter: blur(12px) saturate(180%);
         -webkit-backdrop-filter: blur(12px) saturate(180%);
+        backdrop-filter: blur(12px) saturate(180%);
         border: none !important;
         border-radius: 12px;
         box-shadow: var(--header-shadow);
@@ -3313,8 +3355,8 @@ dialog.modal.open .modal-content {
     #mobile-header .hamburger-menu,
     #mobile-header.scrolling-up .hamburger-menu {
         background-color: var(--header-glass-bg);
-        backdrop-filter: blur(12px) saturate(180%);
         -webkit-backdrop-filter: blur(12px) saturate(180%);
+        backdrop-filter: blur(12px) saturate(180%);
         border: none !important;
         border-radius: 12px;
         box-shadow: var(--header-shadow);
@@ -3323,8 +3365,8 @@ dialog.modal.open .modal-content {
     #mobile-header .hamburger-menu.open,
     #mobile-header.scrolling-up .hamburger-menu.open {
         background-color: var(--glass-bg);
-        backdrop-filter: blur(20px) saturate(180%);
         -webkit-backdrop-filter: blur(20px) saturate(180%);
+        backdrop-filter: blur(20px) saturate(180%);
         border: 1px solid var(--glass-border) !important;
         box-shadow: 0 15px 40px var(--shadow-color), inset 0 1px 0 rgba(255, 255, 255, 0.15);
     }
@@ -3388,8 +3430,8 @@ dialog.modal.open .modal-content {
 
     .floating-header.header-floating {
         background: transparent;
-        backdrop-filter: none;
         -webkit-backdrop-filter: none;
+        backdrop-filter: none;
         border: none;
         box-shadow: none;
         pointer-events: none;
@@ -3559,16 +3601,16 @@ html.theme-transitioning::view-transition-old(root) {
 html.theme-transitioning::view-transition-new(root) {
     z-index: 9999;
     animation: reveal-circle 0.85s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-    mask: radial-gradient(circle at left 79px top 54px,
-            black var(--reveal),
-            transparent calc(var(--reveal) + 18%));
     -webkit-mask: radial-gradient(circle at left 79px top 54px,
             black var(--reveal),
             transparent calc(var(--reveal) + 18%));
-    mask-repeat: no-repeat;
+    mask: radial-gradient(circle at left 79px top 54px,
+            black var(--reveal),
+            transparent calc(var(--reveal) + 18%));
     -webkit-mask-repeat: no-repeat;
-    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
     -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
 }
 
 @keyframes reveal-circle {
@@ -3584,8 +3626,8 @@ html.theme-transitioning::view-transition-new(root) {
 @supports not (color: color-mix(in srgb, red, blue)) {
     html.theme-transitioning::view-transition-new(root) {
         animation: reveal-simple 1.2s cubic-bezier(0.4, 0, 0.2, 1);
-        mask: none;
         -webkit-mask: none;
+        mask: none;
     }
 }
 
@@ -3972,8 +4014,8 @@ dialog.safari-install-modal {
     padding: 0;
     margin: 0;
     background-color: rgba(11, 20, 38, 0.48);
-    backdrop-filter: blur(12px) saturate(160%);
     -webkit-backdrop-filter: blur(12px) saturate(160%);
+    backdrop-filter: blur(12px) saturate(160%);
     display: none;
     justify-content: center;
     align-items: center;
@@ -4104,6 +4146,7 @@ dialog.safari-install-modal.open .safari-install-content {
 }
 
 .pwa-install-guide {
+    display: none;
     margin-top: 14px;
     padding: 12px 14px;
     background: rgba(var(--accent-rgb), 0.07);

@@ -2389,19 +2389,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 resumeAfterInteraction();
             });
-            hotspot.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    pauseForInteraction();
-                    const isAlreadyHovered = hotspot.classList.contains('hovered');
-                    deactivateAll();
-                    if (!isAlreadyHovered) {
-                        activateStep(step, true);
-                    }
-                    resumeAfterInteraction();
-                }
-            });
         });
 
         document.addEventListener('click', (e) => {
