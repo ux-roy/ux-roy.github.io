@@ -766,7 +766,6 @@ html.has-custom-cursor #project-video {
 .menu-item:focus-visible {
     background: transparent;
     color: var(--accent-color);
-    transform: translateX(4px);
 }
 
 .menu-item:focus-visible {
@@ -780,7 +779,7 @@ html.has-custom-cursor #project-video {
 }
 
 .menu-item:active {
-    transform: translateX(2px) scale(0.98);
+    transform: none;
 }
 
 .content-container {

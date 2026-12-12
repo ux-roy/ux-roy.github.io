@@ -496,14 +496,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Update Theme Toggle State and Accessible Labels
         if (themeToggle) {
-            const labelText = isDark ? 'Turn on Light' : 'Make it Dark';
-            themeToggle.setAttribute('aria-label', labelText);
-            themeToggle.setAttribute('title', labelText);
+            const stateLabel = isDark ? 'Theme: Dark theme' : 'Theme: Light theme';
+            themeToggle.setAttribute('aria-label', stateLabel);
+            themeToggle.setAttribute('title', 'Theme');
             themeToggle.classList.toggle('is-active', !isDark);
-            const textSpan = themeToggle.querySelector('.menu-item-text');
-            if (textSpan) {
-                textSpan.textContent = labelText;
-            }
         }
     };
 
@@ -1070,11 +1066,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isHidden) {
             document.documentElement.classList.add('motion-hidden');
             if (animationToggle) {
-                animationToggle.setAttribute('aria-label', 'Play the Pop');
-                animationToggle.setAttribute('title', 'Play the Pop');
+                animationToggle.setAttribute('aria-label', 'Motion: Zen Motion');
+                animationToggle.setAttribute('title', 'Motion');
                 animationToggle.classList.remove('is-active');
-                const textSpan = animationToggle.querySelector('.menu-item-text');
-                if (textSpan) textSpan.textContent = 'Play the Pop';
             }
             calmAudio.setEffectEnabled(false, fromUserGesture);
 
@@ -1094,11 +1088,9 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             document.documentElement.classList.remove('motion-hidden');
             if (animationToggle) {
-                animationToggle.setAttribute('aria-label', 'Step into Zen');
-                animationToggle.setAttribute('title', 'Step into Zen');
+                animationToggle.setAttribute('aria-label', 'Motion: Pop Motion');
+                animationToggle.setAttribute('title', 'Motion');
                 animationToggle.classList.add('is-active');
-                const textSpan = animationToggle.querySelector('.menu-item-text');
-                if (textSpan) textSpan.textContent = 'Step into Zen';
             }
             if (animationToggle) {
                 calmAudio.setEffectEnabled(true, fromUserGesture);
