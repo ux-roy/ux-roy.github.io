@@ -173,17 +173,15 @@ html.motion-hidden #custom-cursor-fx {
 /* Pop Mode Cursor Enhancements (Physics-based spring in lighter coral, glare-free) */
 @media (prefers-reduced-motion: no-preference) {
     html:not(.motion-hidden) {
-        --cursor-spring-easing: linear(
-            0, 0.016 0.5%, 0.06 1%, 0.226 2%, 1.116 5.4%, 1.375 6.6%,
-            1.527 7.7%, 1.565 8.2%, 1.585 8.8%, 1.581 9.3%, 1.559 9.8%,
-            1.458 10.9%, 0.937 14.3%, 0.784 15.5%, 0.693 16.6%, 0.67 17.1%,
-            0.657 17.7%, 0.671 18.7%, 0.729 19.8%, 1.042 23.3%, 1.13 24.5%,
-            1.182 25.6%, 1.201 26.7%, 1.192 27.7%, 1.156 28.8%, 0.977 32.2%,
-            0.925 33.4%, 0.894 34.5%, 0.882 35.6%, 0.887 36.6%, 0.907 37.7%,
-            1.045 42.4%, 1.069 44.5%, 1.059 46.3%, 0.979 50.9%, 0.96 53.4%,
-            0.966 55.3%, 1.013 59.9%, 1.024 62.3%, 0.986 71.2%, 1.008 79.9%,
-            0.995 88.9%, 1
-        );
+        --cursor-spring-easing: linear(0, 0.016 0.5%, 0.06 1%, 0.226 2%, 1.116 5.4%, 1.375 6.6%,
+                1.527 7.7%, 1.565 8.2%, 1.585 8.8%, 1.581 9.3%, 1.559 9.8%,
+                1.458 10.9%, 0.937 14.3%, 0.784 15.5%, 0.693 16.6%, 0.67 17.1%,
+                0.657 17.7%, 0.671 18.7%, 0.729 19.8%, 1.042 23.3%, 1.13 24.5%,
+                1.182 25.6%, 1.201 26.7%, 1.192 27.7%, 1.156 28.8%, 0.977 32.2%,
+                0.925 33.4%, 0.894 34.5%, 0.882 35.6%, 0.887 36.6%, 0.907 37.7%,
+                1.045 42.4%, 1.069 44.5%, 1.059 46.3%, 0.979 50.9%, 0.96 53.4%,
+                0.966 55.3%, 1.013 59.9%, 1.024 62.3%, 0.986 71.2%, 1.008 79.9%,
+                0.995 88.9%, 1);
     }
 
     @supports not (transition-timing-function: linear(0, 1)) {
@@ -672,7 +670,8 @@ html.has-custom-cursor #project-video {
 .menu-item {
     display: flex;
     align-items: center;
-    gap: 12px;
+    justify-content: space-between;
+    gap: 16px;
     padding: 10px 14px;
     width: 100%;
     white-space: nowrap;
@@ -691,19 +690,76 @@ html.has-custom-cursor #project-video {
     position: relative;
 }
 
-.menu-item-icon {
+.menu-toggle-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 48px;
+    height: 26px;
+    padding: 2px;
+    border-radius: 999px;
+    background: rgba(var(--ice-rgb), 0.12);
+    border: 1px solid var(--glass-border);
+    flex-shrink: 0;
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.menu-toggle-circle {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--text-secondary);
+    box-shadow: 0 1px 4px var(--shadow-color);
+    transition: transform 0.28s cubic-bezier(0.34, 1.35, 0.64, 1), background-color 0.25s ease;
+}
+
+.menu-toggle-slot {
+    position: relative;
+    z-index: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: var(--text-secondary);
-    width: 16px;
-    height: 16px;
+    width: 20px;
+    height: 20px;
+    transition: color 0.25s ease, opacity 0.25s ease;
 }
 
-.menu-icon {
+.menu-toggle-slot--off {
+    color: var(--bg-color);
+    opacity: 1;
+}
+
+.menu-toggle-slot--on {
+    color: var(--text-secondary);
+    opacity: 0.55;
+}
+
+.menu-toggle-icon {
     display: block;
-    stroke: var(--text-secondary);
-    transition: stroke 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.menu-toggle-item.is-active .menu-toggle-pill {
+    background: rgba(var(--ice-rgb), 0.22);
+    border-color: rgba(var(--ice-rgb), 0.32);
+}
+
+.menu-toggle-item.is-active .menu-toggle-circle {
+    transform: translateX(22px);
+    background: var(--text-primary);
+}
+
+.menu-toggle-item.is-active .menu-toggle-slot--off {
+    color: var(--text-secondary);
+    opacity: 0.55;
+}
+
+.menu-toggle-item.is-active .menu-toggle-slot--on {
+    color: var(--bg-color);
+    opacity: 1;
 }
 
 .menu-item:hover,
@@ -718,9 +774,9 @@ html.has-custom-cursor #project-video {
     outline-offset: -2px;
 }
 
-.menu-item:hover .menu-icon,
-.menu-item:focus-visible .menu-icon {
-    stroke: var(--accent-color);
+.menu-toggle-item:hover .menu-toggle-pill,
+.menu-toggle-item:focus-visible .menu-toggle-pill {
+    border-color: rgba(var(--ice-rgb), 0.45);
 }
 
 .menu-item:active {
@@ -2080,7 +2136,7 @@ h3 {
     color: #334B6E;
 }
 
-@container banner-card (inline-size <= 760px) {
+@container banner-card (inline-size <=760px) {
     .project-header-area {
         align-items: flex-start;
         gap: 16px 24px;
@@ -4289,6 +4345,9 @@ dialog.safari-install-modal.open .safari-install-content {
 
 /* Motion Control for Menu Hover Animations, Overlay Motion & Hover Uplifting */
 html.motion-hidden .menu-item,
+html.motion-hidden .menu-toggle-pill,
+html.motion-hidden .menu-toggle-circle,
+html.motion-hidden .menu-toggle-slot,
 html.motion-hidden .panel-link,
 html.motion-hidden .panel-link::after,
 html.motion-hidden .logo-menu,
@@ -4365,7 +4424,10 @@ html.motion-hidden .process-traveler-layer {
 }
 
 html.motion-hidden .banner-return-icon-btn,
-html.motion-hidden .banner-return-label {
+html.motion-hidden .banner-return-label,
+html.motion-hidden .menu-toggle-pill,
+html.motion-hidden .menu-toggle-circle,
+html.motion-hidden .menu-toggle-slot {
     transition: none !important;
 }
 
@@ -4462,7 +4524,10 @@ html.motion-hidden .banner-return-label {
     }
 
     .banner-return-icon-btn,
-    .banner-return-label {
+    .banner-return-label,
+    .menu-toggle-pill,
+    .menu-toggle-circle,
+    .menu-toggle-slot {
         transition: none !important;
     }
 

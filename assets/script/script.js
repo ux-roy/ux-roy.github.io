@@ -494,20 +494,15 @@ document.addEventListener('DOMContentLoaded', () => {
             statusBarMeta.setAttribute('content', isDark ? 'black-translucent' : 'default');
         }
 
-        // Update Theme Toggle Icon and Accessible Labels
+        // Update Theme Toggle State and Accessible Labels
         if (themeToggle) {
             const labelText = isDark ? 'Turn on Light' : 'Make it Dark';
             themeToggle.setAttribute('aria-label', labelText);
             themeToggle.setAttribute('title', labelText);
+            themeToggle.classList.toggle('is-active', !isDark);
             const textSpan = themeToggle.querySelector('.menu-item-text');
-            const iconSpan = themeToggle.querySelector('.menu-item-icon');
             if (textSpan) {
                 textSpan.textContent = labelText;
-            }
-            if (iconSpan) {
-                iconSpan.innerHTML = isDark
-                    ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`
-                    : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
             }
         }
     };
@@ -1077,12 +1072,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (animationToggle) {
                 animationToggle.setAttribute('aria-label', 'Play the Pop');
                 animationToggle.setAttribute('title', 'Play the Pop');
+                animationToggle.classList.remove('is-active');
                 const textSpan = animationToggle.querySelector('.menu-item-text');
-                const iconSpan = animationToggle.querySelector('.menu-item-icon');
                 if (textSpan) textSpan.textContent = 'Play the Pop';
-                if (iconSpan) {
-                    iconSpan.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon" aria-hidden="true"><path d="m12.342 9.316 1.764-3.527"></path><path d="m12.59 14.545 2.35 3.759"></path><path d="m13.982 12.332 4.03.447"></path><path d="M5.414 17.586 8.88 14.12"></path><path d="M9.025 9.742 5.317 5.505"></path><circle cx="11" cy="12" r="3"></circle><circle cx="15" cy="4" r="2"></circle><circle cx="16" cy="20" r="2"></circle><circle cx="20" cy="13" r="2"></circle><circle cx="4" cy="19" r="2"></circle><circle cx="4" cy="4" r="2"></circle></svg>`;
-                }
             }
             calmAudio.setEffectEnabled(false, fromUserGesture);
 
@@ -1104,12 +1096,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (animationToggle) {
                 animationToggle.setAttribute('aria-label', 'Step into Zen');
                 animationToggle.setAttribute('title', 'Step into Zen');
+                animationToggle.classList.add('is-active');
                 const textSpan = animationToggle.querySelector('.menu-item-text');
-                const iconSpan = animationToggle.querySelector('.menu-item-icon');
                 if (textSpan) textSpan.textContent = 'Step into Zen';
-                if (iconSpan) {
-                    iconSpan.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="menu-icon" aria-hidden="true"><path d="M18 12.5V10a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1.4"></path><path d="M14 11V9a2 2 0 1 0-4 0v2"></path><path d="M10 10.5V5a2 2 0 1 0-4 0v9"></path><path d="m7 15-1.76-1.76a2 2 0 0 0-2.83 2.82l3.6 3.6C7.5 21.14 9.2 22 12 22h2a8 8 0 0 0 8-8V7a2 2 0 1 0-4 0v5"></path></svg>`;
-                }
             }
             if (animationToggle) {
                 calmAudio.setEffectEnabled(true, fromUserGesture);
