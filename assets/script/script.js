@@ -496,7 +496,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Update Theme Toggle Icon and Accessible Labels
         if (themeToggle) {
-            const labelText = isDark ? 'Turn on Light' : 'Shift to Dark';
+            const labelText = isDark ? 'Turn on Light' : 'Make it Dark';
             themeToggle.setAttribute('aria-label', labelText);
             themeToggle.setAttribute('title', labelText);
             const textSpan = themeToggle.querySelector('.menu-item-text');
