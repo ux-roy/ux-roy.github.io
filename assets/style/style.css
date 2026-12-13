@@ -996,11 +996,11 @@ h3 {
 }
 
 /* ------------------------------------------------------------------------- */
-/* 4.2 Design Process Diagram (Integrated & Interactive)                     */
+/* 4.1 Design Process Diagram (Integrated & Interactive)                     */
 /* ------------------------------------------------------------------------- */
 .process-section {
-    margin-top: 44px;
-    margin-bottom: 30px;
+    margin-top: 0;
+    margin-bottom: 44px;
     width: 100%;
     position: relative;
     display: flex;
@@ -1028,7 +1028,7 @@ h3 {
     margin: 0 auto;
     overflow-x: auto;
     overflow-y: visible;
-    padding: 76px 75px 28px 75px;
+    padding: 76px 75px 44px 75px;
     scrollbar-width: thin;
     scrollbar-color: var(--accent-light) transparent;
 }
@@ -2947,8 +2947,8 @@ dialog.modal.open .modal-content {
     }
 
     .process-section {
-        margin-top: 36px;
-        margin-bottom: 40px;
+        margin-top: 0;
+        margin-bottom: 36px;
     }
 
     .project-details-grid {
