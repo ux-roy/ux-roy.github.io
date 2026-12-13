@@ -21,10 +21,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 'Streamlining retail back-office workflows through intelligent automation and strategic UX, bridging the gap between complex data and daily warehouse operations. An all-in-one scanning app built for accuracy in inventory and restocking and boosting daily floor productivity.',
             specs: [
                 { label: 'Role', value: 'User Experience Designer' },
+                { label: 'Team', value: 'PM, 2 UX, 5 Engineers' },
+                { label: 'Duration', value: '4 Months (2025)' },
                 { label: 'Domain', value: 'Retail & E-Commerce' },
                 { label: 'Platform', value: 'Handheld Scanner' },
-                { label: 'Focus', value: 'Scan-First Automation' }
+                { label: 'Tools', value: 'Figma, Miro, Design Tokens' }
             ],
+            focus:
+                'Elevate hardware barcode scanning into a single-action command surface so floor teams resolve inventory and restocking batches in seconds.',
             kpis: [
                 { value: '+ 25%', label: 'Target Adoption' },
                 { value: '+ 15%', label: 'Productivity Uplift' },
@@ -119,10 +123,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 'An AR-powered platform for real-time virtual augmentation and smart print management that offers cleaner navigation and reduces the need for IT intervention. It replaces dense PDF manuals with spatial printer discovery and AR-guided live 3D diagnostics for quick self-troubleshooting.',
             specs: [
                 { label: 'Role', value: 'Usability Design Engineer' },
+                { label: 'Team', value: 'PM, 2 UX, 4 Mobile Eng' },
+                { label: 'Duration', value: '5 Months (2022)' },
                 { label: 'Domain', value: 'Spatial AR & IoT' },
                 { label: 'Platform', value: 'AR Connected Printers' },
-                { label: 'Focus', value: 'Zero-Ticket Self-Resolution' }
+                { label: 'Tools', value: 'Figma, ARKit, Hercules' }
             ],
+            focus:
+                'Replace dense troubleshooting manuals with spatial printer discovery and live 3D AR guidance so employees resolve hardware issues without IT tickets.',
             kpis: [
                 { value: '- 80%', label: 'Support Tickets' },
                 { value: '4x', label: 'Faster Discovery' },
@@ -216,10 +224,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 'An enterprise productivity tool that streamlines project execution, improves team visibility, and accelerates the decision-making process. It delivers a role-adaptive workspace that unites dependency graphs, AI prioritization, and centralized risk alerts to keep complex projects on track.',
             specs: [
                 { label: 'Role', value: 'Senior Product Designer' },
+                { label: 'Team', value: 'PM, UX Lead, 4 Engineers' },
+                { label: 'Duration', value: '3 Months (2024)' },
                 { label: 'Domain', value: 'Enterprise SaaS & GenAI' },
                 { label: 'Platform', value: 'B2B Web Application' },
-                { label: 'Focus', value: 'Agentic Workflow Looping' }
+                { label: 'Tools', value: 'Figma, Lovable, Claude' }
             ],
+            focus:
+                'Unite dependency mapping, explainable AI prioritization, and role-adaptive alerts into one calm workspace that surfaces delivery risks early.',
             kpis: [
                 { value: '+ 40%', label: 'Team Visibility' },
                 { value: '2.5x', label: 'Faster Risk ID' },
@@ -313,10 +325,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 'Replaced manual lab entry with real-time validation and automated tracking, delivering 100% audit-ready data integrity and high-value analysis. It features a high-density clinical data grid with sticky context headers and instant error recovery to eliminate entry bottlenecks.',
             specs: [
                 { label: 'Role', value: 'Senior UX Consultant' },
+                { label: 'Team', value: 'UX, 3 Eng, Lab SMEs' },
+                { label: 'Duration', value: '6 Months' },
                 { label: 'Domain', value: 'Healthcare & Life Science' },
                 { label: 'Platform', value: 'Desktop Web Application' },
-                { label: 'Focus', value: 'Zero-Loss Data Integrity' }
+                { label: 'Tools', value: 'Figma, Replit, Miro' }
             ],
+            focus:
+                'Eliminate manual entry rework in compliance-critical labs through inline keystroke validation, sticky dataset context, and instant error autofocus.',
             kpis: [
                 { value: '100%', label: 'Data Privacy' },
                 { value: '95%', label: 'Error Recovery' },
@@ -410,10 +426,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 'A single application unifying consumers, technicians, and garage owners to reduce fragmented touch points and eliminate operational silos. This 3-in-1 service ecosystem connects car owners, bay technicians, and workshop managers in real time to ensure peak shop productivity.',
             specs: [
                 { label: 'Role', value: 'Product & UX Designer' },
+                { label: 'Team', value: 'PM, 2 UX, 4 Engineers' },
+                { label: 'Duration', value: '4 Months' },
                 { label: 'Domain', value: 'Automotive Ecosystem' },
                 { label: 'Platform', value: 'Mobile & Browser Web' },
-                { label: 'Focus', value: 'Multi-Role Ecosystem' }
+                { label: 'Tools', value: 'Adobe XD, Illustrator, Miro' }
             ],
+            focus:
+                'Synchronize vehicle owners, bay technicians, and garage managers on one real-time platform with QR intake and transparent repair approvals.',
             kpis: [
                 { value: '+ 45%', label: 'Faster Processing' },
                 { value: '90%', label: 'Diagnosis Accuracy' },
@@ -507,10 +527,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 'Meet people nearby through shared interests and real-world activities in a zero-noise space built for genuine connection without the pressure to perform. Activity-first proximity circles smoothly move users from lightweight discovery into safe, real-world meetups.',
             specs: [
                 { label: 'Role', value: 'Lead Product Designer' },
+                { label: 'Team', value: 'PM, UX, 3 Mobile Eng' },
+                { label: 'Duration', value: '3 Months' },
                 { label: 'Domain', value: 'Social Media Networking' },
                 { label: 'Platform', value: 'Android & iOS (API)' },
-                { label: 'Focus', value: 'Zero-Noise Real-Meetups' }
+                { label: 'Tools', value: 'Adobe XD, Photoshop, Miro' }
             ],
+            focus:
+                'Shift social discovery away from performative feeds toward lightweight, privacy-safe proximity circles built around shared real-world activities.',
             kpis: [
                 { value: '+ 65%', label: 'Activity Signups' },
                 { value: '- 40%', label: 'Digital Fatigue' },
@@ -656,6 +680,7 @@ document.addEventListener('DOMContentLoaded', () => {
         title: document.getElementById('insight-title'),
         summary: document.getElementById('insight-summary'),
         specs: document.getElementById('insight-specs'),
+        focus: document.getElementById('insight-focus'),
         kpis: document.getElementById('insight-kpis'),
         coverImg: document.getElementById('insight-cover-img'),
         contextLead: document.getElementById('context-lead'),
@@ -712,6 +737,62 @@ document.addEventListener('DOMContentLoaded', () => {
         return el;
     };
 
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const SPEC_ICON_SHAPES = {
+        Role: [
+            ['path', { d: 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2' }],
+            ['circle', { cx: '12', cy: '7', r: '4' }]
+        ],
+        Team: [
+            ['path', { d: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2' }],
+            ['circle', { cx: '9', cy: '7', r: '4' }],
+            ['path', { d: 'M22 21v-2a4 4 0 0 0-3-3.87' }],
+            ['path', { d: 'M16 3.13a4 4 0 0 1 0 7.75' }]
+        ],
+        Duration: [
+            ['circle', { cx: '12', cy: '12', r: '10' }],
+            ['polyline', { points: '12 6 12 12 16 14' }]
+        ],
+        Domain: [
+            ['path', { d: 'm12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z' }],
+            ['path', { d: 'm2 12 8.58 3.91a2 2 0 0 0 1.66 0L20.8 12' }],
+            ['path', { d: 'm2 17 8.58 3.91a2 2 0 0 0 1.66 0L20.8 17' }]
+        ],
+        Platform: [
+            ['rect', { width: '20', height: '14', x: '2', y: '3', rx: '2' }],
+            ['line', { x1: '8', x2: '16', y1: '21', y2: '21' }],
+            ['line', { x1: '12', x2: '12', y1: '17', y2: '21' }]
+        ],
+        Tools: [
+            ['path', { d: 'M12 19l7-7 3 3-7 7-3-3z' }],
+            ['path', { d: 'M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z' }],
+            ['path', { d: 'M2 2l7.586 7.586' }],
+            ['circle', { cx: '11', cy: '11', r: '2' }]
+        ]
+    };
+
+    const createSpecIcon = (label) => {
+        const shapes = SPEC_ICON_SHAPES[label];
+        if (!shapes) return null;
+        const svg = document.createElementNS(SVG_NS, 'svg');
+        svg.setAttribute('class', 'spec-icon');
+        svg.setAttribute('width', '14');
+        svg.setAttribute('height', '14');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '1.8');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        shapes.forEach(([tag, attrs]) => {
+            const shape = document.createElementNS(SVG_NS, tag);
+            Object.entries(attrs).forEach(([key, val]) => shape.setAttribute(key, val));
+            svg.appendChild(shape);
+        });
+        return svg;
+    };
+
     /* ====================================================================== */
     /* Case Study Renderer                                                    */
     /* ====================================================================== */
@@ -752,10 +833,19 @@ document.addEventListener('DOMContentLoaded', () => {
             clearNode(els.specs);
             study.specs.forEach((spec) => {
                 const wrapper = createEl('div', 'spec-item');
-                wrapper.appendChild(createEl('dt', '', spec.label));
+                const dt = createEl('dt');
+                const icon = createSpecIcon(spec.label);
+                if (icon) dt.appendChild(icon);
+                dt.appendChild(createEl('span', '', spec.label));
+                wrapper.appendChild(dt);
                 wrapper.appendChild(createEl('dd', '', spec.value));
                 els.specs.appendChild(wrapper);
             });
+        }
+
+        // Core Focus Statement
+        if (els.focus) {
+            els.focus.textContent = study.focus;
         }
 
         // KPIs

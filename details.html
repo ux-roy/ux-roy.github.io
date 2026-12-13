@@ -122,7 +122,7 @@
     <!-- Site Stylesheets                                                      -->
     <!-- --------------------------------------------------------------------- -->
     <link rel="stylesheet" href="assets/style/style.css?v=84">
-    <link rel="stylesheet" href="assets/style/details.css?v=20">
+    <link rel="stylesheet" href="assets/style/details.css?v=23">
     <link rel="expect" href="#insights-article" blocking="render">
 
     <!-- --------------------------------------------------------------------- -->
@@ -140,7 +140,7 @@
     <!-- Local System Scripts (Deferred)                                       -->
     <!-- --------------------------------------------------------------------- -->
     <script src="assets/script/script.js?v=61" defer></script>
-    <script src="assets/script/details.js?v=10" defer></script>
+    <script src="assets/script/details.js?v=12" defer></script>
 </head>
 
 <body class="details-page">
@@ -173,7 +173,7 @@
     <!-- --------------------------------------------------------------------- -->
     <div class="details-shell">
 
-        <!-- Side Navigation Panel -->
+        <!-- Side Navigation -->
         <aside class="studies-sidebar" aria-label="Portfolio Navigation">
             <div class="studies-sidebar-inner">
                 <div class="sidebar-brand-bar">
@@ -298,13 +298,13 @@
             </div>
         </aside>
 
-        <!-- Detail Insights Canvas -->
+        <!-- Insight Details -->
         <main class="insights-main" id="study-insights" tabindex="-1">
             <div class="sr-only visually-hidden" id="study-live-region" aria-live="polite" aria-atomic="true"></div>
 
             <article class="insights-article" id="insights-article">
 
-                <!-- 1. Metatag Intro Header -->
+                <!-- 1. Introduction Header -->
                 <header class="insight-hero">
                     <div class="insight-title-block">
                         <p class="insight-subtitle" id="insight-subtitle">Retail Warehouse Operation</p>
@@ -323,61 +323,7 @@
                         </p>
                     </div>
 
-                    <!-- Minimal Metadata Strip -->
-                    <dl class="insight-specs" id="insight-specs">
-                        <div class="spec-item">
-                            <dt>Role</dt>
-                            <dd>User Experience Designer</dd>
-                        </div>
-                        <div class="spec-item">
-                            <dt>Domain</dt>
-                            <dd>Retail &amp; E-Commerce</dd>
-                        </div>
-                        <div class="spec-item">
-                            <dt>Platform</dt>
-                            <dd>Handheld Scanner</dd>
-                        </div>
-                        <div class="spec-item">
-                            <dt>Focus</dt>
-                            <dd>Scan-First Automation</dd>
-                        </div>
-                    </dl>
-
-                    <!-- 2. Hero Visual Showcase -->
-                    <figure class="insight-cover-figure">
-                        <div class="insight-cover-frame">
-                            <img src="assets/image/cover-1.webp" alt="Omni P3 case study product preview"
-                                class="insight-cover-img" id="insight-cover-img" width="1376" height="768"
-                                loading="eager" decoding="async">
-                        </div>
-                    </figure>
-
-                    <!-- Headline Impact KPIs -->
-                    <div class="insight-kpis" id="insight-kpis" role="group" aria-label="Key Impact Metrics">
-                        <div class="kpi-card">
-                            <strong class="kpi-value">+ 25%</strong>
-                            <span class="kpi-label">Target Adoption</span>
-                        </div>
-                        <div class="kpi-card">
-                            <strong class="kpi-value">+ 15%</strong>
-                            <span class="kpi-label">Productivity Uplift</span>
-                        </div>
-                        <div class="kpi-card">
-                            <strong class="kpi-value">35%</strong>
-                            <span class="kpi-label">User Engagement</span>
-                        </div>
-                    </div>
-
-                    <!-- Visual Showcase -->
-                    <figure class="insight-cover-figure">
-                        <div class="insight-cover-frame">
-                            <img src="assets/image/cover-1.webp" alt="Omni P3 case study product preview"
-                                class="insight-cover-img" id="insight-cover-img" width="1376" height="768"
-                                loading="eager" decoding="async">
-                        </div>
-                    </figure>
-
-                    <!-- Minimal Metadata -->
+                    <!-- 1.1 Meta Data -->
                     <div class="insight-specs-wrap">
                         <dl class="insight-specs" id="insight-specs">
                             <div class="spec-item">
@@ -462,7 +408,16 @@
                         </dl>
                     </div>
 
-                    <!-- Visual Showcase -->
+                    <!-- 1.2 Core Focus -->
+                    <div class="insight-focus-card" role="note" aria-label="Core Focus">
+                        <span class="focus-label">Core Focus</span>
+                        <p class="focus-statement" id="insight-focus">
+                            Elevate hardware barcode scanning into a single-action command surface so floor teams
+                            resolve inventory and restocking batches in seconds.
+                        </p>
+                    </div>
+
+                    <!-- 1.3 Cover Image -->
                     <figure class="insight-cover-figure">
                         <div class="insight-cover-frame">
                             <img src="assets/image/cover-1.webp" alt="Omni P3 case study product preview"
@@ -471,7 +426,7 @@
                         </div>
                     </figure>
 
-                    <!-- Key Statistics -->
+                    <!-- 1.4 Key Stats -->
                     <div class="insight-kpis" id="insight-kpis" role="group" aria-label="Key Impact Metrics">
                         <div class="kpi-card">
                             <strong class="kpi-value">+ 25%</strong>
@@ -488,24 +443,23 @@
                     </div>
                 </header>
 
-                <!-- 3. Section Jump Scrollspy -->
+                <!-- 3. Insights Scrollspy -->
                 <nav class="insight-toc" id="insight-toc" aria-label="Case study sections">
-                    <a href="#sec-context" class="toc-link" aria-current="true">01 Context</a>
-                    <a href="#sec-research" class="toc-link">02 Insights</a>
-                    <a href="#sec-decisions" class="toc-link">03 Strategy</a>
+                    <a href="#sec-context" class="toc-link" aria-current="true">01 Challenge</a>
+                    <a href="#sec-research" class="toc-link">02 Research</a>
+                    <a href="#sec-decisions" class="toc-link">03 Approach</a>
                     <a href="#sec-craft" class="toc-link">04 Solution</a>
-                    <a href="#sec-impact" class="toc-link">05 Impact</a>
+                    <a href="#sec-impact" class="toc-link">05 Delivery</a>
                     <a href="#sec-reflection" class="toc-link">06 Takeaways</a>
                 </nav>
 
-                <!-- 4. Key Structured Insight -->
+                <!-- 4. Insight Depictions -->
                 <div class="insight-sections" id="insight-sections">
-
-                    <!-- 01. Context & Problem Statements -->
+                    <!-- 01. Problem Statement & Scope -->
                     <section id="sec-context" class="insight-section" tabindex="-1">
                         <div class="section-heading-row">
                             <span class="section-num">01</span>
-                            <h2 class="insight-section-title">Context &amp; Problem Space</h2>
+                            <h2 class="insight-section-title">Problem Statement &amp; Scope</h2>
                         </div>
                         <p class="insight-prose" id="context-lead">
                             Retail store associates and warehouse leads were navigating fragmented legacy screens during
@@ -520,11 +474,11 @@
                         </ul>
                     </section>
 
-                    <!-- 02. Research & Discovery Insights -->
+                    <!-- 02. Discovery & Field Insights -->
                     <section id="sec-research" class="insight-section" tabindex="-1">
                         <div class="section-heading-row">
                             <span class="section-num">02</span>
-                            <h2 class="insight-section-title">Research &amp; Key Insights</h2>
+                            <h2 class="insight-section-title">Discovery &amp; Field Insights</h2>
                         </div>
                         <p class="insight-prose" id="research-lead">
                             Field observation with floor associates, store managers, and print coordinators revealed
@@ -551,7 +505,7 @@
                         </div>
                     </section>
 
-                    <!-- 03. UX Strategy & Design Decisions -->
+                    <!-- 03. UX Strategy & Decisions -->
                     <section id="sec-decisions" class="insight-section" tabindex="-1">
                         <div class="section-heading-row">
                             <span class="section-num">03</span>
@@ -595,11 +549,11 @@
                         </div>
                     </section>
 
-                    <!-- 04. Key Solution & Craft Highlights -->
+                    <!-- 04. Design Execution & Flows -->
                     <section id="sec-craft" class="insight-section" tabindex="-1">
                         <div class="section-heading-row">
                             <span class="section-num">04</span>
-                            <h2 class="insight-section-title">Solution Architecture</h2>
+                            <h2 class="insight-section-title">Design Execution &amp; Flows</h2>
                         </div>
                         <div class="pillars-grid" id="craft-pillars">
                             <div class="pillar-item">
@@ -625,11 +579,11 @@
                         </div>
                     </section>
 
-                    <!-- 05. Measurable Impact & Validation -->
+                    <!-- 05. Rollout, Handoff & Validation -->
                     <section id="sec-impact" class="insight-section" tabindex="-1">
                         <div class="section-heading-row">
                             <span class="section-num">05</span>
-                            <h2 class="insight-section-title">Real Impact &amp; Validation</h2>
+                            <h2 class="insight-section-title">Rollout, Handoff &amp; Validation</h2>
                         </div>
                         <p class="insight-prose" id="impact-lead">
                             Post-rollout usability benchmarks confirmed significant reductions in visual clutter and
@@ -643,11 +597,11 @@
                         </ul>
                     </section>
 
-                    <!-- 06. Takeaway & Learning Reflection -->
+                    <!-- 06. Key Learnings & Future Scope -->
                     <section id="sec-reflection" class="insight-section" tabindex="-1">
                         <div class="section-heading-row">
                             <span class="section-num">06</span>
-                            <h2 class="insight-section-title">Takeaways &amp; Reflection</h2>
+                            <h2 class="insight-section-title">Key Learnings &amp; Future Scope</h2>
                         </div>
                         <p class="insight-prose" id="reflection-text">
                             Designing for physical retail environments proved that removing optionality is often more
@@ -656,10 +610,9 @@
                             replenishment prompts before stockouts occur.
                         </p>
                     </section>
-
                 </div>
 
-                <!-- 5. Sequence Slide Stepper -->
+                <!-- 5. Projects Stepper -->
                 <nav class="insight-pager" aria-label="Next and previous case studies">
                     <a href="details.html?study=hype-and-vibe" class="pager-card pager-prev" id="pager-prev">
                         <span class="pager-dir">
