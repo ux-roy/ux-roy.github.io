@@ -12,15 +12,15 @@
     --ice-color: #0369A1;
     --ice-rgb: 3, 105, 161;
     --ice-surface: #E2EFFC;
-    --semantic-context: #B45309;
-    --semantic-action: #0369A1;
-    --semantic-results: #047857;
+    --semantic-context: #92400E;
+    --semantic-action: #075985;
+    --semantic-results: #065F46;
     --cursor-color: #CE3B33;
     --cursor-rgb: 206, 59, 51;
     --cursor-light-rgb: 242, 124, 117;
-    --font-heading: 'Poppins', sans-serif;
-    --font-body: 'Poppins', sans-serif;
-    --font-section: 'Lora', serif;
+    --font-heading: 'Lato', sans-serif;
+    --font-body: 'Lato', sans-serif;
+    --font-section: 'Gloock', serif;
 
     /* Unified Fluid Typography Scale (preserves user/OS root 1rem, max <= 2.5x min) */
     --text-xs: clamp(0.8125rem, 0.78rem + 0.12vw, 0.875rem);
@@ -863,7 +863,7 @@ h4 {
 .section-title {
     font-family: var(--font-section);
     font-size: var(--text-h2);
-    font-weight: 700;
+    font-weight: 400;
     line-height: var(--leading-tight);
     margin-top: 20px;
     letter-spacing: 0.02em;
@@ -900,7 +900,7 @@ h4 {
 .subtitle {
     font-size: clamp(1.15rem, 1rem + 0.8vw, 1.75rem);
     font-family: var(--font-section);
-    font-weight: 700;
+    font-weight: 400;
     line-height: var(--leading-snug);
     margin-bottom: 5px;
 }
@@ -908,9 +908,9 @@ h4 {
 .main-title {
     font-family: var(--font-section);
     font-size: var(--text-h1);
-    font-weight: 800;
+    font-weight: 400;
     line-height: 1.08;
-    letter-spacing: -0.02em;
+    letter-spacing: 0.1rem;
     margin-bottom: 8px;
     text-wrap: balance;
 }
@@ -2078,7 +2078,7 @@ h4 {
 .thank-you-text {
     font-family: var(--font-section);
     font-size: var(--text-display-sm);
-    font-weight: 700;
+    font-weight: 400;
     line-height: var(--leading-tight);
     color: var(--text-primary);
     text-align: center;

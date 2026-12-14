@@ -115,15 +115,14 @@
     <!-- --------------------------------------------------------------------- -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;family=Lora:wght@400;500;600;700&amp;display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Gloock&amp;family=Lato:wght@300;400;700;900&amp;display=swap"
         rel="stylesheet">
 
     <!-- --------------------------------------------------------------------- -->
     <!-- Site Stylesheets                                                      -->
     <!-- --------------------------------------------------------------------- -->
-    <link rel="stylesheet" href="assets/style/main.css?v=85">
-    <link rel="stylesheet" href="assets/style/details.css?v=25">
+    <link rel="stylesheet" href="assets/style/main.css?v=87">
+    <link rel="stylesheet" href="assets/style/page.css?v=31">
     <link rel="expect" href="#insights-article" blocking="render">
 
     <!-- --------------------------------------------------------------------- -->
@@ -141,7 +140,7 @@
     <!-- Local System Scripts (Deferred)                                       -->
     <!-- --------------------------------------------------------------------- -->
     <script src="assets/script/main.js?v=61" defer></script>
-    <script src="assets/script/details.js?v=14" defer></script>
+    <script src="assets/script/page.js?v=17" defer></script>
 </head>
 
 <body class="details-page">
@@ -151,8 +150,7 @@
     <!-- --------------------------------------------------------------------- -->
     <header class="floating-header">
         <nav class="details-top-pill" aria-label="Portfolio Return">
-            <a href="index.html#works" class="details-back-link"
-                aria-labelledby="details-back-tooltip">
+            <a href="index.html#works" class="details-back-link" aria-labelledby="details-back-tooltip">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M9 14 4 9l5-5" />
@@ -321,47 +319,12 @@
                             <span class="meta-pill">Retail Operations</span>
                             <span class="meta-pill">Inventory Automation</span>
                         </div>
-                        <div class="project-details-grid" id="project-details-grid">
-                            <div class="detail-col">
-                                <div class="detail-header-wrapper">
-                                    <div class="vertical-line-decorator" aria-hidden="true"></div>
-                                    <h2 class="detail-title">Pain Points <span
-                                            class="detail-title-tag detail-title-tag--context">(Context)</span></h2>
-                                </div>
-                                <ul class="detail-list">
-                                    <li>Poor batch and inventory tracking.</li>
-                                    <li>Outdated batch visibility system.</li>
-                                    <li>High reprinting and operational cost.</li>
-                                    <li>Frequent stockouts on retail floors.</li>
-                                </ul>
-                            </div>
-                            <div class="detail-col">
-                                <div class="detail-header-wrapper">
-                                    <div class="vertical-line-decorator" aria-hidden="true"></div>
-                                    <h2 class="detail-title">Design Fixes <span
-                                            class="detail-title-tag detail-title-tag--action">(Action)</span></h2>
-                                </div>
-                                <ul class="detail-list">
-                                    <li>Streamlined quick tasks by scanning.</li>
-                                    <li>Cleaner dashboard for all user group.</li>
-                                    <li>Mobile-first approach rush hours.</li>
-                                    <li>Boosting all batches print &amp; publish.</li>
-                                </ul>
-                            </div>
-                            <div class="detail-col">
-                                <div class="detail-header-wrapper">
-                                    <div class="vertical-line-decorator" aria-hidden="true"></div>
-                                    <h2 class="detail-title">Real Impact <span
-                                            class="detail-title-tag detail-title-tag--results">(Results)</span></h2>
-                                </div>
-                                <ul class="detail-list">
-                                    <li>Show only essentials in the UI.</li>
-                                    <li>Increase productivity by 10% ~ 15%.</li>
-                                    <li>Achieved targeted adoption 25%.</li>
-                                    <li>More 20% customer engagements.</li>
-                                </ul>
-                            </div>
-                        </div>
+                        <p class="insight-summary" id="insight-summary">
+                            Streamlining retail back-office workflows through intelligent automation and strategic UX,
+                            bridging the gap between complex data and daily operations. Designed to elevate hardware
+                            barcode scanning into a single-action command surface so floor teams resolve inventory and
+                            restocking batches in seconds.
+                        </p>
                     </div>
 
                     <!-- 1.1 Meta Data -->
@@ -449,12 +412,51 @@
                         </dl>
                     </div>
 
-                    <!-- 1.2 Cover Image -->
+                    <!-- 1.2 Cover Image & CAR Highlights -->
                     <figure class="insight-cover-figure">
                         <div class="insight-cover-frame">
                             <img src="assets/image/cover-1.webp" alt="Omni P3 case study product preview"
                                 class="insight-cover-img" id="insight-cover-img" width="1376" height="768"
                                 loading="eager" decoding="async">
+                        </div>
+
+                        <div class="project-details-grid" id="project-details-grid">
+                            <div class="detail-col detail-col--context">
+                                <div class="detail-header-wrapper">
+                                    <h2 class="detail-title">Pain points <span
+                                            class="detail-title-tag detail-title-tag--context">(Context)</span></h2>
+                                </div>
+                                <ul class="detail-list">
+                                    <li>Poor batch and inventory tracking.</li>
+                                    <li>Outdated batch visibility system.</li>
+                                    <li>High reprinting and operational cost.</li>
+                                    <li>Frequent stockouts on retail floors.</li>
+                                </ul>
+                            </div>
+                            <div class="detail-col detail-col--action">
+                                <div class="detail-header-wrapper">
+                                    <h2 class="detail-title">Design fixes <span
+                                            class="detail-title-tag detail-title-tag--action">(Action)</span></h2>
+                                </div>
+                                <ul class="detail-list">
+                                    <li>Streamlined quick tasks by scanning.</li>
+                                    <li>Cleaner dashboard for all user group.</li>
+                                    <li>Mobile-first approach rush hours.</li>
+                                    <li>Boosting all batches print &amp; publish.</li>
+                                </ul>
+                            </div>
+                            <div class="detail-col detail-col--results">
+                                <div class="detail-header-wrapper">
+                                    <h2 class="detail-title">Real impact <span
+                                            class="detail-title-tag detail-title-tag--results">(Results)</span></h2>
+                                </div>
+                                <ul class="detail-list">
+                                    <li>Show only essentials in the UI.</li>
+                                    <li>Increase productivity by 10% ~ 15%.</li>
+                                    <li>Achieved targeted adoption 25%.</li>
+                                    <li>More 20% customer engagements.</li>
+                                </ul>
+                            </div>
                         </div>
                     </figure>
                 </header>
@@ -612,14 +614,6 @@
                             <li>Achieved 25% targeted platform adoption across pilot retail groups.</li>
                             <li>Drove 20%+ improvement in downstream customer engagement via shelf availability.</li>
                         </ul>
-                        <!-- Core Focus -->
-                        <div class="insight-focus-card" role="note" aria-label="Core Focus">
-                            <span class="focus-label">Core Focus</span>
-                            <p class="focus-statement" id="insight-focus">
-                                Elevate hardware barcode scanning into a single-action command surface so floor teams
-                                resolve inventory and restocking batches in seconds.
-                            </p>
-                        </div>
                     </section>
 
                     <!-- 4.F Takeaways -->

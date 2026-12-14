@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
             tags: ['Retail Operations', 'Inventory Automation'],
             detailsGrid: [
                 {
-                    title: 'Pain Points',
+                    title: 'Pain points',
                     tag: '(Context)',
                     tagModifier: 'context',
                     items: [
@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     ]
                 },
                 {
-                    title: 'Design Fixes',
+                    title: 'Design fixes',
                     tag: '(Action)',
                     tagModifier: 'action',
                     items: [
@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     ]
                 },
                 {
-                    title: 'Real Impact',
+                    title: 'Real impact',
                     tag: '(Results)',
                     tagModifier: 'results',
                     items: [
@@ -60,8 +60,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 { label: 'Platform', value: 'Handheld Scanner' },
                 { label: 'Tools', value: 'Figma, Miro, Design Tokens' }
             ],
-            focus:
-                'Elevate hardware barcode scanning into a single-action command surface so floor teams resolve inventory and restocking batches in seconds.',
+            summary:
+                'Streamlining retail back-office workflows through intelligent automation and strategic UX, bridging the gap between complex data and daily operations. Designed to elevate hardware barcode scanning into a single-action command surface so floor teams resolve inventory and restocking batches in seconds.',
             kpis: [
                 { value: '+ 25%', label: 'Target Adoption' },
                 { value: '+ 15%', label: 'Productivity Uplift' },
@@ -154,7 +154,7 @@ document.addEventListener('DOMContentLoaded', () => {
             tags: ['Spatial AR App', 'Hybrid IoT System'],
             detailsGrid: [
                 {
-                    title: 'Pain Points',
+                    title: 'Pain points',
                     tag: '(Context)',
                     tagModifier: 'context',
                     items: [
@@ -165,7 +165,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     ]
                 },
                 {
-                    title: 'Design Fixes',
+                    title: 'Design fixes',
                     tag: '(Action)',
                     tagModifier: 'action',
                     items: [
@@ -176,7 +176,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     ]
                 },
                 {
-                    title: 'Real Impact',
+                    title: 'Real impact',
                     tag: '(Results)',
                     tagModifier: 'results',
                     items: [
@@ -195,8 +195,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 { label: 'Platform', value: 'AR Connected Printers' },
                 { label: 'Tools', value: 'Figma, ARKit, Hercules' }
             ],
-            focus:
-                'Replace dense troubleshooting manuals with spatial printer discovery and live 3D AR guidance so employees resolve hardware issues without IT tickets.',
+            summary:
+                'AR-powered platform for real-time virtual augmentation and spatial print fleet management that offers cleaner navigation and reduces IT intervention. Replaces dense troubleshooting manuals with spatial printer discovery and live 3D AR guidance so employees resolve hardware issues without IT tickets.',
             kpis: [
                 { value: '- 80%', label: 'Support Tickets' },
                 { value: '4x', label: 'Faster Discovery' },
@@ -288,7 +288,7 @@ document.addEventListener('DOMContentLoaded', () => {
             tags: ['AI Productivity', 'Workflow Automation'],
             detailsGrid: [
                 {
-                    title: 'Pain Points',
+                    title: 'Pain points',
                     tag: '(Context)',
                     tagModifier: 'context',
                     items: [
@@ -299,7 +299,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     ]
                 },
                 {
-                    title: 'Design Fixes',
+                    title: 'Design fixes',
                     tag: '(Action)',
                     tagModifier: 'action',
                     items: [
@@ -310,7 +310,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     ]
                 },
                 {
-                    title: 'Real Impact',
+                    title: 'Real impact',
                     tag: '(Results)',
                     tagModifier: 'results',
                     items: [
@@ -329,8 +329,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 { label: 'Platform', value: 'B2B Web Application' },
                 { label: 'Tools', value: 'Figma, Lovable, Claude' }
             ],
-            focus:
-                'Unite dependency mapping, explainable AI prioritization, and role-adaptive alerts into one calm workspace that surfaces delivery risks early.',
+            summary:
+                'An enterprise productivity tool that streamlines project execution, improves team visibility, and accelerates the decision-making process. Unites dependency mapping, explainable AI prioritization, and role-adaptive alerts into one calm workspace that surfaces delivery risks early.',
             kpis: [
                 { value: '+ 40%', label: 'Team Visibility' },
                 { value: '2.5x', label: 'Faster Risk ID' },
@@ -422,7 +422,7 @@ document.addEventListener('DOMContentLoaded', () => {
             tags: ['Clinical HealthTech', 'Data Integrity'],
             detailsGrid: [
                 {
-                    title: 'Pain Points',
+                    title: 'Pain points',
                     tag: '(Context)',
                     tagModifier: 'context',
                     items: [
@@ -433,7 +433,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     ]
                 },
                 {
-                    title: 'Design Fixes',
+                    title: 'Design fixes',
                     tag: '(Action)',
                     tagModifier: 'action',
                     items: [
@@ -444,7 +444,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     ]
                 },
                 {
-                    title: 'Real Impact',
+                    title: 'Real impact',
                     tag: '(Results)',
                     tagModifier: 'results',
                     items: [
@@ -463,8 +463,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 { label: 'Platform', value: 'Desktop Web Application' },
                 { label: 'Tools', value: 'Figma, Replit, Miro' }
             ],
-            focus:
-                'Eliminate manual entry rework in compliance-critical labs through inline keystroke validation, sticky dataset context, and instant error autofocus.',
+            summary:
+                'Replaced manual lab entry with real-time validation and automated tracking, delivering 100% audit-ready data integrity and high-value analysis. Eliminates manual entry rework in compliance-critical labs through inline keystroke validation, sticky dataset context, and instant error autofocus.',
             kpis: [
                 { value: '100%', label: 'Data Privacy' },
                 { value: '95%', label: 'Error Recovery' },
@@ -556,7 +556,7 @@ document.addEventListener('DOMContentLoaded', () => {
             tags: ['Connected Mobility', 'Autotech Service'],
             detailsGrid: [
                 {
-                    title: 'Pain Points',
+                    title: 'Pain points',
                     tag: '(Context)',
                     tagModifier: 'context',
                     items: [
@@ -567,7 +567,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     ]
                 },
                 {
-                    title: 'Design Fixes',
+                    title: 'Design fixes',
                     tag: '(Action)',
                     tagModifier: 'action',
                     items: [
@@ -578,7 +578,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     ]
                 },
                 {
-                    title: 'Real Impact',
+                    title: 'Real impact',
                     tag: '(Results)',
                     tagModifier: 'results',
                     items: [
@@ -597,8 +597,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 { label: 'Platform', value: 'Mobile & Browser Web' },
                 { label: 'Tools', value: 'Adobe XD, Illustrator, Miro' }
             ],
-            focus:
-                'Synchronize vehicle owners, bay technicians, and garage managers on one real-time platform with QR intake and transparent repair approvals.',
+            summary:
+                'A single application unifying consumers, technicians, and garage owners to reduce fragmented touch points and eliminate operational silos. Synchronizes vehicle owners, bay technicians, and garage managers on one real-time platform with QR intake and transparent repair approvals.',
             kpis: [
                 { value: '+ 45%', label: 'Faster Processing' },
                 { value: '90%', label: 'Diagnosis Accuracy' },
@@ -690,7 +690,7 @@ document.addEventListener('DOMContentLoaded', () => {
             tags: ['Proximity Networking', 'Local Discovery'],
             detailsGrid: [
                 {
-                    title: 'Pain Points',
+                    title: 'Pain points',
                     tag: '(Context)',
                     tagModifier: 'context',
                     items: [
@@ -701,7 +701,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     ]
                 },
                 {
-                    title: 'Design Fixes',
+                    title: 'Design fixes',
                     tag: '(Action)',
                     tagModifier: 'action',
                     items: [
@@ -712,7 +712,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     ]
                 },
                 {
-                    title: 'Real Impact',
+                    title: 'Real impact',
                     tag: '(Results)',
                     tagModifier: 'results',
                     items: [
@@ -731,8 +731,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 { label: 'Platform', value: 'Android & iOS (API)' },
                 { label: 'Tools', value: 'Adobe XD, Photoshop, Miro' }
             ],
-            focus:
-                'Shift social discovery away from performative feeds toward lightweight, privacy-safe proximity circles built around shared real-world activities.',
+            summary:
+                'Meet nearby people shared same interests and activities in a zero-noise space built for genuine connection without the pressure to perform. Shifts social discovery away from performative feeds toward lightweight, privacy-safe proximity circles built around shared real-world activities.',
             kpis: [
                 { value: '+ 65%', label: 'Activity Signups' },
                 { value: '- 40%', label: 'Digital Fatigue' },
@@ -880,7 +880,7 @@ document.addEventListener('DOMContentLoaded', () => {
         title: document.getElementById('insight-title'),
         detailsGrid: document.getElementById('project-details-grid'),
         specs: document.getElementById('insight-specs'),
-        focus: document.getElementById('insight-focus'),
+        summary: document.getElementById('insight-summary'),
         kpis: document.getElementById('insight-kpis'),
         coverImg: document.getElementById('insight-cover-img'),
         contextLead: document.getElementById('context-lead'),
@@ -1194,17 +1194,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (els.detailsGrid && Array.isArray(study.detailsGrid)) {
             clearNode(els.detailsGrid);
             study.detailsGrid.forEach((col) => {
-                const colEl = createEl('div', 'detail-col');
+                const colEl = createEl('div', `detail-col detail-col--${col.tagModifier}`);
                 const header = createEl('div', 'detail-header-wrapper');
-                const decorator = createEl('div', 'vertical-line-decorator');
-                decorator.setAttribute('aria-hidden', 'true');
 
                 const heading = createEl('h2', 'detail-title');
                 heading.appendChild(document.createTextNode(`${col.title} `));
                 heading.appendChild(
                     createEl('span', `detail-title-tag detail-title-tag--${col.tagModifier}`, col.tag)
                 );
-                header.appendChild(decorator);
                 header.appendChild(heading);
                 colEl.appendChild(header);
 
@@ -1232,9 +1229,9 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        // Core Focus Statement
-        if (els.focus) {
-            els.focus.textContent = study.focus;
+        // Executive Summary
+        if (els.summary) {
+            els.summary.textContent = study.summary;
         }
 
         // KPIs
