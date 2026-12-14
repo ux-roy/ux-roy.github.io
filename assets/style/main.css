@@ -1021,11 +1021,11 @@ h4 {
 }
 
 /* ------------------------------------------------------------------------- */
-/* 4.1 Design Process Diagram (Integrated & Interactive)                     */
+/* 4.2 Design Process Diagram (Integrated & Interactive)                     */
 /* ------------------------------------------------------------------------- */
 .process-section {
-    margin-top: 0;
-    margin-bottom: 44px;
+    margin-top: 44px;
+    margin-bottom: 0;
     width: 100%;
     position: relative;
     display: flex;
@@ -1053,7 +1053,7 @@ h4 {
     margin: 0 auto;
     overflow-x: auto;
     overflow-y: visible;
-    padding: 76px 75px 44px 75px;
+    padding: 76px 75px 16px 75px;
     scrollbar-width: thin;
     scrollbar-color: var(--accent-light) transparent;
 }
@@ -2444,8 +2444,8 @@ h4 {
     }
 
     .process-section {
-        margin-top: 0;
-        margin-bottom: 36px;
+        margin-top: 36px;
+        margin-bottom: 0;
     }
 
     .contact-layout {
