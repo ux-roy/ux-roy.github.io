@@ -34,8 +34,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     tag: '(Action)',
                     tagModifier: 'action',
                     items: [
-                        'Streamlined quick tasks by scanning.',
-                        'Cleaner dashboard for all user group.',
+                        'Streamlined tasks by scanning.',
+                        'Clear dashboard for all user group.',
                         'Mobile-first approach rush hours.',
                         'Boosting all batches print & publish.'
                     ]
@@ -180,7 +180,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     tag: '(Results)',
                     tagModifier: 'results',
                     items: [
-                        '80% reduction IT support escalations.',
+                        '80% reduction IT supports.',
                         '4x faster printer discovery.',
                         'Boosted hands-on user confidence.',
                         '24/7 predictive self-service alerts.'
@@ -317,7 +317,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         'Improved team-wise visibility.',
                         'Faster risk & action identification.',
                         'Role based unified navigation.',
-                        'Enhanced productivity via AI support.'
+                        'Enhanced productivity by 20%.'
                     ]
                 }
             ],

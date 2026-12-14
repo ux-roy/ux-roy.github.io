@@ -28,6 +28,39 @@
           "url": "https://developer.mozilla.org/docs/Web/CSS/interpolate-size"
         }
       ]
+    },
+    {
+      "name": "text-box",
+      "description": "Shorthand for text-box-trim and text-box-edge to trim internal half-leading above and below text.",
+      "values": [
+        { "name": "normal" },
+        { "name": "trim-both cap alphabetic" },
+        { "name": "trim-both ex alphabetic" },
+        { "name": "trim-start cap alphabetic" },
+        { "name": "trim-end cap alphabetic" }
+      ],
+      "references": [
+        {
+          "name": "MDN Reference",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/text-box"
+        }
+      ]
+    },
+    {
+      "name": "font-size-adjust",
+      "description": "Preserves apparent text height across fallback fonts using font metric ratios such as from-font.",
+      "values": [
+        { "name": "none" },
+        { "name": "from-font" },
+        { "name": "cap-height from-font" },
+        { "name": "ex-height from-font" }
+      ],
+      "references": [
+        {
+          "name": "MDN Reference",
+          "url": "https://developer.mozilla.org/docs/Web/CSS/font-size-adjust"
+        }
+      ]
     }
   ],
   "pseudoClasses": [

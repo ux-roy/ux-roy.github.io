@@ -33,7 +33,11 @@
           "color-mix()",
           "background-color: color-mix(in srgb, var(--card-bg) 88%, var(--accent-color))",
           "interpolate-size",
-          "scroll-target-group"
+          "scroll-target-group",
+          "font-size-adjust",
+          "font-size-adjust: from-font",
+          "text-box",
+          "text-box: trim-both cap alphabetic"
         ]
       }
     ]

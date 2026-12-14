@@ -863,7 +863,6 @@ h4 {
 .section-title {
     font-family: var(--font-section);
     font-size: var(--text-h2);
-    font-size-adjust: from-font;
     font-weight: 700;
     line-height: var(--leading-tight);
     margin-top: 20px;
@@ -901,7 +900,6 @@ h4 {
 .subtitle {
     font-size: clamp(1.15rem, 1rem + 0.8vw, 1.75rem);
     font-family: var(--font-section);
-    font-size-adjust: from-font;
     font-weight: 700;
     line-height: var(--leading-snug);
     margin-bottom: 5px;
@@ -910,7 +908,6 @@ h4 {
 .main-title {
     font-family: var(--font-section);
     font-size: var(--text-h1);
-    font-size-adjust: from-font;
     font-weight: 800;
     line-height: 1.08;
     letter-spacing: -0.02em;
@@ -2081,7 +2078,6 @@ h4 {
 .thank-you-text {
     font-family: var(--font-section);
     font-size: var(--text-display-sm);
-    font-size-adjust: from-font;
     font-weight: 700;
     line-height: var(--leading-tight);
     color: var(--text-primary);
@@ -2246,16 +2242,6 @@ h4 {
 
 .social-icon-btn:active {
     transform: scale(0.96);
-}
-
-/* Dialog scroll containment (Mandatory: stops scroll chaining to underlying document) */
-dialog:modal {
-    overscroll-behavior: contain;
-}
-
-dialog::backdrop {
-    overflow: hidden;
-    overscroll-behavior: contain;
 }
 
 /* Modal Overlay Styling */
