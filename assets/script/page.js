@@ -873,6 +873,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Elements to populate dynamically when switching case studies
     const els = {
+        index: document.getElementById('insight-index'),
         tags: document.getElementById('insight-tags'),
         watchBtn: document.getElementById('insight-watch-btn'),
         liveBtn: document.getElementById('insight-live-btn'),
@@ -1189,6 +1190,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 els.liveBtn.hidden = true;
             }
         }
+        if (els.index) els.index.textContent = study.indexLabel;
         if (els.subtitle) els.subtitle.textContent = study.subtitle;
         if (els.title) els.title.textContent = study.title;
         if (els.detailsGrid && Array.isArray(study.detailsGrid)) {
@@ -1452,11 +1454,58 @@ document.addEventListener('DOMContentLoaded', () => {
     /* Sidebar, Pager & Browser History Event Handlers                        */
     /* ====================================================================== */
 
+    // Mobile collapsed Case Studies dropdown toggle
+    const mobileStudiesToggle = document.getElementById('mobile-studies-toggle');
+    const sidebarAccordions = document.getElementById('sidebar-accordions');
+    const sidebarInner = document.querySelector('.studies-sidebar-inner');
+    const sidebarGroup = sidebarAccordions ? sidebarAccordions.querySelector('.sidebar-group') : null;
+
+    const setMobileStudiesMenuOpen = (isOpen, { restoreFocus = false } = {}) => {
+        if (!mobileStudiesToggle || !sidebarAccordions) return;
+        if (isOpen && sidebarGroup) {
+            sidebarGroup.open = true;
+        }
+        sidebarAccordions.classList.toggle('is-open', isOpen);
+        mobileStudiesToggle.setAttribute('aria-expanded', String(isOpen));
+        if (!isOpen && restoreFocus) {
+            mobileStudiesToggle.focus();
+        }
+    };
+
+    if (mobileStudiesToggle && sidebarAccordions) {
+        mobileStudiesToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isOpen = !sidebarAccordions.classList.contains('is-open');
+            setMobileStudiesMenuOpen(isOpen);
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!sidebarAccordions.classList.contains('is-open')) return;
+            if (sidebarInner && !sidebarInner.contains(e.target)) {
+                setMobileStudiesMenuOpen(false);
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && sidebarAccordions.classList.contains('is-open')) {
+                e.preventDefault();
+                setMobileStudiesMenuOpen(false, { restoreFocus: true });
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768 && sidebarAccordions.classList.contains('is-open')) {
+                setMobileStudiesMenuOpen(false);
+            }
+        }, { passive: true });
+    }
+
     // Left sidebar navigation clicks (preserve modifier-key new tab clicks)
     navItems.forEach((item) => {
         item.addEventListener('click', (e) => {
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
             e.preventDefault();
+            setMobileStudiesMenuOpen(false);
             const slug = item.getAttribute('data-study');
             if (slug && CASE_STUDIES[currentStudyIndex]?.slug !== slug) {
                 selectStudy(slug, { pushHistory: true, scrollTop: true });
