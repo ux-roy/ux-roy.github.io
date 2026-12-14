@@ -7,6 +7,7 @@
     <!-- --------------------------------------------------------------------- -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="text-scale" content="scale">
     <title>Case Study Details ✦ Suman Kanti Roy</title>
     <meta name="description"
         content="In-depth product design case studies and UX insights by Suman Kanti Roy across retail, spatial AR, AI automation, healthtech, mobility, and social platforms.">
@@ -121,8 +122,8 @@
     <!-- --------------------------------------------------------------------- -->
     <!-- Site Stylesheets                                                      -->
     <!-- --------------------------------------------------------------------- -->
-    <link rel="stylesheet" href="assets/style/style.css?v=84">
-    <link rel="stylesheet" href="assets/style/details.css?v=23">
+    <link rel="stylesheet" href="assets/style/style.css?v=85">
+    <link rel="stylesheet" href="assets/style/details.css?v=25">
     <link rel="expect" href="#insights-article" blocking="render">
 
     <!-- --------------------------------------------------------------------- -->
@@ -140,7 +141,7 @@
     <!-- Local System Scripts (Deferred)                                       -->
     <!-- --------------------------------------------------------------------- -->
     <script src="assets/script/script.js?v=61" defer></script>
-    <script src="assets/script/details.js?v=12" defer></script>
+    <script src="assets/script/details.js?v=14" defer></script>
 </head>
 
 <body class="details-page">
@@ -156,15 +157,15 @@
     <!-- --------------------------------------------------------------------- -->
     <header class="floating-header">
         <nav class="details-top-pill" aria-label="Portfolio Return">
-            <a href="index.html#works" class="details-back-link banner-return-icon-btn" aria-label="Back to Portfolio"
-                title="Back to Portfolio">
+            <a href="index.html#works" class="details-back-link banner-return-icon-btn"
+                aria-labelledby="details-back-tooltip">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M9 14 4 9l5-5" />
                     <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />
                 </svg>
-                <span class="banner-return-label">Back to Portfolio</span>
             </a>
+            <span id="details-back-tooltip" class="details-back-tooltip" role="tooltip">Back to Portfolio</span>
         </nav>
     </header>
 
@@ -182,16 +183,16 @@
                             class="sidebar-logo" aria-hidden="true">
                             <path
                                 d="M126.483 19.846H98.758V54L67 28.7184L94.3086 3H124.342C135.639 3 144 8.19529 144 18.985C144 31.5296 134.956 34.5483 125.974 34.5483H114.164C114.164 34.5483 144 31.5 144 54"
-                                stroke="var(--accent-color, #FF6B6B)" stroke-width="6" stroke-miterlimit="1.5" stroke-linecap="round"
-                                stroke-linejoin="round" />
+                                stroke="var(--accent-color, #FF6B6B)" stroke-width="6" stroke-miterlimit="1.5"
+                                stroke-linecap="round" stroke-linejoin="round" />
                             <path
                                 d="M29 36L21.5655 36.2619C9.5 36.2619 3 29.0378 3 19.5C3 10.502 8.5 3.50195 21.5655 3H57V54"
-                                stroke="var(--accent-color, #FF6B6B)" stroke-width="6" stroke-miterlimit="1.5" stroke-linecap="round"
-                                stroke-linejoin="round" />
+                                stroke="var(--accent-color, #FF6B6B)" stroke-width="6" stroke-miterlimit="1.5"
+                                stroke-linecap="round" stroke-linejoin="round" />
                             <path
                                 d="M3 54.002H10H29.5C38.6127 54.002 46 46.6147 46 37.502C46 28.3893 38.6127 21.002 29.5 21.002H20"
-                                stroke="var(--accent-color, #FF6B6B)" stroke-width="6" stroke-miterlimit="1.5" stroke-linecap="round"
-                                stroke-linejoin="round" />
+                                stroke="var(--accent-color, #FF6B6B)" stroke-width="6" stroke-miterlimit="1.5"
+                                stroke-linecap="round" stroke-linejoin="round" />
                         </svg>
                     </a>
                     <a href="index.html#works" class="sidebar-back-btn" aria-label="Back to Portfolio">
@@ -453,9 +454,9 @@
                     <a href="#sec-reflection" class="toc-link">06 Takeaways</a>
                 </nav>
 
-                <!-- 4. Detail Depiction -->
+                <!-- 4. Section Depiction -->
                 <div class="insight-sections" id="insight-sections">
-                    <!-- 01. Problem Statement & Scope -->
+                    <!-- 01. Challenge -->
                     <section id="sec-context" class="insight-section" tabindex="-1">
                         <div class="section-heading-row">
                             <span class="section-num">01</span>
@@ -474,7 +475,7 @@
                         </ul>
                     </section>
 
-                    <!-- 02. Discovery & Field Insights -->
+                    <!-- 02. Research -->
                     <section id="sec-research" class="insight-section" tabindex="-1">
                         <div class="section-heading-row">
                             <span class="section-num">02</span>
@@ -491,21 +492,21 @@
                         </blockquote>
                         <div class="insight-findings-grid" id="research-findings">
                             <div class="finding-card">
-                                <h3>Primary User</h3>
+                                <p class="finding-kicker">Primary User</p>
                                 <p>Store &amp; warehouse associates operating handheld scanners in motion.</p>
                             </div>
                             <div class="finding-card">
-                                <h3>Core Friction</h3>
+                                <p class="finding-kicker">Core Friction</p>
                                 <p>5+ manual taps required just to verify and reprint a single batch label.</p>
                             </div>
                             <div class="finding-card">
-                                <h3>Opportunity</h3>
+                                <p class="finding-kicker">Opportunity</p>
                                 <p>Make barcode scan the primary command surface for instant batch resolution.</p>
                             </div>
                         </div>
                     </section>
 
-                    <!-- 03. UX Strategy & Decisions -->
+                    <!-- 03. Approach -->
                     <section id="sec-decisions" class="insight-section" tabindex="-1">
                         <div class="section-heading-row">
                             <span class="section-num">03</span>
@@ -549,7 +550,7 @@
                         </div>
                     </section>
 
-                    <!-- 04. Design Execution & Flows -->
+                    <!-- 04. Solution -->
                     <section id="sec-craft" class="insight-section" tabindex="-1">
                         <div class="section-heading-row">
                             <span class="section-num">04</span>
@@ -579,7 +580,7 @@
                         </div>
                     </section>
 
-                    <!-- 05. Rollout, Handoff & Validation -->
+                    <!-- 05. Delivery -->
                     <section id="sec-impact" class="insight-section" tabindex="-1">
                         <div class="section-heading-row">
                             <span class="section-num">05</span>
@@ -597,7 +598,7 @@
                         </ul>
                     </section>
 
-                    <!-- 06. Key Learnings & Future Scope -->
+                    <!-- 06. Takeaways -->
                     <section id="sec-reflection" class="insight-section" tabindex="-1">
                         <div class="section-heading-row">
                             <span class="section-num">06</span>

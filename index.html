@@ -7,6 +7,7 @@
     <!-- --------------------------------------------------------------------- -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="text-scale" content="scale">
     <title>Suman Kanti Roy ✦ Portfolio</title>
     <meta name="description"
         content="Portfolio of Suman Kanti Roy, Senior Product Designer &amp; UX Consultant with 12+ years of experience.">
@@ -116,7 +117,7 @@
     <!-- --------------------------------------------------------------------- -->
     <!-- Site Stylesheet                                                       -->
     <!-- --------------------------------------------------------------------- -->
-    <link rel="stylesheet" href="assets/style/style.css?v=84">
+    <link rel="stylesheet" href="assets/style/style.css?v=85">
 
     <!-- --------------------------------------------------------------------- -->
     <!-- Analytics & Tracking (Google Tag)                                     -->
@@ -161,9 +162,11 @@
 <body>
 
     <!-- --------------------------------------------------------------------- -->
-    <!-- Back Topographic Animation                                            -->
+    <!-- Custom Cursor & Background                                            -->
     <!-- --------------------------------------------------------------------- -->
     <canvas id="bg-abstract-canvas" class="bg-abstract-canvas" aria-hidden="true"></canvas>
+    <div id="custom-cursor-dot" aria-hidden="true"></div>
+    <div id="custom-cursor-ring" aria-hidden="true"></div>
 
     <!-- --------------------------------------------------------------------- -->
     <!-- Floating Header Buttons                                               -->
@@ -354,7 +357,7 @@
     <main class="content-container">
 
         <!-- ----------------------------------------------------------------- -->
-        <!-- 1. About Panel                                                    -->
+        <!-- 1. About Summary                                                  -->
         <!-- ----------------------------------------------------------------- -->
         <section id="about" class="tab-content active" aria-label="About Me">
             <div class="two-column-layout hero-layout">
@@ -385,10 +388,10 @@
         </section>
 
         <!-- ----------------------------------------------------------------- -->
-        <!-- 2. Career Journey                                                 -->
+        <!-- 2. Professional Career                                            -->
         <!-- ----------------------------------------------------------------- -->
-        <section id="career" class="tab-content" aria-label="Career Journey">
-            <h2 class="section-title">Career Journey</h2>
+        <section id="career" class="tab-content" aria-label="Professional Career">
+            <h2 class="section-title">Professional Career</h2>
             <div class="line-decorator"></div>
             <div class="two-column-layout experience-layout">
 
@@ -399,7 +402,7 @@
                             <div class="timeline-node has-dot"></div>
                             <div class="timeline-content">
                                 <h3>Usability Design Engineer</h3>
-                                <h4>Lexmark International India Pvt. Ltd.</h4>
+                                <p class="timeline-company">Lexmark International India Pvt. Ltd.</p>
                                 <span class="date">17 Jan 2022 - 14 Nov 2025</span>
                             </div>
                         </div>
@@ -408,7 +411,7 @@
                             <div class="timeline-node"></div>
                             <div class="timeline-content">
                                 <h3>User Experience Designer</h3>
-                                <h4>Wipro Technologies Limited</h4>
+                                <p class="timeline-company">Wipro Technologies Limited</p>
                                 <span class="date">17 Mar 2017 - 15 Jan 2022</span>
                             </div>
                         </div>
@@ -417,7 +420,7 @@
                             <div class="timeline-node"></div>
                             <div class="timeline-content">
                                 <h3>Graphic UI &amp; UX Designer</h3>
-                                <h4>Rxprism Health Systems Pvt. Ltd.</h4>
+                                <p class="timeline-company">Rxprism Health Systems Pvt. Ltd.</p>
                                 <span class="date">11 Mar 2015 - 15 Mar 2017</span>
                             </div>
                         </div>
@@ -426,7 +429,7 @@
                             <div class="timeline-node"></div>
                             <div class="timeline-content">
                                 <h3>Graphic &amp; Web Designer</h3>
-                                <h4>Hibu India Pvt. Ltd.</h4>
+                                <p class="timeline-company">Hibu India Pvt. Ltd.</p>
                                 <span class="date">06 Jan 2014 - 20 Feb 2015</span>
                             </div>
                         </div>
@@ -435,7 +438,7 @@
                             <div class="timeline-node"></div>
                             <div class="timeline-content">
                                 <h3>Visual Design Researcher</h3>
-                                <h4>Bid &amp; Hammer Fine Art Auctioneer</h4>
+                                <p class="timeline-company">Bid &amp; Hammer Fine Art Auctioneer</p>
                                 <span class="date">15 Apr 2013 - 30 Dec 2013</span>
                             </div>
                         </div>
@@ -527,7 +530,7 @@
                                         <div class="quick-card-header">
                                             <h3 class="quick-card-title">Omni P3</h3>
                                         </div>
-                                        <h4 class="quick-card-subtitle">Retail Warehouse Operation</h4>
+                                        <p class="quick-card-subtitle">Retail Warehouse Operation</p>
                                         <p class="quick-card-desc">Streamlining retail back-office workflows through
                                             intelligent automation and strategic UX, bridging the gap between complex
                                             data and daily warehouse operations.
@@ -557,7 +560,7 @@
                                         <div class="quick-card-header">
                                             <h3 class="quick-card-title">PrintAR</h3>
                                         </div>
-                                        <h4 class="quick-card-subtitle">Augmented Reality Platform</h4>
+                                        <p class="quick-card-subtitle">Augmented Reality Platform</p>
                                         <p class="quick-card-desc">An AR-powered platform for real-time virtual
                                             augmentation and smart print management that offers cleaner navigation and
                                             reduces the need for IT intervention.
@@ -587,7 +590,7 @@
                                         <div class="quick-card-header">
                                             <h3 class="quick-card-title">SyncOpus</h3>
                                         </div>
-                                        <h4 class="quick-card-subtitle">Intelligent Task Automation</h4>
+                                        <p class="quick-card-subtitle">Intelligent Task Automation</p>
                                         <p class="quick-card-desc">An enterprise productivity tool that streamlines
                                             project execution, improves team visibility, and accelerates the
                                             decision-making process.
@@ -624,7 +627,7 @@
                                         <div class="quick-card-header">
                                             <h3 class="quick-card-title">Continuum</h3>
                                         </div>
-                                        <h4 class="quick-card-subtitle">Healthcare &amp; Lab Integrity</h4>
+                                        <p class="quick-card-subtitle">Healthcare &amp; Lab Integrity</p>
                                         <p class="quick-card-desc">Replaced manual lab entry with real-time validation
                                             and automated tracking, delivering 100% audit-ready data integrity and
                                             high-value analysis.
@@ -654,7 +657,7 @@
                                         <div class="quick-card-header">
                                             <h3 class="quick-card-title">VeloCare</h3>
                                         </div>
-                                        <h4 class="quick-card-subtitle">Automobile Service Application</h4>
+                                        <p class="quick-card-subtitle">Automobile Service Application</p>
                                         <p class="quick-card-desc">A single application unifying consumers, technicians,
                                             and garage owners to reduce fragmented touch points and eliminate
                                             operational silos.
@@ -684,7 +687,7 @@
                                         <div class="quick-card-header">
                                             <h3 class="quick-card-title">Hype &amp; Vibe</h3>
                                         </div>
-                                        <h4 class="quick-card-subtitle">Connected Social Community</h4>
+                                        <p class="quick-card-subtitle">Connected Social Community</p>
                                         <p class="quick-card-desc">Meet people nearby through shared interests and
                                             real-world activities in a zero-noise space built for genuine connection
                                             without the pressure to perform.
@@ -741,7 +744,7 @@
                                 <div class="project-header-area">
                                     <div class="project-title-col">
                                         <h3 class="project-title">Omni P3</h3>
-                                        <h4 class="project-type">Retail Warehouse Operation</h4>
+                                        <p class="project-type">Retail Warehouse Operation</p>
                                         <div class="project-meta-tags">
                                             <span class="meta-pill">Retail Operations</span>
                                             <span class="meta-pill">Inventory Automation</span>
@@ -771,7 +774,7 @@
 
                                 <div class="project-details-grid">
                                     <div class="detail-col">
-                                        <h5 class="detail-title">Pain Points <span class="detail-title-tag detail-title-tag--context">(Context)</span></h5>
+                                        <h4 class="detail-title">Pain Points <span class="detail-title-tag detail-title-tag--context">(Context)</span></h4>
                                         <ul class="detail-list">
                                             <li>Poor batch and inventory tracking.</li>
                                             <li>Outdated batch visibility system.</li>
@@ -780,7 +783,7 @@
                                         </ul>
                                     </div>
                                     <div class="detail-col">
-                                        <h5 class="detail-title">Design Fixes <span class="detail-title-tag detail-title-tag--action">(Action)</span></h5>
+                                        <h4 class="detail-title">Design Fixes <span class="detail-title-tag detail-title-tag--action">(Action)</span></h4>
                                         <ul class="detail-list">
                                             <li>Streamlined quick tasks by scanning.</li>
                                             <li>Cleaner dashboard for all user group.</li>
@@ -789,7 +792,7 @@
                                         </ul>
                                     </div>
                                     <div class="detail-col">
-                                        <h5 class="detail-title">Real Impact <span class="detail-title-tag detail-title-tag--results">(Results)</span></h5>
+                                        <h4 class="detail-title">Real Impact <span class="detail-title-tag detail-title-tag--results">(Results)</span></h4>
                                         <ul class="detail-list">
                                             <li>Reduced clutter, show only essentials.</li>
                                             <li>Increase productivity by 10% ~ 15%.</li>
@@ -842,7 +845,7 @@
                                 <div class="project-header-area">
                                     <div class="project-title-col">
                                         <h3 class="project-title">PrintAR</h3>
-                                        <h4 class="project-type">Augmented Reality Platform</h4>
+                                        <p class="project-type">Augmented Reality Platform</p>
                                         <div class="project-meta-tags">
                                             <span class="meta-pill">Spatial AR App</span>
                                             <span class="meta-pill">Hybrid IoT System</span>
@@ -872,7 +875,7 @@
 
                                 <div class="project-details-grid">
                                     <div class="detail-col">
-                                        <h5 class="detail-title">Pain Points <span class="detail-title-tag detail-title-tag--context">(Context)</span></h5>
+                                        <h4 class="detail-title">Pain Points <span class="detail-title-tag detail-title-tag--context">(Context)</span></h4>
                                         <ul class="detail-list">
                                             <li>Confusing text-heavy PDF manuals.</li>
                                             <li>Unable to find available printers.</li>
@@ -881,7 +884,7 @@
                                         </ul>
                                     </div>
                                     <div class="detail-col">
-                                        <h5 class="detail-title">Design Fixes <span class="detail-title-tag detail-title-tag--action">(Action)</span></h5>
+                                        <h4 class="detail-title">Design Fixes <span class="detail-title-tag detail-title-tag--action">(Action)</span></h4>
                                         <ul class="detail-list">
                                             <li>Replace manual with interactive 3D AR.</li>
                                             <li>Displays real-time "Printer Health".</li>
@@ -890,7 +893,7 @@
                                         </ul>
                                     </div>
                                     <div class="detail-col">
-                                        <h5 class="detail-title">Real Impact <span class="detail-title-tag detail-title-tag--results">(Results)</span></h5>
+                                        <h4 class="detail-title">Real Impact <span class="detail-title-tag detail-title-tag--results">(Results)</span></h4>
                                         <ul class="detail-list">
                                             <li>80% reduction IT support escalations.</li>
                                             <li>4x faster in-premise printer discovery.</li>
@@ -943,7 +946,7 @@
                                 <div class="project-header-area">
                                     <div class="project-title-col">
                                         <h3 class="project-title">SyncOpus</h3>
-                                        <h4 class="project-type">Intelligent Task Automation</h4>
+                                        <p class="project-type">Intelligent Task Automation</p>
                                         <div class="project-meta-tags">
                                             <span class="meta-pill">AI Productivity</span>
                                             <span class="meta-pill">Workflow Automation</span>
@@ -973,7 +976,7 @@
 
                                 <div class="project-details-grid">
                                     <div class="detail-col">
-                                        <h5 class="detail-title">Pain Points <span class="detail-title-tag detail-title-tag--context">(Context)</span></h5>
+                                        <h4 class="detail-title">Pain Points <span class="detail-title-tag detail-title-tag--context">(Context)</span></h4>
                                         <ul class="detail-list">
                                             <li>Fragmented task and workflows.</li>
                                             <li>Poor real-time progress visibility.</li>
@@ -982,7 +985,7 @@
                                         </ul>
                                     </div>
                                     <div class="detail-col">
-                                        <h5 class="detail-title">Design Fixes <span class="detail-title-tag detail-title-tag--action">(Action)</span></h5>
+                                        <h4 class="detail-title">Design Fixes <span class="detail-title-tag detail-title-tag--action">(Action)</span></h4>
                                         <ul class="detail-list">
                                             <li>Built role-based dashboard layout.</li>
                                             <li>Designed task creation &amp; tracking.</li>
@@ -991,7 +994,7 @@
                                         </ul>
                                     </div>
                                     <div class="detail-col">
-                                        <h5 class="detail-title">Real Impact <span class="detail-title-tag detail-title-tag--results">(Results)</span></h5>
+                                        <h4 class="detail-title">Real Impact <span class="detail-title-tag detail-title-tag--results">(Results)</span></h4>
                                         <ul class="detail-list">
                                             <li>Improved team-wide project visibility.</li>
                                             <li>Faster risk &amp; action identification.</li>
@@ -1044,7 +1047,7 @@
                                 <div class="project-header-area">
                                     <div class="project-title-col">
                                         <h3 class="project-title">Continuum</h3>
-                                        <h4 class="project-type">Healthcare &amp; Lab Integrity</h4>
+                                        <p class="project-type">Healthcare &amp; Lab Integrity</p>
                                         <div class="project-meta-tags">
                                             <span class="meta-pill">Clinical HealthTech</span>
                                             <span class="meta-pill">Data Integrity</span>
@@ -1074,7 +1077,7 @@
 
                                 <div class="project-details-grid">
                                     <div class="detail-col">
-                                        <h5 class="detail-title">Pain Points <span class="detail-title-tag detail-title-tag--context">(Context)</span></h5>
+                                        <h4 class="detail-title">Pain Points <span class="detail-title-tag detail-title-tag--context">(Context)</span></h4>
                                         <ul class="detail-list">
                                             <li>Massive data needs strict compliance.</li>
                                             <li>High error rate in manual data entry.</li>
@@ -1083,7 +1086,7 @@
                                         </ul>
                                     </div>
                                     <div class="detail-col">
-                                        <h5 class="detail-title">Design Fixes <span class="detail-title-tag detail-title-tag--action">(Action)</span></h5>
+                                        <h4 class="detail-title">Design Fixes <span class="detail-title-tag detail-title-tag--action">(Action)</span></h4>
                                         <ul class="detail-list">
                                             <li>Integrated real-time validation.</li>
                                             <li>Smart autofocus to resolve input errors.</li>
@@ -1092,7 +1095,7 @@
                                         </ul>
                                     </div>
                                     <div class="detail-col">
-                                        <h5 class="detail-title">Real Impact <span class="detail-title-tag detail-title-tag--results">(Results)</span></h5>
+                                        <h4 class="detail-title">Real Impact <span class="detail-title-tag detail-title-tag--results">(Results)</span></h4>
                                         <ul class="detail-list">
                                             <li>95% error free faster data recall.</li>
                                             <li>Zero unsaved data due to errors.</li>
@@ -1145,7 +1148,7 @@
                                 <div class="project-header-area">
                                     <div class="project-title-col">
                                         <h3 class="project-title">VeloCare</h3>
-                                        <h4 class="project-type">Automobile Service Application</h4>
+                                        <p class="project-type">Automobile Service Application</p>
                                         <div class="project-meta-tags">
                                             <span class="meta-pill">Connected Mobility</span>
                                             <span class="meta-pill">Autotech Service</span>
@@ -1175,7 +1178,7 @@
 
                                 <div class="project-details-grid">
                                     <div class="detail-col">
-                                        <h5 class="detail-title">Pain Points <span class="detail-title-tag detail-title-tag--context">(Context)</span></h5>
+                                        <h4 class="detail-title">Pain Points <span class="detail-title-tag detail-title-tag--context">(Context)</span></h4>
                                         <ul class="detail-list">
                                             <li>Forget routine maintenance.</li>
                                             <li>Unauthorised services taken.</li>
@@ -1184,7 +1187,7 @@
                                         </ul>
                                     </div>
                                     <div class="detail-col">
-                                        <h5 class="detail-title">Design Fixes <span class="detail-title-tag detail-title-tag--action">(Action)</span></h5>
+                                        <h4 class="detail-title">Design Fixes <span class="detail-title-tag detail-title-tag--action">(Action)</span></h4>
                                         <ul class="detail-list">
                                             <li>Unified bookings and scheduling.</li>
                                             <li>Advanced maintenance reminders.</li>
@@ -1193,7 +1196,7 @@
                                         </ul>
                                     </div>
                                     <div class="detail-col">
-                                        <h5 class="detail-title">Real Impact <span class="detail-title-tag detail-title-tag--results">(Results)</span></h5>
+                                        <h4 class="detail-title">Real Impact <span class="detail-title-tag detail-title-tag--results">(Results)</span></h4>
                                         <ul class="detail-list">
                                             <li>Direct communication channel.</li>
                                             <li>QR code 45% faster processing time.</li>
@@ -1246,7 +1249,7 @@
                                 <div class="project-header-area">
                                     <div class="project-title-col">
                                         <h3 class="project-title">Hype &amp; Vibe</h3>
-                                        <h4 class="project-type">Connected Social Community</h4>
+                                        <p class="project-type">Connected Social Community</p>
                                         <div class="project-meta-tags">
                                             <span class="meta-pill">Proximity Networking</span>
                                             <span class="meta-pill">Local Discovery</span>
@@ -1276,7 +1279,7 @@
 
                                 <div class="project-details-grid">
                                     <div class="detail-col">
-                                        <h5 class="detail-title">Pain Points <span class="detail-title-tag detail-title-tag--context">(Context)</span></h5>
+                                        <h4 class="detail-title">Pain Points <span class="detail-title-tag detail-title-tag--context">(Context)</span></h4>
                                         <ul class="detail-list">
                                             <li>Superficial feeds &amp; algorithmic noise.</li>
                                             <li>High friction finding local peer groups.</li>
@@ -1285,7 +1288,7 @@
                                         </ul>
                                     </div>
                                     <div class="detail-col">
-                                        <h5 class="detail-title">Design Fixes <span class="detail-title-tag detail-title-tag--action">(Action)</span></h5>
+                                        <h4 class="detail-title">Design Fixes <span class="detail-title-tag detail-title-tag--action">(Action)</span></h4>
                                         <ul class="detail-list">
                                             <li>Activity-first proximity discovery circles.</li>
                                             <li>Zero-noise minimalist chat interface.</li>
@@ -1294,7 +1297,7 @@
                                         </ul>
                                     </div>
                                     <div class="detail-col">
-                                        <h5 class="detail-title">Real Impact <span class="detail-title-tag detail-title-tag--results">(Results)</span></h5>
+                                        <h4 class="detail-title">Real Impact <span class="detail-title-tag detail-title-tag--results">(Results)</span></h4>
                                         <ul class="detail-list">
                                             <li>65% increase in signup activity.</li>
                                             <li>40% reduction in digital fatigue &amp; churn.</li>
@@ -1675,7 +1678,7 @@
         </section>
 
         <!-- ----------------------------------------------------------------- -->
-        <!-- 5. Contact Info                                                   -->
+        <!-- 5. Contact Details                                                -->
         <!-- ----------------------------------------------------------------- -->
         <section id="contact" class="tab-content" aria-label="Contact Info">
             <div class="contact-layout">
@@ -1826,7 +1829,7 @@
     </footer>
 
     <!-- --------------------------------------------------------------------- -->
-    <!-- Video Overview Modal                                                  -->
+    <!-- Overlay Video Player                                                  -->
     <!-- --------------------------------------------------------------------- -->
     <div id="project-modal" class="modal" role="dialog" aria-modal="true" aria-label="Project Preview">
         <div class="modal-content">
@@ -1846,7 +1849,7 @@
     </div>
 
     <!-- --------------------------------------------------------------------- -->
-    <!-- Overlay Popup Install                                                 -->
+    <!-- Popup Install Modal                                                -->
     <!-- --------------------------------------------------------------------- -->
     <div id="pwa-install-modal" class="pwa-install-modal" role="dialog" aria-modal="true"
         aria-labelledby="pwa-install-title">
@@ -1868,12 +1871,6 @@
             </div>
         </div>
     </div>
-
-    <!-- --------------------------------------------------------------------- -->
-    <!-- Custom Cursor Control                                                 -->
-    <!-- --------------------------------------------------------------------- -->
-    <div id="custom-cursor-dot" aria-hidden="true"></div>
-    <div id="custom-cursor-ring" aria-hidden="true"></div>
 
 </body>
 

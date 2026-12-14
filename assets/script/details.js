@@ -881,7 +881,7 @@ document.addEventListener('DOMContentLoaded', () => {
             clearNode(els.findings);
             study.findings.forEach((item) => {
                 const card = createEl('div', 'finding-card');
-                card.appendChild(createEl('h3', '', item.title));
+                card.appendChild(createEl('p', 'finding-kicker', item.title));
                 card.appendChild(createEl('p', '', item.body));
                 els.findings.appendChild(card);
             });
@@ -1062,6 +1062,20 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
+
+    // WCAG 1.4.13 Escape-dismissible behavior for Back-to-Portfolio tooltip
+    const detailsTopPill = document.querySelector('.details-top-pill');
+    const detailsBackLink = detailsTopPill ? detailsTopPill.querySelector('.details-back-link') : null;
+    if (detailsTopPill && detailsBackLink) {
+        const clearTooltipDismiss = () => detailsTopPill.classList.remove('tooltip-dismissed');
+        detailsTopPill.addEventListener('mouseleave', clearTooltipDismiss);
+        detailsBackLink.addEventListener('blur', clearTooltipDismiss);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && (detailsTopPill.matches(':hover') || document.activeElement === detailsBackLink)) {
+                detailsTopPill.classList.add('tooltip-dismissed');
+            }
+        });
+    }
 
     // Browser Back / Forward support
     window.addEventListener('popstate', () => {
