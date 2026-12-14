@@ -17,8 +17,41 @@ document.addEventListener('DOMContentLoaded', () => {
             title: 'Omni P3',
             subtitle: 'Retail Warehouse Operation',
             tags: ['Retail Operations', 'Inventory Automation'],
-            summary:
-                'Streamlining retail back-office workflows through intelligent automation and strategic UX, bridging the gap between complex data and daily warehouse operations. An all-in-one scanning app built for accuracy in inventory and restocking and boosting daily floor productivity.',
+            detailsGrid: [
+                {
+                    title: 'Pain Points',
+                    tag: '(Context)',
+                    tagModifier: 'context',
+                    items: [
+                        'Poor batch and inventory tracking.',
+                        'Outdated batch visibility system.',
+                        'High reprinting and operational cost.',
+                        'Frequent stockouts on retail floors.'
+                    ]
+                },
+                {
+                    title: 'Design Fixes',
+                    tag: '(Action)',
+                    tagModifier: 'action',
+                    items: [
+                        'Streamlined quick tasks by scanning.',
+                        'Cleaner dashboard for all user group.',
+                        'Mobile-first approach rush hours.',
+                        'Boosting all batches print & publish.'
+                    ]
+                },
+                {
+                    title: 'Real Impact',
+                    tag: '(Results)',
+                    tagModifier: 'results',
+                    items: [
+                        'Show only essentials in the UI.',
+                        'Increase productivity by 10% ~ 15%.',
+                        'Achieved targeted adoption 25%.',
+                        'More 20% customer engagements.'
+                    ]
+                }
+            ],
             specs: [
                 { label: 'Role', value: 'User Experience Designer' },
                 { label: 'Team', value: 'PM, 2 UX, 5 Engineers' },
@@ -119,8 +152,41 @@ document.addEventListener('DOMContentLoaded', () => {
             title: 'PrintAR',
             subtitle: 'Augmented Reality Platform',
             tags: ['Spatial AR App', 'Hybrid IoT System'],
-            summary:
-                'An AR-powered platform for real-time virtual augmentation and smart print management that offers cleaner navigation and reduces the need for IT intervention. It replaces dense PDF manuals with spatial printer discovery and AR-guided live 3D diagnostics for quick self-troubleshooting.',
+            detailsGrid: [
+                {
+                    title: 'Pain Points',
+                    tag: '(Context)',
+                    tagModifier: 'context',
+                    items: [
+                        'Confusing text-heavy PDF manuals.',
+                        'Unable to find available printers.',
+                        'High volume of IT support tickets.',
+                        'Frequently reactive support tickets.'
+                    ]
+                },
+                {
+                    title: 'Design Fixes',
+                    tag: '(Action)',
+                    tagModifier: 'action',
+                    items: [
+                        'Replace manual with interactive AR.',
+                        'Displays real-time "Printer Health".',
+                        'Spatial navigation to active printer.',
+                        'AR-guided self trouble shooting.'
+                    ]
+                },
+                {
+                    title: 'Real Impact',
+                    tag: '(Results)',
+                    tagModifier: 'results',
+                    items: [
+                        '80% reduction IT support escalations.',
+                        '4x faster printer discovery.',
+                        'Boosted hands-on user confidence.',
+                        '24/7 predictive self-service alerts.'
+                    ]
+                }
+            ],
             specs: [
                 { label: 'Role', value: 'Usability Design Engineer' },
                 { label: 'Team', value: 'PM, 2 UX, 4 Mobile Eng' },
@@ -220,8 +286,41 @@ document.addEventListener('DOMContentLoaded', () => {
             title: 'SyncOpus',
             subtitle: 'Intelligent Task Automation',
             tags: ['AI Productivity', 'Workflow Automation'],
-            summary:
-                'An enterprise productivity tool that streamlines project execution, improves team visibility, and accelerates the decision-making process. It delivers a role-adaptive workspace that unites dependency graphs, AI prioritization, and centralized risk alerts to keep complex projects on track.',
+            detailsGrid: [
+                {
+                    title: 'Pain Points',
+                    tag: '(Context)',
+                    tagModifier: 'context',
+                    items: [
+                        'Fragmented task and workflows.',
+                        'Poor real-time progress visibility.',
+                        'Delayed risk & blocker identification.',
+                        'Inefficient dependency tracking.'
+                    ]
+                },
+                {
+                    title: 'Design Fixes',
+                    tag: '(Action)',
+                    tagModifier: 'action',
+                    items: [
+                        'Built role-based dashboard layout.',
+                        'Designed task creation & tracking.',
+                        'Integrated AI-driven task priority.',
+                        'Centralized notifications & actions.'
+                    ]
+                },
+                {
+                    title: 'Real Impact',
+                    tag: '(Results)',
+                    tagModifier: 'results',
+                    items: [
+                        'Improved team-wise visibility.',
+                        'Faster risk & action identification.',
+                        'Role based unified navigation.',
+                        'Enhanced productivity via AI support.'
+                    ]
+                }
+            ],
             specs: [
                 { label: 'Role', value: 'Senior Product Designer' },
                 { label: 'Team', value: 'PM, UX Lead, 4 Engineers' },
@@ -321,8 +420,41 @@ document.addEventListener('DOMContentLoaded', () => {
             title: 'Continuum',
             subtitle: 'Healthcare & Lab Integrity',
             tags: ['Clinical HealthTech', 'Data Integrity'],
-            summary:
-                'Replaced manual lab entry with real-time validation and automated tracking, delivering 100% audit-ready data integrity and high-value analysis. It features a high-density clinical data grid with sticky context headers and instant error recovery to eliminate entry bottlenecks.',
+            detailsGrid: [
+                {
+                    title: 'Pain Points',
+                    tag: '(Context)',
+                    tagModifier: 'context',
+                    items: [
+                        'Massive data & strict compliance.',
+                        'High error rate in manual data entry.',
+                        'No actionable feedback for errors.',
+                        'Researchers fatigue and burnout.'
+                    ]
+                },
+                {
+                    title: 'Design Fixes',
+                    tag: '(Action)',
+                    tagModifier: 'action',
+                    items: [
+                        'Integrated real-time validation.',
+                        'Autofocus to resolve input errors.',
+                        'Sticky headers for large datasets.',
+                        'Quick inline auto-corrections.'
+                    ]
+                },
+                {
+                    title: 'Real Impact',
+                    tag: '(Results)',
+                    tagModifier: 'results',
+                    items: [
+                        '95% error free faster data recall.',
+                        'Zero unsaved data due to errors.',
+                        'Enhanced technician productivity.',
+                        'Inline suggestive auto-corrections.'
+                    ]
+                }
+            ],
             specs: [
                 { label: 'Role', value: 'Senior UX Consultant' },
                 { label: 'Team', value: 'UX, 3 Eng, Lab SMEs' },
@@ -422,8 +554,41 @@ document.addEventListener('DOMContentLoaded', () => {
             title: 'VeloCare',
             subtitle: 'Automobile Service Application',
             tags: ['Connected Mobility', 'Autotech Service'],
-            summary:
-                'A single application unifying consumers, technicians, and garage owners to reduce fragmented touch points and eliminate operational silos. This 3-in-1 service ecosystem connects car owners, bay technicians, and workshop managers in real time to ensure peak shop productivity.',
+            detailsGrid: [
+                {
+                    title: 'Pain Points',
+                    tag: '(Context)',
+                    tagModifier: 'context',
+                    items: [
+                        'Forget routine maintenance.',
+                        'Unauthorised services taken.',
+                        'Technicians face productivity issues.',
+                        'Less transparency repairs.'
+                    ]
+                },
+                {
+                    title: 'Design Fixes',
+                    tag: '(Action)',
+                    tagModifier: 'action',
+                    items: [
+                        'Unified bookings and scheduling.',
+                        'Advanced maintenance reminders.',
+                        'Live repair tracking build trust.',
+                        'Automates invoicing and payments.'
+                    ]
+                },
+                {
+                    title: 'Real Impact',
+                    tag: '(Results)',
+                    tagModifier: 'results',
+                    items: [
+                        'Direct communication channel.',
+                        'QR code 45% faster processing time.',
+                        'Auto-invoicing & generate reports.',
+                        'Improved diagnosis accuracy.'
+                    ]
+                }
+            ],
             specs: [
                 { label: 'Role', value: 'Product & UX Designer' },
                 { label: 'Team', value: 'PM, 2 UX, 4 Engineers' },
@@ -523,8 +688,41 @@ document.addEventListener('DOMContentLoaded', () => {
             title: 'Hype & Vibe',
             subtitle: 'Connected Social Community',
             tags: ['Proximity Networking', 'Local Discovery'],
-            summary:
-                'Meet people nearby through shared interests and real-world activities in a zero-noise space built for genuine connection without the pressure to perform. Activity-first proximity circles smoothly move users from lightweight discovery into safe, real-world meetups.',
+            detailsGrid: [
+                {
+                    title: 'Pain Points',
+                    tag: '(Context)',
+                    tagModifier: 'context',
+                    items: [
+                        'Superficial feeds & algorithmic noise.',
+                        'Difficulty finding local peer groups.',
+                        'Fatigue and performance pressure.',
+                        'Lack of safe, intent-driven meetups.'
+                    ]
+                },
+                {
+                    title: 'Design Fixes',
+                    tag: '(Action)',
+                    tagModifier: 'action',
+                    items: [
+                        'Activity-first proximity circles.',
+                        'Zero-noise minimalist chat interface.',
+                        'Easy to join and event coordination.',
+                        'Privacy-first safety controls.'
+                    ]
+                },
+                {
+                    title: 'Real Impact',
+                    tag: '(Results)',
+                    tagModifier: 'results',
+                    items: [
+                        '65% increase in signup activity.',
+                        '40% reduction in fatigue & churn.',
+                        '3x faster community onboarding.',
+                        '85%+ satisfaction & safety rating.'
+                    ]
+                }
+            ],
             specs: [
                 { label: 'Role', value: 'Lead Product Designer' },
                 { label: 'Team', value: 'PM, UX, 3 Mobile Eng' },
@@ -676,9 +874,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // Elements to populate dynamically when switching case studies
     const els = {
         tags: document.getElementById('insight-tags'),
+        watchBtn: document.getElementById('insight-watch-btn'),
+        liveBtn: document.getElementById('insight-live-btn'),
         subtitle: document.getElementById('insight-subtitle'),
         title: document.getElementById('insight-title'),
-        summary: document.getElementById('insight-summary'),
+        detailsGrid: document.getElementById('project-details-grid'),
         specs: document.getElementById('insight-specs'),
         focus: document.getElementById('insight-focus'),
         kpis: document.getElementById('insight-kpis'),
@@ -794,6 +994,153 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     /* ====================================================================== */
+    /* Takeaways KPI Numerical Count-Up Animation                             */
+    /* ====================================================================== */
+    const activeKpiAnimations = new Set();
+    let hasAnimatedKpis = false;
+    let suppressKpiTrigger = false;
+    let kpiObserver = null;
+    let kpiScrollResetCleanup = null;
+
+    const parseKpiMetric = (rawText) => {
+        const match = rawText.trim().match(/^([+-]\s*)?(\d+(?:\.\d+)?)(.*)$/);
+        if (!match) return null;
+        return {
+            raw: rawText.trim(),
+            prefix: match[1] || '',
+            target: parseFloat(match[2]),
+            decimals: (match[2].split('.')[1] || '').length,
+            suffix: match[3] || ''
+        };
+    };
+
+    const stopKpisAnimation = () => {
+        activeKpiAnimations.forEach((cancel) => cancel());
+        activeKpiAnimations.clear();
+        if (!els.kpis) return;
+        els.kpis.querySelectorAll('.kpi-value').forEach((el) => {
+            if (el.dataset.statTarget) {
+                el.textContent = el.dataset.statTarget;
+            }
+            el.style.minInlineSize = '';
+        });
+    };
+
+    const animateKpis = () => {
+        if (!els.kpis) return;
+        stopKpisAnimation();
+
+        const isReducedMotion =
+            (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
+            document.documentElement.classList.contains('motion-hidden');
+
+        const kpiEls = Array.from(els.kpis.querySelectorAll('.kpi-value'));
+        if (kpiEls.length === 0) return;
+
+        kpiEls.forEach((el, idx) => {
+            const raw = el.dataset.statTarget || el.textContent.trim();
+            el.dataset.statTarget = raw;
+            const parsed = parseKpiMetric(raw);
+
+            if (!parsed || isReducedMotion || el.getClientRects().length === 0) {
+                el.textContent = raw;
+                el.style.minInlineSize = '';
+                return;
+            }
+
+            // Lock target width before counting up so neighboring cards stay aligned
+            el.textContent = raw;
+            const targetWidth = Math.ceil(el.getBoundingClientRect().width);
+            if (targetWidth > 0) {
+                el.style.minInlineSize = `${targetWidth}px`;
+            }
+
+            const duration = 1400;
+            const delay = idx * 120;
+            let rafId = null;
+            let startTime = null;
+            let cancelled = false;
+
+            const cancel = () => {
+                cancelled = true;
+                if (rafId !== null) {
+                    cancelAnimationFrame(rafId);
+                    rafId = null;
+                }
+            };
+            activeKpiAnimations.add(cancel);
+
+            el.textContent = `${parsed.prefix}${(0).toFixed(parsed.decimals)}${parsed.suffix}`;
+
+            const step = (timestamp) => {
+                if (cancelled) return;
+                if (startTime === null) startTime = timestamp + delay;
+
+                const elapsed = timestamp - startTime;
+                if (elapsed < 0) {
+                    rafId = requestAnimationFrame(step);
+                    return;
+                }
+
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const currentVal = parsed.target * eased;
+
+                el.textContent = `${parsed.prefix}${currentVal.toFixed(parsed.decimals)}${parsed.suffix}`;
+
+                if (progress < 1) {
+                    rafId = requestAnimationFrame(step);
+                } else {
+                    el.textContent = parsed.raw;
+                    el.style.minInlineSize = '';
+                    activeKpiAnimations.delete(cancel);
+                }
+            };
+
+            rafId = requestAnimationFrame(step);
+        });
+    };
+
+    const armKpiObserver = () => {
+        if (!els.kpis || !kpiObserver || suppressKpiTrigger || hasAnimatedKpis) return;
+        kpiObserver.unobserve(els.kpis);
+        kpiObserver.observe(els.kpis);
+    };
+
+    if (els.kpis && 'IntersectionObserver' in window) {
+        kpiObserver = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting && !hasAnimatedKpis && !suppressKpiTrigger) {
+                        hasAnimatedKpis = true;
+                        animateKpis();
+                        kpiObserver.unobserve(els.kpis);
+                    }
+                });
+            },
+            { threshold: 0.25 }
+        );
+    }
+
+    if ('MutationObserver' in window) {
+        const kpiMotionObserver = new MutationObserver((mutations) => {
+            for (const mutation of mutations) {
+                if (
+                    mutation.attributeName === 'class' &&
+                    document.documentElement.classList.contains('motion-hidden')
+                ) {
+                    stopKpisAnimation();
+                    break;
+                }
+            }
+        });
+        kpiMotionObserver.observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ['class']
+        });
+    }
+
+    /* ====================================================================== */
     /* Case Study Renderer                                                    */
     /* ====================================================================== */
     const populateStudy = (studyIndex) => {
@@ -824,9 +1171,51 @@ document.addEventListener('DOMContentLoaded', () => {
                 els.tags.appendChild(createEl('span', 'meta-pill', tag));
             });
         }
+        if (els.watchBtn) {
+            if (study.videoUrl) {
+                els.watchBtn.setAttribute('data-video-url', study.videoUrl);
+                els.watchBtn.hidden = false;
+            } else {
+                els.watchBtn.removeAttribute('data-video-url');
+                els.watchBtn.hidden = true;
+            }
+        }
+        if (els.liveBtn) {
+            if (study.demoUrl) {
+                els.liveBtn.href = study.demoUrl;
+                els.liveBtn.hidden = false;
+            } else {
+                els.liveBtn.removeAttribute('href');
+                els.liveBtn.hidden = true;
+            }
+        }
         if (els.subtitle) els.subtitle.textContent = study.subtitle;
         if (els.title) els.title.textContent = study.title;
-        if (els.summary) els.summary.textContent = study.summary;
+        if (els.detailsGrid && Array.isArray(study.detailsGrid)) {
+            clearNode(els.detailsGrid);
+            study.detailsGrid.forEach((col) => {
+                const colEl = createEl('div', 'detail-col');
+                const header = createEl('div', 'detail-header-wrapper');
+                const decorator = createEl('div', 'vertical-line-decorator');
+                decorator.setAttribute('aria-hidden', 'true');
+
+                const heading = createEl('h2', 'detail-title');
+                heading.appendChild(document.createTextNode(`${col.title} `));
+                heading.appendChild(
+                    createEl('span', `detail-title-tag detail-title-tag--${col.tagModifier}`, col.tag)
+                );
+                header.appendChild(decorator);
+                header.appendChild(heading);
+                colEl.appendChild(header);
+
+                const list = createEl('ul', 'detail-list');
+                col.items.forEach((itemText) => {
+                    list.appendChild(createEl('li', '', itemText));
+                });
+                colEl.appendChild(list);
+                els.detailsGrid.appendChild(colEl);
+            });
+        }
 
         // Specs Strip
         if (els.specs) {
@@ -850,13 +1239,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // KPIs
         if (els.kpis) {
+            stopKpisAnimation();
+            hasAnimatedKpis = false;
             clearNode(els.kpis);
             study.kpis.forEach((kpi) => {
                 const card = createEl('div', 'kpi-card');
-                card.appendChild(createEl('strong', 'kpi-value', kpi.value));
+                const valEl = createEl('strong', 'kpi-value', kpi.value);
+                valEl.dataset.statTarget = kpi.value;
+                card.appendChild(valEl);
                 card.appendChild(createEl('span', 'kpi-label', kpi.label));
                 els.kpis.appendChild(card);
             });
+            armKpiObserver();
         }
 
         // Cover Image
@@ -978,6 +1372,52 @@ document.addEventListener('DOMContentLoaded', () => {
             switchTimer = null;
         }
 
+        if (kpiScrollResetCleanup) {
+            kpiScrollResetCleanup();
+            kpiScrollResetCleanup = null;
+        }
+
+        const shouldGuardScrollToTop = scrollTop && window.scrollY > 80;
+        if (shouldGuardScrollToTop) {
+            suppressKpiTrigger = true;
+            if (els.kpis && kpiObserver) {
+                kpiObserver.unobserve(els.kpis);
+            }
+        }
+
+        const releaseKpiScrollGuard = () => {
+            if (!shouldGuardScrollToTop) return;
+            let fallbackTimer = null;
+            const finishGuard = () => {
+                window.removeEventListener('scroll', onScrollCheck);
+                document.removeEventListener('scrollend', finishGuard);
+                if (fallbackTimer !== null) {
+                    clearTimeout(fallbackTimer);
+                    fallbackTimer = null;
+                }
+                suppressKpiTrigger = false;
+                kpiScrollResetCleanup = null;
+                armKpiObserver();
+            };
+            const onScrollCheck = () => {
+                if (window.scrollY <= 80) {
+                    finishGuard();
+                }
+            };
+            kpiScrollResetCleanup = () => {
+                window.removeEventListener('scroll', onScrollCheck);
+                document.removeEventListener('scrollend', finishGuard);
+                if (fallbackTimer !== null) {
+                    clearTimeout(fallbackTimer);
+                    fallbackTimer = null;
+                }
+                suppressKpiTrigger = false;
+            };
+            window.addEventListener('scroll', onScrollCheck, { passive: true });
+            document.addEventListener('scrollend', finishGuard, { passive: true });
+            fallbackTimer = setTimeout(finishGuard, 900);
+        };
+
         currentStudyIndex = nextIndex;
 
         // Swap immediately without fade animation when reduced motion is enabled
@@ -985,6 +1425,10 @@ document.addEventListener('DOMContentLoaded', () => {
             populateStudy(nextIndex);
             if (scrollTop) {
                 window.scrollTo({ top: 0, behavior: 'auto' });
+            }
+            if (shouldGuardScrollToTop) {
+                suppressKpiTrigger = false;
+                armKpiObserver();
             }
             return;
         }
@@ -999,6 +1443,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             if (scrollTop) {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
+                releaseKpiScrollGuard();
             }
         }, 200);
     };

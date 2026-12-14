@@ -116,13 +116,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;family=Poppins:wght@300;400;500;600;700;800&amp;family=Fraunces:opsz,wght@9..144,300;400;500;600;700;800&amp;family=Lora:wght@400;500;600;700&amp;display=swap"
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;family=Lora:wght@400;500;600;700&amp;display=swap"
         rel="stylesheet">
 
     <!-- --------------------------------------------------------------------- -->
     <!-- Site Stylesheets                                                      -->
     <!-- --------------------------------------------------------------------- -->
-    <link rel="stylesheet" href="assets/style/style.css?v=85">
+    <link rel="stylesheet" href="assets/style/main.css?v=85">
     <link rel="stylesheet" href="assets/style/details.css?v=25">
     <link rel="expect" href="#insights-article" blocking="render">
 
@@ -140,24 +140,18 @@
     <!-- --------------------------------------------------------------------- -->
     <!-- Local System Scripts (Deferred)                                       -->
     <!-- --------------------------------------------------------------------- -->
-    <script src="assets/script/script.js?v=61" defer></script>
+    <script src="assets/script/main.js?v=61" defer></script>
     <script src="assets/script/details.js?v=14" defer></script>
 </head>
 
 <body class="details-page">
 
     <!-- --------------------------------------------------------------------- -->
-    <!-- Topographic Animation                                                 -->
-    <!-- --------------------------------------------------------------------- -->
-    <canvas id="bg-abstract-canvas" class="bg-abstract-canvas" aria-hidden="true"></canvas>
-    <a href="#study-insights" class="skip-link visually-hidden">Skip to case study insights</a>
-
-    <!-- --------------------------------------------------------------------- -->
     <!-- Return to Portfolio                                                   -->
     <!-- --------------------------------------------------------------------- -->
     <header class="floating-header">
         <nav class="details-top-pill" aria-label="Portfolio Return">
-            <a href="index.html#works" class="details-back-link banner-return-icon-btn"
+            <a href="index.html#works" class="details-back-link"
                 aria-labelledby="details-back-tooltip">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -311,17 +305,63 @@
                         <p class="insight-subtitle" id="insight-subtitle">Retail Warehouse Operation</p>
                         <div class="insight-title-row">
                             <h1 class="insight-title" id="insight-title">Omni P3</h1>
-                            <div class="insight-tags" id="insight-tags">
-                                <span class="meta-pill">Retail Operations</span>
-                                <span class="meta-pill">Inventory Automation</span>
+                            <div class="insight-hero-actions" role="group" aria-label="Case Study Actions">
+                                <button type="button" class="btn-outline open-project-modal insight-watch-btn"
+                                    id="insight-watch-btn" data-video-url="assets/video/Case-Study-1_OmniP3.mp4">
+                                    Watch Again
+                                </button>
+                                <a href="https://www.figma.com/proto/LNqzdOWYVn9aCoGYjjdSPA/1_Retail_Prototype?node-id=1-5135&amp;p=f&amp;viewport=323%2C293%2C0.03&amp;t=pV8YwGgkXcfvjpV4-1&amp;scaling=scale-down&amp;content-scaling=fixed&amp;starting-point-node-id=1%3A5124&amp;page-id=0%3A1"
+                                    target="_blank" rel="noopener noreferrer" class="btn-outline insight-live-btn"
+                                    id="insight-live-btn">
+                                    Live Preview
+                                </a>
                             </div>
                         </div>
-                        <p class="insight-summary" id="insight-summary">
-                            Streamlining retail back-office workflows through intelligent automation and
-                            strategic UX, bridging the gap between complex data and daily warehouse operations.
-                            An all-in-one scanning app built for accuracy in inventory and restocking and
-                            boosting daily floor productivity.
-                        </p>
+                        <div class="insight-tags" id="insight-tags">
+                            <span class="meta-pill">Retail Operations</span>
+                            <span class="meta-pill">Inventory Automation</span>
+                        </div>
+                        <div class="project-details-grid" id="project-details-grid">
+                            <div class="detail-col">
+                                <div class="detail-header-wrapper">
+                                    <div class="vertical-line-decorator" aria-hidden="true"></div>
+                                    <h2 class="detail-title">Pain Points <span
+                                            class="detail-title-tag detail-title-tag--context">(Context)</span></h2>
+                                </div>
+                                <ul class="detail-list">
+                                    <li>Poor batch and inventory tracking.</li>
+                                    <li>Outdated batch visibility system.</li>
+                                    <li>High reprinting and operational cost.</li>
+                                    <li>Frequent stockouts on retail floors.</li>
+                                </ul>
+                            </div>
+                            <div class="detail-col">
+                                <div class="detail-header-wrapper">
+                                    <div class="vertical-line-decorator" aria-hidden="true"></div>
+                                    <h2 class="detail-title">Design Fixes <span
+                                            class="detail-title-tag detail-title-tag--action">(Action)</span></h2>
+                                </div>
+                                <ul class="detail-list">
+                                    <li>Streamlined quick tasks by scanning.</li>
+                                    <li>Cleaner dashboard for all user group.</li>
+                                    <li>Mobile-first approach rush hours.</li>
+                                    <li>Boosting all batches print &amp; publish.</li>
+                                </ul>
+                            </div>
+                            <div class="detail-col">
+                                <div class="detail-header-wrapper">
+                                    <div class="vertical-line-decorator" aria-hidden="true"></div>
+                                    <h2 class="detail-title">Real Impact <span
+                                            class="detail-title-tag detail-title-tag--results">(Results)</span></h2>
+                                </div>
+                                <ul class="detail-list">
+                                    <li>Show only essentials in the UI.</li>
+                                    <li>Increase productivity by 10% ~ 15%.</li>
+                                    <li>Achieved targeted adoption 25%.</li>
+                                    <li>More 20% customer engagements.</li>
+                                </ul>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- 1.1 Meta Data -->
@@ -409,16 +449,7 @@
                         </dl>
                     </div>
 
-                    <!-- 1.2 Core Focus -->
-                    <div class="insight-focus-card" role="note" aria-label="Core Focus">
-                        <span class="focus-label">Core Focus</span>
-                        <p class="focus-statement" id="insight-focus">
-                            Elevate hardware barcode scanning into a single-action command surface so floor teams
-                            resolve inventory and restocking batches in seconds.
-                        </p>
-                    </div>
-
-                    <!-- 1.3 Cover Image -->
+                    <!-- 1.2 Cover Image -->
                     <figure class="insight-cover-figure">
                         <div class="insight-cover-frame">
                             <img src="assets/image/cover-1.webp" alt="Omni P3 case study product preview"
@@ -426,22 +457,6 @@
                                 loading="eager" decoding="async">
                         </div>
                     </figure>
-
-                    <!-- 1.4 Key Stats -->
-                    <div class="insight-kpis" id="insight-kpis" role="group" aria-label="Key Impact Metrics">
-                        <div class="kpi-card">
-                            <strong class="kpi-value">+ 25%</strong>
-                            <span class="kpi-label">Target Adoption</span>
-                        </div>
-                        <div class="kpi-card">
-                            <strong class="kpi-value">+ 15%</strong>
-                            <span class="kpi-label">Productivity Uplift</span>
-                        </div>
-                        <div class="kpi-card">
-                            <strong class="kpi-value">35%</strong>
-                            <span class="kpi-label">User Engagement</span>
-                        </div>
-                    </div>
                 </header>
 
                 <!-- 3. Scrollspy Steps -->
@@ -456,7 +471,8 @@
 
                 <!-- 4. Section Depiction -->
                 <div class="insight-sections" id="insight-sections">
-                    <!-- 01. Challenge -->
+
+                    <!-- 4.A Depiction -->
                     <section id="sec-context" class="insight-section" tabindex="-1">
                         <div class="section-heading-row">
                             <span class="section-num">01</span>
@@ -475,7 +491,7 @@
                         </ul>
                     </section>
 
-                    <!-- 02. Research -->
+                    <!-- 4.B Research -->
                     <section id="sec-research" class="insight-section" tabindex="-1">
                         <div class="section-heading-row">
                             <span class="section-num">02</span>
@@ -506,7 +522,7 @@
                         </div>
                     </section>
 
-                    <!-- 03. Approach -->
+                    <!-- 4.C Approach -->
                     <section id="sec-decisions" class="insight-section" tabindex="-1">
                         <div class="section-heading-row">
                             <span class="section-num">03</span>
@@ -550,7 +566,7 @@
                         </div>
                     </section>
 
-                    <!-- 04. Solution -->
+                    <!-- 4.D Solution -->
                     <section id="sec-craft" class="insight-section" tabindex="-1">
                         <div class="section-heading-row">
                             <span class="section-num">04</span>
@@ -580,7 +596,7 @@
                         </div>
                     </section>
 
-                    <!-- 05. Delivery -->
+                    <!-- 4.E Delivery -->
                     <section id="sec-impact" class="insight-section" tabindex="-1">
                         <div class="section-heading-row">
                             <span class="section-num">05</span>
@@ -596,9 +612,17 @@
                             <li>Achieved 25% targeted platform adoption across pilot retail groups.</li>
                             <li>Drove 20%+ improvement in downstream customer engagement via shelf availability.</li>
                         </ul>
+                        <!-- Core Focus -->
+                        <div class="insight-focus-card" role="note" aria-label="Core Focus">
+                            <span class="focus-label">Core Focus</span>
+                            <p class="focus-statement" id="insight-focus">
+                                Elevate hardware barcode scanning into a single-action command surface so floor teams
+                                resolve inventory and restocking batches in seconds.
+                            </p>
+                        </div>
                     </section>
 
-                    <!-- 06. Takeaways -->
+                    <!-- 4.F Takeaways -->
                     <section id="sec-reflection" class="insight-section" tabindex="-1">
                         <div class="section-heading-row">
                             <span class="section-num">06</span>
@@ -610,6 +634,21 @@
                             trigger eliminated entire layers of navigation. Next iteration explores predictive
                             replenishment prompts before stockouts occur.
                         </p>
+                        <!-- Key Impact Stats -->
+                        <div class="insight-kpis" id="insight-kpis" role="group" aria-label="Key Impact Metrics">
+                            <div class="kpi-card">
+                                <strong class="kpi-value">+ 25%</strong>
+                                <span class="kpi-label">Target Adoption</span>
+                            </div>
+                            <div class="kpi-card">
+                                <strong class="kpi-value">+ 15%</strong>
+                                <span class="kpi-label">Productivity Uplift</span>
+                            </div>
+                            <div class="kpi-card">
+                                <strong class="kpi-value">35%</strong>
+                                <span class="kpi-label">User Engagement</span>
+                            </div>
+                        </div>
                     </section>
                 </div>
 
@@ -641,6 +680,26 @@
 
             </article>
         </main>
+    </div>
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- Overlay Video Player                                                  -->
+    <!-- --------------------------------------------------------------------- -->
+    <div id="project-modal" class="modal" role="dialog" aria-modal="true" aria-label="Project Preview">
+        <div class="modal-content">
+            <button type="button" class="close-modal btn-action-icon" aria-label="Close Modal" title="Close">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true">
+                    <path d="M1 1L13 13M1 13L13 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+            </button>
+            <div id="modal-body">
+                <video id="project-video" controls preload="none">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+        </div>
     </div>
 
     <!-- --------------------------------------------------------------------- -->

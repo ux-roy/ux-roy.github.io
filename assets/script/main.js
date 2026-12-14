@@ -1060,7 +1060,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // Animation Toggle Logic
     const animationToggle = document.getElementById('animation-toggle');
     const animationStatusKey = 'animation_hidden';
-    let stopBannerStatsAnimation = null;
 
     const updateAnimationState = (isHidden, fromUserGesture = false) => {
         if (isHidden) {
@@ -1080,10 +1079,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (window.__processLoop && typeof window.__processLoop.stop === 'function') {
                 window.__processLoop.stop();
-            }
-
-            if (typeof stopBannerStatsAnimation === 'function') {
-                stopBannerStatsAnimation();
             }
         } else {
             document.documentElement.classList.remove('motion-hidden');
@@ -1234,145 +1229,6 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     };
 
-    // Dynamic Banner Stat Counter (animates numeric .stat-val elements on active slide)
-    const bannerStatValues = Array.from(document.querySelectorAll('#banner-display-view .stat-val'));
-    bannerStatValues.forEach((el) => {
-        el.dataset.statTarget = el.textContent.trim();
-    });
-
-    const activeStatAnimations = new Set();
-
-    stopBannerStatsAnimation = () => {
-        activeStatAnimations.forEach((cancel) => cancel());
-        activeStatAnimations.clear();
-        bannerStatValues.forEach((el) => {
-            if (el.dataset.statTarget) {
-                el.textContent = el.dataset.statTarget;
-            }
-            el.style.minInlineSize = '';
-        });
-    };
-
-    const parseStatMetric = (rawText) => {
-        const match = rawText.trim().match(/^([+-]\s*)?(\d+(?:\.\d+)?)(.*)$/);
-        if (!match) return null;
-        return {
-            raw: rawText.trim(),
-            prefix: match[1] || '',
-            target: parseFloat(match[2]),
-            decimals: (match[2].split('.')[1] || '').length,
-            suffix: match[3] || ''
-        };
-    };
-
-    const animateSlideStats = (slide) => {
-        if (!slide) return;
-        stopBannerStatsAnimation();
-
-        const isReducedMotion =
-            (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
-            document.documentElement.classList.contains('motion-hidden');
-
-        const statEls = Array.from(slide.querySelectorAll('.stat-val'));
-        if (statEls.length === 0) return;
-
-        statEls.forEach((el, idx) => {
-            const raw = el.dataset.statTarget || el.textContent.trim();
-            el.dataset.statTarget = raw;
-            const parsed = parseStatMetric(raw);
-
-            // Skip animation if non-numeric, reduced motion is active, or stats are hidden
-            if (!parsed || isReducedMotion || el.getClientRects().length === 0) {
-                el.textContent = raw;
-                el.style.minInlineSize = '';
-                return;
-            }
-
-            // Lock target width before counting up so neighboring columns stay aligned
-            el.textContent = raw;
-            const targetWidth = Math.ceil(el.getBoundingClientRect().width);
-            if (targetWidth > 0) {
-                el.style.minInlineSize = `${targetWidth}px`;
-            }
-
-            const duration = 1400;
-            const delay = idx * 120;
-            let rafId = null;
-            let startTime = null;
-            let cancelled = false;
-
-            const cancel = () => {
-                cancelled = true;
-                if (rafId !== null) {
-                    cancelAnimationFrame(rafId);
-                    rafId = null;
-                }
-            };
-            activeStatAnimations.add(cancel);
-
-            el.textContent = `${parsed.prefix}${(0).toFixed(parsed.decimals)}${parsed.suffix}`;
-
-            const step = (timestamp) => {
-                if (cancelled) return;
-                if (startTime === null) startTime = timestamp + delay;
-
-                const elapsed = timestamp - startTime;
-                if (elapsed < 0) {
-                    rafId = requestAnimationFrame(step);
-                    return;
-                }
-
-                const progress = Math.min(elapsed / duration, 1);
-                const eased = 1 - Math.pow(1 - progress, 3);
-                const currentVal = parsed.target * eased;
-
-                el.textContent = `${parsed.prefix}${currentVal.toFixed(parsed.decimals)}${parsed.suffix}`;
-
-                if (progress < 1) {
-                    rafId = requestAnimationFrame(step);
-                } else {
-                    el.textContent = parsed.raw;
-                    el.style.minInlineSize = '';
-                    activeStatAnimations.delete(cancel);
-                }
-            };
-
-            rafId = requestAnimationFrame(step);
-        });
-    };
-
-    // Initialize Banner Carousel
-    const bannerCarousel = setupCarousel({
-        containerSelector: '.banner-display-carousel',
-        trackSelector: '.banner-carousel-track',
-        slideSelector: '.carousel-slide',
-        prevBtnSelector: '.banner-prev-btn, .prev-btn',
-        nextBtnSelector: '.banner-next-btn, .next-btn',
-        counterSelector: '.banner-slide-counter, .slide-counter',
-        onSlideChange: (activeSlide) => {
-            animateSlideStats(activeSlide);
-        }
-    });
-
-    // Trigger initial count-up if banner view is scrolled into viewport directly
-    const bannerDisplayEl = document.getElementById('banner-display-view');
-    if (bannerDisplayEl && 'IntersectionObserver' in window) {
-        let hasAnimatedInitialBanner = false;
-        const bannerStatsObserver = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting && !hasAnimatedInitialBanner) {
-                    const activeSlide = bannerDisplayEl.querySelector('.carousel-slide.active');
-                    if (activeSlide && activeSlide.getClientRects().length > 0) {
-                        hasAnimatedInitialBanner = true;
-                        animateSlideStats(activeSlide);
-                        bannerStatsObserver.disconnect();
-                    }
-                }
-            });
-        }, { threshold: 0.25 });
-        bannerStatsObserver.observe(bannerDisplayEl);
-    }
-
     // Initialize Quick Display Carousel
     const quickCarousel = setupCarousel({
         containerSelector: '.quick-display-carousel',
@@ -1381,116 +1237,6 @@ document.addEventListener('DOMContentLoaded', () => {
         prevBtnSelector: '.quick-prev-btn',
         nextBtnSelector: '.quick-next-btn',
         counterSelector: '.quick-slide-counter'
-    });
-
-    // Case Study View Switcher Logic (Desktop Only)
-    const worksSection = document.getElementById('works');
-    const viewsWrapper = worksSection ? worksSection.querySelector('.case-study-views-wrapper') : null;
-    let isViewTransitioning = false;
-
-    const setWorksView = (view, targetIndex = null) => {
-        if (!worksSection || isViewTransitioning) return;
-
-        const currentView = worksSection.classList.contains('view-quick') ? 'quick' : 'banner';
-        if (currentView === view) {
-            if (view === 'banner' && typeof targetIndex === 'number' && bannerCarousel) {
-                bannerCarousel.setIndex(targetIndex);
-            } else if (view === 'quick' && typeof targetIndex === 'number' && quickCarousel) {
-                quickCarousel.setIndex(Math.floor(targetIndex / 3));
-            }
-            return;
-        }
-
-        const isQuick = view === 'quick';
-        const currentCarousel = worksSection.querySelector(isQuick ? '.banner-display-carousel' : '.quick-display-carousel');
-        const nextCarousel = worksSection.querySelector(isQuick ? '.quick-display-carousel' : '.banner-display-carousel');
-
-        // Check if user prefers reduced motion or motion is hidden
-        const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-            document.documentElement.classList.contains('motion-hidden');
-
-        // Fast switch for reduced motion or fallback
-        if (isReducedMotion || !currentCarousel || !nextCarousel || !viewsWrapper) {
-            worksSection.classList.toggle('view-quick', isQuick);
-            worksSection.classList.toggle('view-banner', !isQuick);
-
-            if (isQuick && bannerCarousel && quickCarousel) {
-                const targetQuickPage = typeof targetIndex === 'number' ? Math.floor(targetIndex / 3) : Math.floor(bannerCarousel.getIndex() / 3);
-                quickCarousel.setIndex(targetQuickPage);
-            } else if (!isQuick && bannerCarousel && quickCarousel) {
-                const targetSlide = typeof targetIndex === 'number' ? targetIndex : quickCarousel.getIndex() * 3;
-                bannerCarousel.setIndex(targetSlide);
-            }
-            return;
-        }
-
-        // Smooth professional cross-fade & height transition
-        isViewTransitioning = true;
-
-        // 1. Lock initial height to prevent any layout shifts
-        const currentHeight = currentCarousel.offsetHeight;
-        viewsWrapper.style.minHeight = `${currentHeight}px`;
-
-        // 2. Animate out the active view
-        currentCarousel.classList.add('view-fade-out');
-
-        setTimeout(() => {
-            // 3. Switch active view classes
-            currentCarousel.classList.remove('view-fade-out');
-            worksSection.classList.toggle('view-quick', isQuick);
-            worksSection.classList.toggle('view-banner', !isQuick);
-
-            // Sync slide positions across views
-            if (isQuick && bannerCarousel && quickCarousel) {
-                const targetQuickPage = typeof targetIndex === 'number' ? Math.floor(targetIndex / 3) : Math.floor(bannerCarousel.getIndex() / 3);
-                quickCarousel.setIndex(targetQuickPage);
-            } else if (!isQuick && bannerCarousel && quickCarousel) {
-                const targetSlide = typeof targetIndex === 'number' ? targetIndex : quickCarousel.getIndex() * 3;
-                bannerCarousel.setIndex(targetSlide);
-            }
-
-            // 4. Animate container height smoothly to new target height
-            const nextHeight = nextCarousel.offsetHeight;
-            viewsWrapper.style.transition = 'min-height 0.35s cubic-bezier(0.4, 0, 0.2, 1)';
-            viewsWrapper.style.minHeight = `${nextHeight}px`;
-
-            // 5. Animate in the new view
-            nextCarousel.classList.add('view-fade-in');
-
-            setTimeout(() => {
-                nextCarousel.classList.remove('view-fade-in');
-                viewsWrapper.style.minHeight = '';
-                viewsWrapper.style.transition = '';
-                isViewTransitioning = false;
-            }, 360);
-
-        }, 180);
-    };
-
-    // Quick Card More Details to Banner View Buttons
-    const moreDetailsBtns = document.querySelectorAll('.more-details-btn');
-    moreDetailsBtns.forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const projectIndex = parseInt(btn.getAttribute('data-project-index'), 10);
-            if (!isNaN(projectIndex)) {
-                setWorksView('banner', projectIndex);
-            }
-        });
-    });
-
-    // Banner Card Return Back to Quick Cards View Buttons
-    const returnBtns = document.querySelectorAll('.return-back-btn');
-    returnBtns.forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const projectIndex = parseInt(btn.getAttribute('data-project-index'), 10);
-            if (!isNaN(projectIndex)) {
-                setWorksView('quick', projectIndex);
-            } else {
-                setWorksView('quick');
-            }
-        });
     });
 
     // Full Case Study Links -> Slide / Push Transition to Details Page
@@ -1963,7 +1709,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         // Event Delegation for Hover Target Detection (with safety type checks - video excluded so custom cursor stays visible)
-        const interactiveSelector = 'a, button, summary, input, textarea, select, [role="button"], .sidebar-group-trigger, .process-hotspot, .process-node, .logo-trigger, .logo-link, .hamburger-menu, .menu-item, .panel-link, .mobile-nav-btn, .btn-outline, .open-project-modal, .more-details-btn, .return-back-btn, .nav-btn, .contact-value, .social-icon-btn, .pwa-install, .back-to-top, .tab-btn, .filter-chip, .btn, .nav-link, .close-modal, .safari-install-close, .pwa-install-close, .pwa-btn-dismiss, .pwa-btn-install';
+        const interactiveSelector = 'a, button, summary, input, textarea, select, [role="button"], .sidebar-group-trigger, .process-hotspot, .process-node, .logo-trigger, .logo-link, .hamburger-menu, .menu-item, .panel-link, .mobile-nav-btn, .btn-outline, .open-project-modal, .more-details-btn, .nav-btn, .contact-value, .social-icon-btn, .pwa-install, .back-to-top, .btn, .nav-link, .close-modal, .pwa-install-close, .pwa-btn-dismiss, .pwa-btn-install';
 
         const handlePointerMove = (e) => {
             if (e.pointerType === 'touch') return;
