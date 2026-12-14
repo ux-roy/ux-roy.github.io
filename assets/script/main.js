@@ -1282,9 +1282,9 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     };
 
-    // Desktop 3D Flip & Animated Key Impact Stats on Quick Cards
+    // Initialize Quick Display Carousel (3 cards/slide on desktop, 1 card/slide on mobile)
     const quickCards = Array.from(document.querySelectorAll('.quick-card'));
-    const cardKpiAnimations = new WeakMap();
+    const activeCardKpiAnims = new WeakMap();
 
     const parseCardKpiMetric = (rawText) => {
         const match = rawText.trim().match(/^([+-]\s*)?(\d+(?:\.\d+)?)(.*)$/);
@@ -1299,12 +1299,12 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const stopCardKpiAnimation = (card) => {
-        const cancels = cardKpiAnimations.get(card);
+        const cancels = activeCardKpiAnims.get(card);
         if (cancels) {
-            cancels.forEach((cancel) => cancel());
-            cardKpiAnimations.delete(card);
+            cancels.forEach(cancel => cancel());
+            activeCardKpiAnims.delete(card);
         }
-        card.querySelectorAll('.quick-kpi-value').forEach((el) => {
+        card.querySelectorAll('.quick-kpi-value').forEach(el => {
             if (el.dataset.statTarget) {
                 el.textContent = el.dataset.statTarget;
             }
@@ -1314,7 +1314,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const animateCardKpis = (card) => {
         stopCardKpiAnimation(card);
-
         const isReducedMotion =
             (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
             document.documentElement.classList.contains('motion-hidden');
@@ -1322,8 +1321,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const kpiEls = Array.from(card.querySelectorAll('.quick-kpi-value'));
         if (kpiEls.length === 0) return;
 
-        const activeCancels = new Set();
-        cardKpiAnimations.set(card, activeCancels);
+        const cancels = [];
+        activeCardKpiAnims.set(card, cancels);
 
         kpiEls.forEach((el, idx) => {
             const raw = el.dataset.statTarget || el.textContent.trim();
@@ -1342,45 +1341,39 @@ document.addEventListener('DOMContentLoaded', () => {
                 el.style.minInlineSize = `${targetWidth}px`;
             }
 
-            const duration = 1150;
-            const delay = 180 + idx * 120;
+            const duration = 1100;
+            const delay = 140 + idx * 100;
             let rafId = null;
             let startTime = null;
             let cancelled = false;
 
-            const cancel = () => {
+            cancels.push(() => {
                 cancelled = true;
                 if (rafId !== null) {
                     cancelAnimationFrame(rafId);
                     rafId = null;
                 }
-            };
-            activeCancels.add(cancel);
+            });
 
             el.textContent = `${parsed.prefix}${(0).toFixed(parsed.decimals)}${parsed.suffix}`;
 
             const step = (timestamp) => {
                 if (cancelled) return;
                 if (startTime === null) startTime = timestamp + delay;
-
                 const elapsed = timestamp - startTime;
                 if (elapsed < 0) {
                     rafId = requestAnimationFrame(step);
                     return;
                 }
-
                 const progress = Math.min(elapsed / duration, 1);
                 const eased = 1 - Math.pow(1 - progress, 3);
                 const currentVal = parsed.target * eased;
-
                 el.textContent = `${parsed.prefix}${currentVal.toFixed(parsed.decimals)}${parsed.suffix}`;
-
                 if (progress < 1) {
                     rafId = requestAnimationFrame(step);
                 } else {
                     el.textContent = parsed.raw;
                     el.style.minInlineSize = '';
-                    activeCancels.delete(cancel);
                 }
             };
 
@@ -1388,90 +1381,63 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
-    const setQuickCardFlipped = (card, isFlipped, { moveFocus = false } = {}) => {
+    const setCardFlipped = (card, flipped, { focusTarget = false } = {}) => {
         const front = card.querySelector('.quick-card-front');
         const back = card.querySelector('.quick-card-back');
-        if (!front || !back) return;
+        const mediaBtn = card.querySelector('.quick-card-media-btn');
+        const unflipBtn = card.querySelector('.quick-card-unflip-btn');
 
-        card.classList.toggle('is-flipped', isFlipped);
-        front.inert = isFlipped;
-        front.setAttribute('aria-hidden', String(isFlipped));
-        back.inert = !isFlipped;
-        back.setAttribute('aria-hidden', String(!isFlipped));
+        card.classList.toggle('is-flipped', flipped);
+        if (front) front.inert = flipped;
+        if (back) back.inert = !flipped;
 
-        if (isFlipped) {
+        if (flipped) {
             animateCardKpis(card);
+            if (focusTarget && unflipBtn) unflipBtn.focus();
         } else {
             stopCardKpiAnimation(card);
-        }
-
-        if (moveFocus) {
-            const targetBtn = (isFlipped ? back : front).querySelector('.quick-card-flip-btn');
-            if (targetBtn) targetBtn.focus();
+            if (focusTarget && mediaBtn) mediaBtn.focus();
         }
     };
 
-    const resetQuickCardFlips = () => {
-        quickCards.forEach((card) => {
-            if (card.classList.contains('is-flipped')) {
-                setQuickCardFlipped(card, false);
-            }
-        });
-    };
-
-    quickCards.forEach((card) => {
-        const front = card.querySelector('.quick-card-front');
-        const back = card.querySelector('.quick-card-back');
-        if (front) {
-            front.inert = false;
-            front.setAttribute('aria-hidden', 'false');
-        }
-        if (back) {
-            back.inert = true;
-            back.setAttribute('aria-hidden', 'true');
-        }
-
-        card.querySelectorAll('.quick-card-flip-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                if (window.innerWidth <= 768) return;
-                const willFlip = !card.classList.contains('is-flipped');
-                setQuickCardFlipped(card, willFlip, { moveFocus: true });
-            });
-        });
-
-        card.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && card.classList.contains('is-flipped')) {
-                e.preventDefault();
-                setQuickCardFlipped(card, false, { moveFocus: true });
-            }
-        });
-    });
-
-    window.addEventListener('resize', () => {
-        if (window.innerWidth <= 768) {
-            resetQuickCardFlips();
-        }
-    }, { passive: true });
-
-    if ('MutationObserver' in window) {
-        const cardKpiMotionObserver = new MutationObserver((mutations) => {
-            for (const mutation of mutations) {
-                if (
-                    mutation.attributeName === 'class' &&
-                    document.documentElement.classList.contains('motion-hidden')
-                ) {
-                    quickCards.forEach((card) => stopCardKpiAnimation(card));
-                    break;
+    const syncQuickCardFlipResponsiveness = () => {
+        const isDesktop = window.innerWidth > 768;
+        quickCards.forEach(card => {
+            const mediaBtn = card.querySelector('.quick-card-media-btn');
+            if (mediaBtn) {
+                if (isDesktop) {
+                    mediaBtn.removeAttribute('tabindex');
+                } else {
+                    mediaBtn.setAttribute('tabindex', '-1');
                 }
             }
+            if (!isDesktop && card.classList.contains('is-flipped')) {
+                setCardFlipped(card, false);
+            }
         });
-        cardKpiMotionObserver.observe(document.documentElement, {
-            attributes: true,
-            attributeFilter: ['class']
-        });
-    }
+    };
 
-    // Initialize Quick Display Carousel (3 cards/slide on desktop, 1 card/slide on mobile)
+    quickCards.forEach(card => {
+        const mediaBtn = card.querySelector('.quick-card-media-btn');
+        const unflipBtn = card.querySelector('.quick-card-unflip-btn');
+
+        if (mediaBtn) {
+            mediaBtn.addEventListener('click', (e) => {
+                if (window.innerWidth <= 768) return;
+                setCardFlipped(card, true, { focusTarget: e.detail === 0 });
+            });
+        }
+
+        if (unflipBtn) {
+            unflipBtn.addEventListener('click', (e) => {
+                setCardFlipped(card, false, { focusTarget: e.detail === 0 });
+            });
+        }
+    });
+
+    syncQuickCardFlipResponsiveness();
+    window.addEventListener('resize', syncQuickCardFlipResponsiveness, { passive: true });
+
     const quickCarousel = setupCarousel({
         containerSelector: '.quick-display-carousel',
         trackSelector: '.quick-carousel-track',
@@ -1482,7 +1448,11 @@ document.addEventListener('DOMContentLoaded', () => {
         cardSelector: '.quick-card',
         getCardsPerSlide: () => (window.innerWidth <= 768 ? 1 : 3),
         onSlideChange: () => {
-            resetQuickCardFlips();
+            quickCards.forEach(card => {
+                if (card.classList.contains('is-flipped')) {
+                    setCardFlipped(card, false);
+                }
+            });
         }
     });
 
