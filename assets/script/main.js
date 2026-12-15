@@ -1385,15 +1385,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const front = card.querySelector('.quick-card-front');
         const back = card.querySelector('.quick-card-back');
         const mediaBtn = card.querySelector('.quick-card-media-btn');
-        const unflipBtn = card.querySelector('.quick-card-unflip-btn');
 
         card.classList.toggle('is-flipped', flipped);
         if (front) front.inert = flipped;
-        if (back) back.inert = !flipped;
+        if (back) {
+            back.inert = !flipped;
+            if (flipped) {
+                back.setAttribute('tabindex', '0');
+            } else {
+                back.removeAttribute('tabindex');
+            }
+        }
 
         if (flipped) {
             animateCardKpis(card);
-            if (focusTarget && unflipBtn) unflipBtn.focus();
+            if (focusTarget && back) back.focus();
         } else {
             stopCardKpiAnimation(card);
             if (focusTarget && mediaBtn) mediaBtn.focus();
@@ -1419,7 +1425,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     quickCards.forEach(card => {
         const mediaBtn = card.querySelector('.quick-card-media-btn');
-        const unflipBtn = card.querySelector('.quick-card-unflip-btn');
+        const back = card.querySelector('.quick-card-back');
 
         if (mediaBtn) {
             mediaBtn.addEventListener('click', (e) => {
@@ -1428,9 +1434,17 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        if (unflipBtn) {
-            unflipBtn.addEventListener('click', (e) => {
-                setCardFlipped(card, false, { focusTarget: e.detail === 0 });
+        if (back) {
+            back.addEventListener('click', (e) => {
+                if (e.target && e.target.closest('a, button')) return;
+                setCardFlipped(card, false);
+            });
+
+            back.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
+                    e.preventDefault();
+                    setCardFlipped(card, false, { focusTarget: true });
+                }
             });
         }
     });
@@ -1926,7 +1940,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         // Event Delegation for Hover Target Detection (with safety type checks - video excluded so custom cursor stays visible)
-        const interactiveSelector = 'a, button, summary, input, textarea, select, [role="button"], .sidebar-group-trigger, .process-hotspot, .process-node, .logo-trigger, .logo-link, .hamburger-menu, .menu-item, .panel-link, .mobile-nav-btn, .btn-outline, .open-project-modal, .more-details-btn, .nav-btn, .contact-value, .social-icon-btn, .pwa-install, .back-to-top, .btn, .nav-link, .close-modal, .pwa-install-close, .pwa-btn-dismiss, .pwa-btn-install';
+        const interactiveSelector = 'a, button, summary, input, textarea, select, [role="button"], .sidebar-group-trigger, .process-hotspot, .process-node, .logo-trigger, .logo-link, .hamburger-menu, .menu-item, .panel-link, .mobile-nav-btn, .btn-outline, .open-project-modal, .more-details-btn, .nav-btn, .contact-value, .social-icon-btn, .pwa-install, .back-to-top, .btn, .nav-link, .close-modal, .pwa-install-close, .pwa-btn-dismiss, .pwa-btn-install, .quick-card-back';
 
         const handlePointerMove = (e) => {
             if (e.pointerType === 'touch') return;

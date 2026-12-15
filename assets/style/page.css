@@ -725,8 +725,8 @@
 }
 
 .detail-header-wrapper {
-    padding-block-end: 10px;
-    border-block-end: 1px solid var(--_detail-border);
+    padding-block-end: 0;
+    border-block-end: none;
 }
 
 .detail-title {
