@@ -19,8 +19,8 @@ document.addEventListener('DOMContentLoaded', () => {
             tags: ['Retail Operations', 'Inventory Automation'],
             detailsGrid: [
                 {
-                    title: 'Pain points',
-                    tag: '(Context)',
+                    title: 'CONTEXT',
+                    tag: '(Pain Points)',
                     tagModifier: 'context',
                     items: [
                         'Poor batch and inventory tracking.',
@@ -30,8 +30,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     ]
                 },
                 {
-                    title: 'Design fixes',
-                    tag: '(Action)',
+                    title: 'ACTION',
+                    tag: '(Design fixes)',
                     tagModifier: 'action',
                     items: [
                         'Streamlined tasks by scanning.',
@@ -41,8 +41,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     ]
                 },
                 {
-                    title: 'Real impact',
-                    tag: '(Results)',
+                    title: 'RESULTS',
+                    tag: '(Real impact)',
                     tagModifier: 'results',
                     items: [
                         'Show only essentials in the UI.',
