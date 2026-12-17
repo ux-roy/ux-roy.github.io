@@ -574,10 +574,34 @@ html.has-custom-cursor #project-video {
     font-weight: 500;
     color: var(--text-primary);
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: color 0.3s ease;
     padding: 5px 0;
     position: relative;
     width: max-content;
+}
+
+.panel-link-roll {
+    position: relative;
+    display: inline-grid;
+    overflow: hidden;
+    line-height: 1.25;
+}
+
+.panel-link-text {
+    grid-area: 1 / 1;
+    display: block;
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.28s ease,
+        color 0.3s ease;
+    will-change: transform;
+}
+
+.panel-link-text--clone {
+    color: var(--accent-color);
+    transform: translate3d(0, 110%, 0);
+    opacity: 0;
+    pointer-events: none;
 }
 
 .panel-link::after {
@@ -594,6 +618,18 @@ html.has-custom-cursor #project-video {
 .panel-link:hover,
 .panel-link.active {
     color: var(--accent-color);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html:not(.motion-hidden) .panel-link:is(:hover, :focus-visible) .panel-link-text:not(.panel-link-text--clone) {
+        transform: translate3d(0, -110%, 0);
+        opacity: 0;
+    }
+
+    html:not(.motion-hidden) .panel-link:is(:hover, :focus-visible) .panel-link-text--clone {
+        transform: translate3d(0, 0, 0);
+        opacity: 1;
+    }
 }
 
 .panel-link:hover::after,
@@ -4089,6 +4125,7 @@ html.motion-hidden .menu-toggle-circle,
 html.motion-hidden .menu-toggle-slot,
 html.motion-hidden .panel-link,
 html.motion-hidden .panel-link::after,
+html.motion-hidden .panel-link-text,
 html.motion-hidden .logo-menu,
 html.motion-hidden .side-panel,
 html.motion-hidden .panel-nav,
@@ -4160,9 +4197,14 @@ html.motion-hidden .menu-toggle-circle,
 html.motion-hidden .menu-toggle-slot,
 html.motion-hidden .quick-card-inner,
 html.motion-hidden .quick-card-img,
+html.motion-hidden .panel-link-text,
 html.motion-hidden .hero-profile-frame::before,
 html.motion-hidden .hero-profile-frame::after {
     transition: none !important;
+}
+
+html.motion-hidden .panel-link-text--clone {
+    display: none !important;
 }
 
 
@@ -4173,6 +4215,7 @@ html.motion-hidden .hero-profile-frame::after {
     .contact-action-icon,
     .panel-link,
     .panel-link::after,
+    .panel-link-text,
     .logo-menu,
     .side-panel,
     .panel-nav,
@@ -4191,6 +4234,10 @@ html.motion-hidden .hero-profile-frame::after {
         transition: none !important;
         animation: none !important;
         transform: none !important;
+    }
+
+    .panel-link-text--clone {
+        display: none !important;
     }
 
     .social-icon-btn,
