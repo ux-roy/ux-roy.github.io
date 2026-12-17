@@ -3412,11 +3412,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const roleContainer = typedEl.closest('.role-title');
         const roleListEl = document.getElementById('hero-role-list');
+        const normalizeRole = (value) => value.replace(/\s+/g, ' ').trim();
         const parsedRoles = (roleListEl ? roleListEl.textContent : '')
             .split(',')
-            .map(role => role.trim())
+            .map(normalizeRole)
             .filter(Boolean);
-        const fallbackRole = typedEl.textContent.trim();
+        const fallbackRole = normalizeRole(typedEl.textContent || '');
         const roles = parsedRoles.length > 0
             ? parsedRoles
             : (fallbackRole ? [fallbackRole] : ['Senior Product Designer']);
@@ -3428,30 +3429,32 @@ document.addEventListener('DOMContentLoaded', () => {
         );
 
         const TIMING = {
-            initialHold: 2000,
-            typeChar: 150,
-            deleteChar: 100,
-            roleHold: 3000,
-            emptyPause: 400,
-            nextRoleDelay: 200
+            initialHold: 1400,
+            typeChar: 68,
+            typeSpace: 44,
+            deleteChar: 38,
+            roleHold: 2200,
+            emptyPause: 350
         };
 
         let roleIndex = 0;
         let charIndex = roles[0].length;
-        let isDeleting = false;
-        let timerId = null;
+        let phase = 'holding'; // 'holding' | 'deleting' | 'paused' | 'typing'
+        let rafId = null;
+        let nextStepAt = 0;
         let isRunning = false;
 
-        const clearTimer = () => {
-            if (timerId !== null) {
-                clearTimeout(timerId);
-                timerId = null;
+        const cancelLoop = () => {
+            if (rafId !== null) {
+                cancelAnimationFrame(rafId);
+                rafId = null;
             }
         };
 
-        const schedule = (delay) => {
-            clearTimer();
-            timerId = setTimeout(tick, delay);
+        const setMovingState = (moving) => {
+            if (roleContainer) {
+                roleContainer.classList.toggle('is-typing-moving', moving);
+            }
         };
 
         const renderText = (text) => {
@@ -3461,44 +3464,88 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const stop = () => {
             isRunning = false;
-            clearTimer();
+            cancelLoop();
             const currentRole = roles[roleIndex];
             charIndex = currentRole.length;
-            isDeleting = false;
-            if (roleContainer) roleContainer.classList.remove('is-typing-active');
+            phase = 'holding';
+            if (roleContainer) {
+                roleContainer.classList.remove('is-typing-active', 'is-typing-moving');
+            }
             renderText(currentRole);
         };
 
-        const tick = () => {
+        const step = (now) => {
             if (!isRunning || document.hidden || !canAnimate()) {
+                rafId = null;
                 if (!canAnimate()) stop();
                 return;
             }
 
-            const currentRole = roles[roleIndex];
+            if (now >= nextStepAt) {
+                const currentRole = roles[roleIndex];
 
-            if (!isDeleting) {
-                if (charIndex < currentRole.length) {
-                    charIndex += 1;
+                if (phase === 'holding') {
+                    phase = 'deleting';
+                    setMovingState(true);
+                    charIndex = Math.max(0, charIndex - 1);
                     renderText(currentRole.slice(0, charIndex));
-                    schedule(charIndex === currentRole.length ? TIMING.roleHold : TIMING.typeChar);
-                    return;
+                    if (charIndex === 0) {
+                        phase = 'paused';
+                        setMovingState(false);
+                        nextStepAt = now + TIMING.emptyPause;
+                    } else {
+                        nextStepAt = now + TIMING.deleteChar;
+                    }
+                } else if (phase === 'deleting') {
+                    if (charIndex > 0) {
+                        charIndex -= 1;
+                        renderText(currentRole.slice(0, charIndex));
+                    }
+                    if (charIndex === 0) {
+                        phase = 'paused';
+                        setMovingState(false);
+                        nextStepAt = now + TIMING.emptyPause;
+                    } else {
+                        nextStepAt = now + TIMING.deleteChar;
+                    }
+                } else if (phase === 'paused') {
+                    roleIndex = (roleIndex + 1) % roles.length;
+                    const nextRole = roles[roleIndex];
+                    phase = 'typing';
+                    setMovingState(true);
+                    charIndex = Math.min(1, nextRole.length);
+                    renderText(nextRole.slice(0, charIndex));
+                    if (charIndex >= nextRole.length) {
+                        phase = 'holding';
+                        setMovingState(false);
+                        nextStepAt = now + TIMING.roleHold;
+                    } else {
+                        const typedChar = nextRole.charAt(charIndex - 1);
+                        nextStepAt = now + (typedChar === ' ' ? TIMING.typeSpace : TIMING.typeChar);
+                    }
+                } else if (phase === 'typing') {
+                    if (charIndex < currentRole.length) {
+                        charIndex += 1;
+                        renderText(currentRole.slice(0, charIndex));
+                    }
+                    if (charIndex >= currentRole.length) {
+                        phase = 'holding';
+                        setMovingState(false);
+                        nextStepAt = now + TIMING.roleHold;
+                    } else {
+                        const typedChar = currentRole.charAt(charIndex - 1);
+                        nextStepAt = now + (typedChar === ' ' ? TIMING.typeSpace : TIMING.typeChar);
+                    }
                 }
-                isDeleting = true;
-                schedule(TIMING.deleteChar);
-                return;
             }
 
-            if (charIndex > 0) {
-                charIndex -= 1;
-                renderText(currentRole.slice(0, charIndex));
-                schedule(charIndex === 0 ? TIMING.emptyPause : TIMING.deleteChar);
-                return;
-            }
+            rafId = requestAnimationFrame(step);
+        };
 
-            isDeleting = false;
-            roleIndex = (roleIndex + 1) % roles.length;
-            schedule(TIMING.nextRoleDelay);
+        const scheduleLoop = (delay) => {
+            cancelLoop();
+            nextStepAt = performance.now() + delay;
+            rafId = requestAnimationFrame(step);
         };
 
         const start = () => {
@@ -3506,19 +3553,22 @@ document.addEventListener('DOMContentLoaded', () => {
             isRunning = true;
             const currentRole = roles[roleIndex];
             charIndex = currentRole.length;
-            isDeleting = true;
+            phase = 'holding';
             renderText(currentRole);
-            if (roleContainer) roleContainer.classList.add('is-typing-active');
+            if (roleContainer) {
+                roleContainer.classList.add('is-typing-active');
+                roleContainer.classList.remove('is-typing-moving');
+            }
             if (!document.hidden) {
-                schedule(TIMING.initialHold);
+                scheduleLoop(TIMING.initialHold);
             }
         };
 
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) {
-                clearTimer();
+                cancelLoop();
             } else if (isRunning && canAnimate()) {
-                schedule(400);
+                scheduleLoop(350);
             }
         });
 
