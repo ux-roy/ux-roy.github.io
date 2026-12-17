@@ -20,7 +20,7 @@
     --cursor-light-rgb: 242, 124, 117;
     --font-heading: 'Lato', sans-serif;
     --font-body: 'Lato', sans-serif;
-    --font-section: 'Gloock', serif;
+    --font-section: 'Lora', Georgia, serif;
 
     /* Unified Fluid Typography Scale (preserves user/OS root 1rem, max <= 2.5x min) */
     --text-xs: clamp(0.8125rem, 0.78rem + 0.12vw, 0.875rem);
@@ -29,8 +29,8 @@
     --text-md: clamp(1.0625rem, 1.01rem + 0.24vw, 1.15rem);
     --text-h4: clamp(1.15rem, 1.06rem + 0.35vw, 1.32rem);
     --text-h3: clamp(1.28rem, 1.15rem + 0.52vw, 1.55rem);
-    --text-h2: clamp(1.5rem, 1.28rem + 0.95vw, 2.15rem);
-    --text-h1: clamp(2rem, 1.5rem + 2.1vw, 3.25rem);
+    --text-h2: clamp(1.75rem, 1.45rem + 1.25vw, 2.6rem);
+    --text-h1: clamp(2.35rem, 1.75rem + 2.5vw, 3.85rem);
     --text-display-sm: clamp(2.1rem, 1.65rem + 1.9vw, 3.25rem);
 
     --leading-tight: 1.15;
@@ -863,10 +863,10 @@ h4 {
 .section-title {
     font-family: var(--font-section);
     font-size: var(--text-h2);
-    font-weight: 400;
+    font-weight: 600;
     line-height: var(--leading-tight);
     margin-top: 20px;
-    letter-spacing: 0.02em;
+    letter-spacing: -0.01em;
     text-wrap: balance;
 }
 
@@ -908,9 +908,9 @@ h4 {
 .main-title {
     font-family: var(--font-section);
     font-size: var(--text-h1);
-    font-weight: 400;
+    font-weight: 600;
     line-height: 1.08;
-    letter-spacing: 0.1rem;
+    letter-spacing: -0.015em;
     margin-bottom: 8px;
     text-wrap: balance;
 }
@@ -953,7 +953,7 @@ h4 {
 
 .summary-quote {
     margin-top: 30px;
-    font-family: var(--font-body);
+    font-family: var(--font-section);
     font-size: var(--text-md);
     font-weight: 500;
     color: var(--text-primary);
@@ -2268,8 +2268,9 @@ h4 {
 .thank-you-text {
     font-family: var(--font-section);
     font-size: var(--text-display-sm);
-    font-weight: 400;
+    font-weight: 600;
     line-height: var(--leading-tight);
+    letter-spacing: -0.015em;
     color: var(--text-primary);
     text-align: center;
     text-wrap: balance;

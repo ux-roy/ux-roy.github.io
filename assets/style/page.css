@@ -662,9 +662,9 @@
 .insight-title {
     font-family: var(--font-section);
     font-size: clamp(1.85rem, 1.45rem + 1.5vw, 2.75rem);
-    font-weight: 400;
+    font-weight: 600;
     line-height: var(--leading-tight);
-    letter-spacing: 0.02em;
+    letter-spacing: -0.01em;
     color: var(--text-primary);
     text-wrap: balance;
     margin: 0;
@@ -1150,7 +1150,7 @@
     border-inline-start: 3px solid var(--accent-color);
     background-color: rgba(var(--accent-rgb), 0.045);
     border-radius: 0 12px 12px 0;
-    font-family: var(--font-body);
+    font-family: var(--font-section);
     font-size: var(--text-md);
     font-style: italic;
     line-height: var(--leading-normal);
