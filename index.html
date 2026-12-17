@@ -367,7 +367,13 @@
                 <div class="text-column hero-text">
                     <p class="subtitle">Hello I'm</p>
                     <h1 class="main-title">Suman Kanti Roy</h1>
-                    <p class="role-title">Senior Product Designer</p>
+                    <p class="role-title">
+                        <span class="role-title-typed" id="hero-typed-role"
+                            data-roles="Senior Product Designer|Usability Design Engineer|User Experience Designer"
+                            aria-hidden="true">Senior Product Designer</span><span class="role-title-caret"
+                            aria-hidden="true"></span>
+                        <span class="visually-hidden">Senior Product Designer, Usability Design Engineer, User Experience Designer</span>
+                    </p>
                     <div class="line-decorator"></div>
                     <p class="summary-text mt-30">
                         I translate complex human needs, technical ambiguity, and dense business
@@ -384,8 +390,10 @@
                 </div>
 
                 <div class="hero-image-col">
-                    <img src="assets/image/profile.webp" alt="Suman Kanti Roy - Profile" class="hero-profile-img"
-                        width="931" height="1200" loading="eager" fetchpriority="high" decoding="async">
+                    <div class="hero-profile-frame">
+                        <img src="assets/image/profile.webp" alt="Suman Kanti Roy - Profile" class="hero-profile-img"
+                            width="931" height="1200" loading="eager" fetchpriority="high" decoding="async">
+                    </div>
                 </div>
             </div>
         </section>

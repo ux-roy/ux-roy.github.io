@@ -1080,6 +1080,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (window.__processLoop && typeof window.__processLoop.stop === 'function') {
                 window.__processLoop.stop();
             }
+
+            if (window.__heroTypedRole && typeof window.__heroTypedRole.stop === 'function') {
+                window.__heroTypedRole.stop();
+            }
         } else {
             document.documentElement.classList.remove('motion-hidden');
             if (animationToggle) {
@@ -1099,6 +1103,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (window.__processLoop && typeof window.__processLoop.start === 'function') {
                 window.__processLoop.start();
+            }
+
+            if (window.__heroTypedRole && typeof window.__heroTypedRole.start === 'function') {
+                window.__heroTypedRole.start();
             }
         }
     };
@@ -3313,6 +3321,149 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Initialize background topographic contour canvas animation
     initTopographicBackground();
+
+    // Hero Role Designation Typed Animation
+    const initHeroTypedRole = () => {
+        const typedEl = document.getElementById('hero-typed-role');
+        if (!typedEl) return null;
+
+        const roleContainer = typedEl.closest('.role-title');
+        const rawRoles = (typedEl.getAttribute('data-roles') || '')
+            .split('|')
+            .map(role => role.trim())
+            .filter(Boolean);
+        const roles = rawRoles.length > 0
+            ? rawRoles
+            : ['Senior Product Designer', 'Usability Design Engineer', 'User Experience Designer'];
+
+        const reducedMotionMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+        const canAnimate = () => (
+            !document.documentElement.classList.contains('motion-hidden') &&
+            !(reducedMotionMq && reducedMotionMq.matches)
+        );
+
+        const TIMING = {
+            initialHold: 2000,
+            typeChar: 150,
+            deleteChar: 100,
+            roleHold: 3000,
+            emptyPause: 400,
+            nextRoleDelay: 200
+        };
+
+        let roleIndex = 0;
+        let charIndex = roles[0].length;
+        let isDeleting = false;
+        let timerId = null;
+        let isRunning = false;
+
+        const clearTimer = () => {
+            if (timerId !== null) {
+                clearTimeout(timerId);
+                timerId = null;
+            }
+        };
+
+        const schedule = (delay) => {
+            clearTimer();
+            timerId = setTimeout(tick, delay);
+        };
+
+        const renderText = (text) => {
+            // Preserve inline line-box height while empty so the caret never shifts vertically
+            typedEl.textContent = text.length > 0 ? text : '\u200B';
+        };
+
+        const stop = () => {
+            isRunning = false;
+            clearTimer();
+            roleIndex = 0;
+            charIndex = roles[0].length;
+            isDeleting = false;
+            if (roleContainer) roleContainer.classList.remove('is-typing-active');
+            renderText(roles[0]);
+        };
+
+        const tick = () => {
+            if (!isRunning || document.hidden || !canAnimate()) {
+                if (!canAnimate()) stop();
+                return;
+            }
+
+            const currentRole = roles[roleIndex];
+
+            if (!isDeleting) {
+                if (charIndex < currentRole.length) {
+                    charIndex += 1;
+                    renderText(currentRole.slice(0, charIndex));
+                    schedule(charIndex === currentRole.length ? TIMING.roleHold : TIMING.typeChar);
+                    return;
+                }
+                isDeleting = true;
+                schedule(TIMING.deleteChar);
+                return;
+            }
+
+            if (charIndex > 0) {
+                charIndex -= 1;
+                renderText(currentRole.slice(0, charIndex));
+                schedule(charIndex === 0 ? TIMING.emptyPause : TIMING.deleteChar);
+                return;
+            }
+
+            isDeleting = false;
+            roleIndex = (roleIndex + 1) % roles.length;
+            schedule(TIMING.nextRoleDelay);
+        };
+
+        const start = () => {
+            if (isRunning || !canAnimate()) return;
+            isRunning = true;
+            roleIndex = 0;
+            charIndex = roles[0].length;
+            isDeleting = true;
+            renderText(roles[0]);
+            if (roleContainer) roleContainer.classList.add('is-typing-active');
+            if (!document.hidden) {
+                schedule(TIMING.initialHold);
+            }
+        };
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                clearTimer();
+            } else if (isRunning && canAnimate()) {
+                schedule(400);
+            }
+        });
+
+        if (reducedMotionMq) {
+            const onMotionPrefChange = () => {
+                if (canAnimate()) {
+                    start();
+                } else {
+                    stop();
+                }
+            };
+            if (typeof reducedMotionMq.addEventListener === 'function') {
+                reducedMotionMq.addEventListener('change', onMotionPrefChange);
+            } else if (typeof reducedMotionMq.addListener === 'function') {
+                reducedMotionMq.addListener(onMotionPrefChange);
+            }
+        }
+
+        if (canAnimate()) {
+            start();
+        } else {
+            stop();
+        }
+
+        const controller = { start, stop };
+        window.__heroTypedRole = controller;
+        return controller;
+    };
+
+    initHeroTypedRole();
 
 });
 
