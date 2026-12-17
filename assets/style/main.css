@@ -986,11 +986,40 @@ h4 {
     justify-content: flex-end;
 }
 
+@property --hero-reveal-center {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 1;
+}
+
+@property --hero-reveal-inner {
+    syntax: '<length-percentage>';
+    inherits: true;
+    initial-value: 0px;
+}
+
+@property --hero-reveal-outer {
+    syntax: '<length-percentage>';
+    inherits: true;
+    initial-value: 0px;
+}
+
 .hero-profile-frame {
     position: relative;
     isolation: isolate;
     width: 100%;
     max-width: 495px;
+    --hero-cursor-x: 50%;
+    --hero-cursor-y: 50%;
+    --hero-reveal-center: 1;
+    --hero-reveal-inner: 0px;
+    --hero-reveal-outer: 0px;
+}
+
+.hero-profile-frame.is-cursor-revealing {
+    --hero-reveal-center: 0;
+    --hero-reveal-inner: 72px;
+    --hero-reveal-outer: 165px;
 }
 
 .hero-profile-frame::before,
@@ -999,11 +1028,27 @@ h4 {
     position: absolute;
     inset: 0;
     pointer-events: none;
+    transition:
+        --hero-reveal-center 0.25s ease,
+        --hero-reveal-inner 0.28s ease-out,
+        --hero-reveal-outer 0.28s ease-out;
 }
 
 .hero-profile-frame::before {
     z-index: -1;
     background: var(--hero-ambient-glow);
+    -webkit-mask-image: radial-gradient(
+        circle at var(--hero-cursor-x, 50%) var(--hero-cursor-y, 50%),
+        rgba(0, 0, 0, var(--hero-reveal-center, 1)) var(--hero-reveal-inner, 0px),
+        black var(--hero-reveal-outer, 0px)
+    );
+    mask-image: radial-gradient(
+        circle at var(--hero-cursor-x, 50%) var(--hero-cursor-y, 50%),
+        rgba(0, 0, 0, var(--hero-reveal-center, 1)) var(--hero-reveal-inner, 0px),
+        black var(--hero-reveal-outer, 0px)
+    );
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
 }
 
 .hero-profile-frame::after {
@@ -1011,14 +1056,28 @@ h4 {
     border-radius: inherit;
     background: var(--hero-soft-light-overlay);
     mix-blend-mode: soft-light;
-    -webkit-mask-image: url('../image/profile.webp');
-    mask-image: url('../image/profile.webp');
-    -webkit-mask-size: 100% 100%;
-    mask-size: 100% 100%;
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-    -webkit-mask-position: center;
-    mask-position: center;
+    -webkit-mask-image:
+        radial-gradient(
+            circle at var(--hero-cursor-x, 50%) var(--hero-cursor-y, 50%),
+            rgba(0, 0, 0, var(--hero-reveal-center, 1)) var(--hero-reveal-inner, 0px),
+            black var(--hero-reveal-outer, 0px)
+        ),
+        url('../image/profile.webp');
+    mask-image:
+        radial-gradient(
+            circle at var(--hero-cursor-x, 50%) var(--hero-cursor-y, 50%),
+            rgba(0, 0, 0, var(--hero-reveal-center, 1)) var(--hero-reveal-inner, 0px),
+            black var(--hero-reveal-outer, 0px)
+        ),
+        url('../image/profile.webp');
+    -webkit-mask-size: 100% 100%, 100% 100%;
+    mask-size: 100% 100%, 100% 100%;
+    -webkit-mask-repeat: no-repeat, no-repeat;
+    mask-repeat: no-repeat, no-repeat;
+    -webkit-mask-position: center, center;
+    mask-position: center, center;
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
 }
 
 .hero-profile-img {
@@ -4093,7 +4152,9 @@ html.motion-hidden .menu-toggle-pill,
 html.motion-hidden .menu-toggle-circle,
 html.motion-hidden .menu-toggle-slot,
 html.motion-hidden .quick-card-inner,
-html.motion-hidden .quick-card-img {
+html.motion-hidden .quick-card-img,
+html.motion-hidden .hero-profile-frame::before,
+html.motion-hidden .hero-profile-frame::after {
     transition: none !important;
 }
 
@@ -4177,7 +4238,9 @@ html.motion-hidden .quick-card-img {
     .menu-toggle-circle,
     .menu-toggle-slot,
     .quick-card-inner,
-    .quick-card-img {
+    .quick-card-img,
+    .hero-profile-frame::before,
+    .hero-profile-frame::after {
         transition: none !important;
     }
 

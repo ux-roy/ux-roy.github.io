@@ -1084,6 +1084,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (window.__heroTypedRole && typeof window.__heroTypedRole.stop === 'function') {
                 window.__heroTypedRole.stop();
             }
+
+            if (window.__heroProfileSpotlight && typeof window.__heroProfileSpotlight.disable === 'function') {
+                window.__heroProfileSpotlight.disable();
+            }
         } else {
             document.documentElement.classList.remove('motion-hidden');
             if (animationToggle) {
@@ -1107,6 +1111,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (window.__heroTypedRole && typeof window.__heroTypedRole.start === 'function') {
                 window.__heroTypedRole.start();
+            }
+
+            if (window.__heroProfileSpotlight && typeof window.__heroProfileSpotlight.enable === 'function') {
+                window.__heroProfileSpotlight.enable();
             }
         }
     };
@@ -2837,6 +2845,11 @@ document.addEventListener('DOMContentLoaded', () => {
         let isRunning = false;
         let lastTimestamp = 0;
         let time = 0;
+        let cellDist = new Float32Array(0);
+        const INTRO_DURATION = 3.4;
+        let introElapsed = 0;
+        let introWave = 1.42;
+        let introDone = true;
 
         // Subtle pointer ripple & scroll parallax state
         const mouse = { x: -1000, y: -1000, active: false };
@@ -2900,6 +2913,28 @@ document.addEventListener('DOMContentLoaded', () => {
             cols = Math.ceil(width / cellSize) + 2;
             rows = Math.ceil(height / cellSize) + 2;
             field = new Float32Array(cols * rows);
+            cellDist = new Float32Array(cols * rows);
+
+            // Precompute organic elliptical distance from viewport center for fingerprint-style intro reveal
+            const cx = width * 0.5;
+            const cy = height * 0.48;
+            const rx = Math.max(width * 0.52, 240);
+            const ry = Math.max(height * 0.52, 240);
+            for (let r = 0; r < rows; r++) {
+                const py = r * cellSize;
+                const dy = (py - cy) / ry;
+                const rowOffset = r * cols;
+                for (let c = 0; c < cols; c++) {
+                    const px = c * cellSize;
+                    const dx = (px - cx) / rx;
+                    const radial = Math.hypot(dx, dy);
+                    const angle = Math.atan2(dy, dx);
+                    const organic = radial
+                        + 0.055 * Math.sin(angle * 3.0 + radial * 7.5)
+                        + 0.032 * Math.cos(angle * 5.0 - radial * 5.0);
+                    cellDist[rowOffset + c] = organic < 0 ? 0 : organic;
+                }
+            }
 
             if (!isRunning) {
                 render(lastTimestamp, false);
@@ -2915,7 +2950,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         // Append Marching Squares segments for a single cell & contour level
-        const traceCellSegments = (x0, y0, size, v0, v1, v2, v3, level) => {
+        const traceCellSegments = (x0, y0, size, v0, v1, v2, v3, level, progress = 1) => {
             const idx =
                 (v0 >= level ? 8 : 0) |
                 (v1 >= level ? 4 : 0) |
@@ -2960,7 +2995,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 ctx.moveTo(ax, ay);
-                ctx.lineTo(bx, by);
+                if (progress < 1) {
+                    ctx.lineTo(ax + (bx - ax) * progress, ay + (by - ay) * progress);
+                } else {
+                    ctx.lineTo(bx, by);
+                }
             };
 
             switch (idx) {
@@ -3013,19 +3052,33 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
 
-        const traceRegionContours = (cStart, cEnd, rStart, rEnd, isMajorPass) => {
+        const traceRegionContours = (cStart, cEnd, rStart, rEnd, isMajorPass, isIntroGlowPass = false) => {
             ctx.beginPath();
             for (let lvlIdx = 0; lvlIdx < CONTOUR_LEVELS.length; lvlIdx++) {
                 const isMajor = (lvlIdx % 3 === 0);
                 if (isMajor !== isMajorPass) continue;
 
                 const level = CONTOUR_LEVELS[lvlIdx];
+                const lvlOffset = ((lvlIdx * 5) % 7) * 0.024;
                 for (let r = rStart; r < rEnd; r++) {
                     const rowOffset = r * cols;
                     const nextRowOffset = (r + 1) * cols;
                     const y0 = r * cellSize;
 
                     for (let c = cStart; c < cEnd; c++) {
+                        let segProgress = 1;
+                        if (!introDone) {
+                            const threshold = cellDist[rowOffset + c] * 0.72 + lvlOffset;
+                            const local = (introWave - threshold) / 0.16;
+                            if (isIntroGlowPass) {
+                                if (local <= 0 || local >= 1.35) continue;
+                                segProgress = local < 1 ? local : 1;
+                            } else {
+                                if (local <= 0) continue;
+                                segProgress = local < 1 ? local : 1;
+                            }
+                        }
+
                         const v0 = field[rowOffset + c];
                         const v1 = field[rowOffset + c + 1];
                         const v2 = field[nextRowOffset + c + 1];
@@ -3037,7 +3090,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         const maxV = Math.max(v0, v1, v2, v3);
                         if (level > maxV) continue;
 
-                        traceCellSegments(c * cellSize, y0, cellSize, v0, v1, v2, v3, level);
+                        traceCellSegments(c * cellSize, y0, cellSize, v0, v1, v2, v3, level, segProgress);
                     }
                 }
             }
@@ -3050,6 +3103,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 const delta = Math.min((timestamp - lastTimestamp) / 1000, 0.1);
                 lastTimestamp = timestamp;
                 time += delta;
+
+                if (!introDone) {
+                    introElapsed += delta;
+                    const rawP = Math.min(1, introElapsed / INTRO_DURATION);
+                    const easedP = 1 - Math.pow(1 - rawP, 2.4);
+                    introWave = easedP * 1.42;
+                    if (rawP >= 1) {
+                        introDone = true;
+                    }
+                }
             } else {
                 lastTimestamp = 0;
             }
@@ -3135,6 +3198,19 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.strokeStyle = `rgba(${themeColors.lineRGB}, ${themeColors.indexAlpha})`;
             traceRegionContours(0, cMax, 0, rMax, true);
 
+            // 2b. First-load fingerprint enrollment ridge glow along active growth frontier
+            if (!introDone) {
+                const introFade = introWave > 1.12
+                    ? Math.max(0, 1 - (introWave - 1.12) / 0.30)
+                    : 1;
+                if (introFade > 0.01) {
+                    ctx.lineWidth = 1.35;
+                    ctx.strokeStyle = `rgba(${themeColors.accentRGB}, ${(themeColors.accentAlpha * 0.95 * introFade).toFixed(3)})`;
+                    traceRegionContours(0, cMax, 0, rMax, false, true);
+                    traceRegionContours(0, cMax, 0, rMax, true, true);
+                }
+            }
+
             // 3. Subtle localized accent highlight around active pointer
             if (hasCursorEffect) {
                 const cStart = Math.max(0, Math.floor((smoothMouseX - cursorRadius) / cellSize));
@@ -3186,6 +3262,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 animFrameId = null;
             }
             // Reset transient pointer ripple and render the paused static surface
+            introDone = true;
+            introWave = 1.42;
             mouse.active = false;
             cursorStrength = 0;
             if (mouseInactivityTimer) {
@@ -3243,8 +3321,23 @@ document.addEventListener('DOMContentLoaded', () => {
             resizeTimer = setTimeout(resize, 100);
         };
 
+        // Check initial motion state
+        const shouldRunAnimation = () => {
+            const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const isExplicitlyActive =
+                safeStorage.getItem('animation_user_set') === 'true' &&
+                safeStorage.getItem('animation_hidden') === 'false';
+            const isHidden = document.documentElement.classList.contains('motion-hidden');
+            return !isHidden && (!prefersReducedMotion || isExplicitlyActive);
+        };
+
         // Initialize dimensions and bind events
         updateTheme();
+        const runOnLoad = !isBackgroundDisabled() && shouldRunAnimation();
+        introDone = !runOnLoad;
+        introElapsed = 0;
+        introWave = runOnLoad ? 0 : 1.42;
+
         if (!isBackgroundDisabled()) {
             resize();
         }
@@ -3276,18 +3369,8 @@ document.addEventListener('DOMContentLoaded', () => {
             attributeFilter: ['data-theme', 'class']
         });
 
-        // Check initial motion state
-        const shouldRunAnimation = () => {
-            const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            const isExplicitlyActive =
-                safeStorage.getItem('animation_user_set') === 'true' &&
-                safeStorage.getItem('animation_hidden') === 'false';
-            const isHidden = document.documentElement.classList.contains('motion-hidden');
-            return !isHidden && (!prefersReducedMotion || isExplicitlyActive);
-        };
-
         if (!isBackgroundDisabled()) {
-            if (shouldRunAnimation()) {
+            if (runOnLoad) {
                 start();
             } else {
                 // Render 1 static frame for paused surface
@@ -3328,13 +3411,15 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!typedEl) return null;
 
         const roleContainer = typedEl.closest('.role-title');
-        const rawRoles = (typedEl.getAttribute('data-roles') || '')
-            .split('|')
+        const roleListEl = document.getElementById('hero-role-list');
+        const parsedRoles = (roleListEl ? roleListEl.textContent : '')
+            .split(',')
             .map(role => role.trim())
             .filter(Boolean);
-        const roles = rawRoles.length > 0
-            ? rawRoles
-            : ['Senior Product Designer', 'Usability Design Engineer', 'User Experience Designer'];
+        const fallbackRole = typedEl.textContent.trim();
+        const roles = parsedRoles.length > 0
+            ? parsedRoles
+            : (fallbackRole ? [fallbackRole] : ['Senior Product Designer']);
 
         const reducedMotionMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
         const canAnimate = () => (
@@ -3377,11 +3462,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const stop = () => {
             isRunning = false;
             clearTimer();
-            roleIndex = 0;
-            charIndex = roles[0].length;
+            const currentRole = roles[roleIndex];
+            charIndex = currentRole.length;
             isDeleting = false;
             if (roleContainer) roleContainer.classList.remove('is-typing-active');
-            renderText(roles[0]);
+            renderText(currentRole);
         };
 
         const tick = () => {
@@ -3419,10 +3504,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const start = () => {
             if (isRunning || !canAnimate()) return;
             isRunning = true;
-            roleIndex = 0;
-            charIndex = roles[0].length;
+            const currentRole = roles[roleIndex];
+            charIndex = currentRole.length;
             isDeleting = true;
-            renderText(roles[0]);
+            renderText(currentRole);
             if (roleContainer) roleContainer.classList.add('is-typing-active');
             if (!document.hidden) {
                 schedule(TIMING.initialHold);
@@ -3464,6 +3549,102 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     initHeroTypedRole();
+
+    // Hero Profile Image Cursor Movement Overlay Removal Spotlight
+    const initHeroProfileSpotlight = () => {
+        const frame = document.querySelector('.hero-profile-frame');
+        if (!frame) return null;
+
+        const reducedMotionMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+        const canReveal = () => (
+            !document.documentElement.classList.contains('motion-hidden') &&
+            !(reducedMotionMq && reducedMotionMq.matches)
+        );
+
+        let rect = frame.getBoundingClientRect();
+        let rectDirty = false;
+        let idleTimerId = null;
+
+        const clearIdleTimer = () => {
+            if (idleTimerId !== null) {
+                clearTimeout(idleTimerId);
+                idleTimerId = null;
+            }
+        };
+
+        const resetReveal = () => {
+            clearIdleTimer();
+            frame.classList.remove('is-cursor-revealing');
+        };
+
+        const markDirty = () => {
+            rectDirty = true;
+        };
+
+        if (typeof ResizeObserver === 'function') {
+            const resizeObserver = new ResizeObserver(() => {
+                rect = frame.getBoundingClientRect();
+                rectDirty = false;
+            });
+            resizeObserver.observe(frame);
+        }
+
+        window.addEventListener('resize', markDirty, { passive: true });
+        window.addEventListener('scroll', markDirty, { passive: true });
+
+        frame.addEventListener('pointerenter', () => {
+            rect = frame.getBoundingClientRect();
+            rectDirty = false;
+        });
+
+        frame.addEventListener('pointermove', (e) => {
+            if (e.pointerType === 'touch' || !canReveal()) {
+                resetReveal();
+                return;
+            }
+
+            if (rectDirty) {
+                rect = frame.getBoundingClientRect();
+                rectDirty = false;
+            }
+
+            if (rect.width <= 0 || rect.height <= 0) return;
+
+            const x = ((e.clientX - rect.left) / rect.width) * 100;
+            const y = ((e.clientY - rect.top) / rect.height) * 100;
+            frame.style.setProperty('--hero-cursor-x', `${Math.max(0, Math.min(100, x)).toFixed(2)}%`);
+            frame.style.setProperty('--hero-cursor-y', `${Math.max(0, Math.min(100, y)).toFixed(2)}%`);
+            frame.classList.add('is-cursor-revealing');
+
+            clearIdleTimer();
+            idleTimerId = setTimeout(resetReveal, 1800);
+        });
+
+        frame.addEventListener('pointerleave', resetReveal);
+        frame.addEventListener('pointercancel', resetReveal);
+
+        if (reducedMotionMq) {
+            const onMotionPrefChange = () => {
+                if (!canReveal()) resetReveal();
+            };
+            if (typeof reducedMotionMq.addEventListener === 'function') {
+                reducedMotionMq.addEventListener('change', onMotionPrefChange);
+            } else if (typeof reducedMotionMq.addListener === 'function') {
+                reducedMotionMq.addListener(onMotionPrefChange);
+            }
+        }
+
+        const controller = {
+            enable: () => {
+                rectDirty = true;
+            },
+            disable: resetReveal
+        };
+        window.__heroProfileSpotlight = controller;
+        return controller;
+    };
+
+    initHeroProfileSpotlight();
 
 });
 
