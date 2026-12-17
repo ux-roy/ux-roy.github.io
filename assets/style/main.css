@@ -899,7 +899,7 @@ h4 {
 
 .subtitle {
     font-size: clamp(1.15rem, 1rem + 0.8vw, 1.75rem);
-    font-family: var(--font-section);
+    font-family: var(--font-body);
     font-weight: 400;
     line-height: var(--leading-snug);
     margin-bottom: 5px;
@@ -943,7 +943,7 @@ h4 {
 
 .summary-text {
     font-family: var(--font-body);
-    font-size: var(--text-md);
+    font-size: var(--text-h4);
     color: var(--text-secondary);
     line-height: var(--leading-relaxed);
     max-inline-size: 65ch;
@@ -955,7 +955,6 @@ h4 {
     margin-top: 30px;
     font-family: var(--font-body);
     font-size: var(--text-md);
-    font-style: italic;
     font-weight: 500;
     color: var(--text-primary);
     line-height: var(--leading-normal);
