@@ -2845,11 +2845,9 @@ document.addEventListener('DOMContentLoaded', () => {
         let isRunning = false;
         let lastTimestamp = 0;
         let time = 0;
-        let cellDist = new Float32Array(0);
-        const INTRO_DURATION = 3.4;
-        let introElapsed = 0;
-        let introWave = 1.42;
-        let introDone = true;
+        const FORMATION_DURATION = 2.65;
+        let formationElapsed = 0;
+        let formationActive = false;
 
         // Subtle pointer ripple & scroll parallax state
         const mouse = { x: -1000, y: -1000, active: false };
@@ -2913,28 +2911,6 @@ document.addEventListener('DOMContentLoaded', () => {
             cols = Math.ceil(width / cellSize) + 2;
             rows = Math.ceil(height / cellSize) + 2;
             field = new Float32Array(cols * rows);
-            cellDist = new Float32Array(cols * rows);
-
-            // Precompute organic elliptical distance from viewport center for fingerprint-style intro reveal
-            const cx = width * 0.5;
-            const cy = height * 0.48;
-            const rx = Math.max(width * 0.52, 240);
-            const ry = Math.max(height * 0.52, 240);
-            for (let r = 0; r < rows; r++) {
-                const py = r * cellSize;
-                const dy = (py - cy) / ry;
-                const rowOffset = r * cols;
-                for (let c = 0; c < cols; c++) {
-                    const px = c * cellSize;
-                    const dx = (px - cx) / rx;
-                    const radial = Math.hypot(dx, dy);
-                    const angle = Math.atan2(dy, dx);
-                    const organic = radial
-                        + 0.055 * Math.sin(angle * 3.0 + radial * 7.5)
-                        + 0.032 * Math.cos(angle * 5.0 - radial * 5.0);
-                    cellDist[rowOffset + c] = organic < 0 ? 0 : organic;
-                }
-            }
 
             if (!isRunning) {
                 render(lastTimestamp, false);
@@ -2950,7 +2926,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         // Append Marching Squares segments for a single cell & contour level
-        const traceCellSegments = (x0, y0, size, v0, v1, v2, v3, level, progress = 1) => {
+        const traceCellSegments = (x0, y0, size, v0, v1, v2, v3, level) => {
             const idx =
                 (v0 >= level ? 8 : 0) |
                 (v1 >= level ? 4 : 0) |
@@ -2995,11 +2971,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 ctx.moveTo(ax, ay);
-                if (progress < 1) {
-                    ctx.lineTo(ax + (bx - ax) * progress, ay + (by - ay) * progress);
-                } else {
-                    ctx.lineTo(bx, by);
-                }
+                ctx.lineTo(bx, by);
             };
 
             switch (idx) {
@@ -3052,33 +3024,19 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
 
-        const traceRegionContours = (cStart, cEnd, rStart, rEnd, isMajorPass, isIntroGlowPass = false) => {
+        const traceRegionContours = (cStart, cEnd, rStart, rEnd, isMajorPass) => {
             ctx.beginPath();
             for (let lvlIdx = 0; lvlIdx < CONTOUR_LEVELS.length; lvlIdx++) {
                 const isMajor = (lvlIdx % 3 === 0);
                 if (isMajor !== isMajorPass) continue;
 
                 const level = CONTOUR_LEVELS[lvlIdx];
-                const lvlOffset = ((lvlIdx * 5) % 7) * 0.024;
                 for (let r = rStart; r < rEnd; r++) {
                     const rowOffset = r * cols;
                     const nextRowOffset = (r + 1) * cols;
                     const y0 = r * cellSize;
 
                     for (let c = cStart; c < cEnd; c++) {
-                        let segProgress = 1;
-                        if (!introDone) {
-                            const threshold = cellDist[rowOffset + c] * 0.72 + lvlOffset;
-                            const local = (introWave - threshold) / 0.16;
-                            if (isIntroGlowPass) {
-                                if (local <= 0 || local >= 1.35) continue;
-                                segProgress = local < 1 ? local : 1;
-                            } else {
-                                if (local <= 0) continue;
-                                segProgress = local < 1 ? local : 1;
-                            }
-                        }
-
                         const v0 = field[rowOffset + c];
                         const v1 = field[rowOffset + c + 1];
                         const v2 = field[nextRowOffset + c + 1];
@@ -3090,7 +3048,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         const maxV = Math.max(v0, v1, v2, v3);
                         if (level > maxV) continue;
 
-                        traceCellSegments(c * cellSize, y0, cellSize, v0, v1, v2, v3, level, segProgress);
+                        traceCellSegments(c * cellSize, y0, cellSize, v0, v1, v2, v3, level);
                     }
                 }
             }
@@ -3104,13 +3062,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 lastTimestamp = timestamp;
                 time += delta;
 
-                if (!introDone) {
-                    introElapsed += delta;
-                    const rawP = Math.min(1, introElapsed / INTRO_DURATION);
-                    const easedP = 1 - Math.pow(1 - rawP, 2.4);
-                    introWave = easedP * 1.42;
-                    if (rawP >= 1) {
-                        introDone = true;
+                if (formationActive) {
+                    formationElapsed += delta;
+                    if (formationElapsed >= FORMATION_DURATION) {
+                        formationActive = false;
                     }
                 }
             } else {
@@ -3152,6 +3107,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const zTime = time * 0.018;
             const warpZ = zTime * 0.65;
 
+            const formP = formationActive ? Math.min(1, formationElapsed / FORMATION_DURATION) : 1;
+            const formEased = formationActive ? (1 - Math.pow(1 - formP, 2.8)) : 1;
+            const ampScale = formationActive ? (0.3 + 0.7 * formEased) : 1;
+
             for (let r = 0; r < rows; r++) {
                 const py = r * cellSize;
                 const ny = py * scale + driftY;
@@ -3167,7 +3126,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     // Domain warp produces smooth curving ridges & concentric organic islands
                     const warpX = simplex3D(nx * 0.62 + 3.1, ny * 0.62 + 7.4, warpZ) * 0.42;
                     const warpY = simplex3D(nx * 0.62 - 5.2, ny * 0.62 + 1.9, warpZ + 11.7) * 0.42;
-                    let val = simplex3D(nx + warpX, ny + warpY, zTime);
+                    let val = simplex3D(nx + warpX, ny + warpY, zTime) * ampScale;
 
                     if (withinY) {
                         const dx = px - smoothMouseX;
@@ -3188,27 +3147,59 @@ document.addEventListener('DOMContentLoaded', () => {
             const cMax = cols - 1;
             const rMax = rows - 1;
 
-            // 1. Minor contour lines
-            ctx.lineWidth = 1.0;
-            ctx.strokeStyle = `rgba(${themeColors.lineRGB}, ${themeColors.lineAlpha})`;
-            traceRegionContours(0, cMax, 0, rMax, false);
+            if (formationActive) {
+                const cx = width * 0.5;
+                const cy = height * 0.5;
+                const maxR = Math.max(240, Math.hypot(cx, cy));
+                const waveR = Math.max(1, formEased * maxR * 1.38);
+                const crestHalf = Math.max(56, maxR * 0.25);
+                const revealInner = Math.max(0, waveR - crestHalf * 0.9);
+                const revealOuter = Math.max(revealInner + 1, waveR + crestHalf * 0.95);
 
-            // 2. Major index contour lines
-            ctx.lineWidth = 1.25;
-            ctx.strokeStyle = `rgba(${themeColors.lineRGB}, ${themeColors.indexAlpha})`;
-            traceRegionContours(0, cMax, 0, rMax, true);
+                const makeRevealGrad = (alpha) => {
+                    const grad = ctx.createRadialGradient(cx, cy, revealInner, cx, cy, revealOuter);
+                    grad.addColorStop(0, `rgba(${themeColors.lineRGB}, ${alpha})`);
+                    grad.addColorStop(0.55, `rgba(${themeColors.lineRGB}, ${(alpha * 0.48).toFixed(4)})`);
+                    grad.addColorStop(1, `rgba(${themeColors.lineRGB}, 0)`);
+                    return grad;
+                };
 
-            // 2b. First-load fingerprint enrollment ridge glow along active growth frontier
-            if (!introDone) {
-                const introFade = introWave > 1.12
-                    ? Math.max(0, 1 - (introWave - 1.12) / 0.30)
-                    : 1;
-                if (introFade > 0.01) {
-                    ctx.lineWidth = 1.35;
-                    ctx.strokeStyle = `rgba(${themeColors.accentRGB}, ${(themeColors.accentAlpha * 0.95 * introFade).toFixed(3)})`;
-                    traceRegionContours(0, cMax, 0, rMax, false, true);
-                    traceRegionContours(0, cMax, 0, rMax, true, true);
+                // 1. Minor contour lines (smooth radial formation)
+                ctx.lineWidth = 1.0;
+                ctx.strokeStyle = makeRevealGrad(themeColors.lineAlpha);
+                traceRegionContours(0, cMax, 0, rMax, false);
+
+                // 2. Major index contour lines (smooth radial formation)
+                ctx.lineWidth = 1.25;
+                ctx.strokeStyle = makeRevealGrad(themeColors.indexAlpha);
+                traceRegionContours(0, cMax, 0, rMax, true);
+
+                // 2b. Subtle accent-color crest gliding along the expanding formation edge
+                const crestFade = (1 - Math.max(0, (formP - 0.68) / 0.32)) * Math.min(1, formP * 4.2);
+                if (crestFade > 0.01) {
+                    const g0 = Math.max(0, waveR - crestHalf);
+                    const g1 = Math.max(g0 + 1, waveR + crestHalf);
+                    const crestGrad = ctx.createRadialGradient(cx, cy, g0, cx, cy, g1);
+                    const peakA = themeColors.accentAlpha * 0.88 * crestFade;
+                    crestGrad.addColorStop(0, `rgba(${themeColors.accentRGB}, 0)`);
+                    crestGrad.addColorStop(0.5, `rgba(${themeColors.accentRGB}, ${peakA.toFixed(4)})`);
+                    crestGrad.addColorStop(1, `rgba(${themeColors.accentRGB}, 0)`);
+
+                    ctx.lineWidth = 1.15;
+                    ctx.strokeStyle = crestGrad;
+                    traceRegionContours(0, cMax, 0, rMax, false);
+                    traceRegionContours(0, cMax, 0, rMax, true);
                 }
+            } else {
+                // 1. Minor contour lines
+                ctx.lineWidth = 1.0;
+                ctx.strokeStyle = `rgba(${themeColors.lineRGB}, ${themeColors.lineAlpha})`;
+                traceRegionContours(0, cMax, 0, rMax, false);
+
+                // 2. Major index contour lines
+                ctx.lineWidth = 1.25;
+                ctx.strokeStyle = `rgba(${themeColors.lineRGB}, ${themeColors.indexAlpha})`;
+                traceRegionContours(0, cMax, 0, rMax, true);
             }
 
             // 3. Subtle localized accent highlight around active pointer
@@ -3262,8 +3253,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 animFrameId = null;
             }
             // Reset transient pointer ripple and render the paused static surface
-            introDone = true;
-            introWave = 1.42;
+            formationActive = false;
+            formationElapsed = FORMATION_DURATION;
             mouse.active = false;
             cursorStrength = 0;
             if (mouseInactivityTimer) {
@@ -3334,9 +3325,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // Initialize dimensions and bind events
         updateTheme();
         const runOnLoad = !isBackgroundDisabled() && shouldRunAnimation();
-        introDone = !runOnLoad;
-        introElapsed = 0;
-        introWave = runOnLoad ? 0 : 1.42;
+        formationActive = runOnLoad && document.documentElement.classList.contains('intro-active');
+        formationElapsed = 0;
 
         if (!isBackgroundDisabled()) {
             resize();
@@ -3401,6 +3391,124 @@ document.addEventListener('DOMContentLoaded', () => {
         window.__bgAbstractLines = controller; // For backward compatibility with existing toggle hooks
         return controller;
     };
+
+    // First-Visit Signature Monoline Draw -> Header Dock Intro Loader
+    const initIntroLoader = () => {
+        const html = document.documentElement;
+        const loader = document.getElementById('intro-loader');
+        if (!loader) {
+            html.classList.remove('intro-pending', 'intro-active', 'intro-drawing', 'intro-docking');
+            return;
+        }
+
+        const mark = loader.querySelector('.intro-loader-mark');
+        const targetLogo = document.querySelector('.floating-header .site-logo');
+
+        const cleanupClasses = () => {
+            html.classList.remove('intro-pending', 'intro-active', 'intro-drawing', 'intro-docking');
+        };
+
+        const destroy = () => {
+            cleanupClasses();
+            if (loader.parentNode) loader.remove();
+        };
+
+        if (!html.classList.contains('intro-pending')) {
+            destroy();
+            return;
+        }
+
+        const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const explicitlyPop = safeStorage.getItem('animation_user_set') === 'true' &&
+            safeStorage.getItem('animation_hidden') === 'false';
+        const motionBlocked = html.classList.contains('motion-hidden') || (prefersReduced && !explicitlyPop);
+
+        if (!mark || !targetLogo || motionBlocked || document.hidden || window.scrollY > 4) {
+            destroy();
+            return;
+        }
+
+        // Mark as shown for this browsing session so navigating back from case studies skips it
+        try {
+            if (window.sessionStorage) {
+                window.sessionStorage.setItem('skr_intro_shown', '1');
+            }
+        } catch {
+            // Ignore storage errors when site data is restricted
+        }
+
+        let finished = false;
+        let raf1 = null;
+        let raf2 = null;
+        let dockTimer = null;
+        let endTimer = null;
+        let safetyTimer = null;
+
+        const DRAW_HOLD_MS = 2150;
+        const DOCK_DURATION_MS = 920;
+        const MAX_TOTAL_MS = 4200;
+
+        const finish = () => {
+            if (finished) return;
+            finished = true;
+            if (raf1 !== null) cancelAnimationFrame(raf1);
+            if (raf2 !== null) cancelAnimationFrame(raf2);
+            clearTimeout(dockTimer);
+            clearTimeout(endTimer);
+            clearTimeout(safetyTimer);
+            loader.removeEventListener('pointerdown', onSkip);
+            document.removeEventListener('keydown', onKeySkip);
+            document.removeEventListener('visibilitychange', onVisibility);
+            destroy();
+        };
+
+        const onSkip = () => finish();
+        const onKeySkip = (e) => {
+            if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') {
+                finish();
+            }
+        };
+        const onVisibility = () => {
+            if (document.hidden) finish();
+        };
+
+        const startDock = () => {
+            if (finished) return;
+            const markRect = mark.getBoundingClientRect();
+            const targetRect = targetLogo.getBoundingClientRect();
+
+            if (!markRect.width || !targetRect.width) {
+                finish();
+                return;
+            }
+
+            const dx = (targetRect.left + targetRect.width * 0.5) - (markRect.left + markRect.width * 0.5);
+            const dy = (targetRect.top + targetRect.height * 0.5) - (markRect.top + markRect.height * 0.5);
+            const scale = targetRect.width / markRect.width;
+
+            mark.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+            html.classList.add('intro-docking');
+
+            endTimer = setTimeout(finish, DOCK_DURATION_MS);
+        };
+
+        html.classList.add('intro-active');
+        loader.addEventListener('pointerdown', onSkip, { passive: true });
+        document.addEventListener('keydown', onKeySkip);
+        document.addEventListener('visibilitychange', onVisibility);
+
+        raf1 = requestAnimationFrame(() => {
+            raf2 = requestAnimationFrame(() => {
+                if (finished) return;
+                html.classList.add('intro-drawing');
+                dockTimer = setTimeout(startDock, DRAW_HOLD_MS);
+            });
+        });
+
+        safetyTimer = setTimeout(finish, MAX_TOTAL_MS);
+    };
+
+    initIntroLoader();
 
     // Initialize background topographic contour canvas animation
     initTopographicBackground();

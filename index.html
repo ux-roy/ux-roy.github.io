@@ -50,6 +50,23 @@
             const isMotionHidden = localStorage.getItem('pop_motion_initialized') === 'v3' &&
                 localStorage.getItem('animation_hidden') === 'true';
             document.documentElement.classList.toggle('motion-hidden', isMotionHidden);
+            const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const explicitlyPop = localStorage.getItem('animation_user_set') === 'true' &&
+                localStorage.getItem('animation_hidden') === 'false';
+            const fromDetails = /details\.html/i.test(document.referrer || '') ||
+                Boolean(window.navigation?.activation?.from?.url && /details\.html/i.test(window.navigation.activation.from.url));
+            let isBackNav = false;
+            let introAlreadyShown = false;
+            try {
+                isBackNav = sessionStorage.getItem('vt_nav') === 'backward';
+                introAlreadyShown = sessionStorage.getItem('skr_intro_shown') === '1';
+            } catch {
+                // Ignore sessionStorage errors when site data is restricted
+            }
+            const hasHash = Boolean(window.location.hash && window.location.hash.length > 1);
+            if (!isMotionHidden && (!prefersReduced || explicitlyPop) && !introAlreadyShown && !fromDetails && !isBackNav && !hasHash && !document.hidden) {
+                document.documentElement.classList.add('intro-pending');
+            }
         } catch {
             // Ignore storage errors when site data is restricted
         }
@@ -114,7 +131,7 @@
     <!-- --------------------------------------------------------------------- -->
     <!-- Site Stylesheet                                                       -->
     <!-- --------------------------------------------------------------------- -->
-    <link rel="stylesheet" href="assets/style/main.css?v=87">
+    <link rel="stylesheet" href="assets/style/main.css?v=91">
 
     <!-- --------------------------------------------------------------------- -->
     <!-- Analytics & Tracking Tag                                              -->
@@ -153,10 +170,31 @@
     <!-- --------------------------------------------------------------------- -->
     <!-- Local System Scripts                                                  -->
     <!-- --------------------------------------------------------------------- -->
-    <script src="assets/script/main.js?v=61" defer></script>
+    <script src="assets/script/main.js?v=64" defer></script>
 </head>
 
 <body>
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- Signature Monoline Loader                                             -->
+    <!-- --------------------------------------------------------------------- -->
+    <div class="intro-loader" id="intro-loader" aria-hidden="true">
+        <div class="intro-loader-stage">
+            <svg width="147" height="57" viewBox="0 0 147 57" fill="none" xmlns="http://www.w3.org/2000/svg"
+                class="intro-loader-mark" aria-hidden="true">
+                <g class="intro-layer intro-layer-guide">
+                    <path class="intro-path" d="M29 36L21.5655 36.2619C9.5 36.2619 3 29.0378 3 19.5C3 10.502 8.5 3.50195 21.5655 3H57V54" />
+                    <path class="intro-path" d="M3 54.002H10H29.5C38.6127 54.002 46 46.6147 46 37.502C46 28.3893 38.6127 21.002 29.5 21.002H20" />
+                    <path class="intro-path" d="M126.483 19.846H98.758V54L67 28.7184L94.3086 3H124.342C135.639 3 144 8.19529 144 18.985C144 31.5296 134.956 34.5483 125.974 34.5483H114.164C114.164 34.5483 144 31.5 144 54" />
+                </g>
+                <g class="intro-layer intro-layer-core">
+                    <path class="intro-path intro-path-1" pathLength="1" d="M29 36L21.5655 36.2619C9.5 36.2619 3 29.0378 3 19.5C3 10.502 8.5 3.50195 21.5655 3H57V54" />
+                    <path class="intro-path intro-path-2" pathLength="1" d="M3 54.002H10H29.5C38.6127 54.002 46 46.6147 46 37.502C46 28.3893 38.6127 21.002 29.5 21.002H20" />
+                    <path class="intro-path intro-path-3" pathLength="1" d="M126.483 19.846H98.758V54L67 28.7184L94.3086 3H124.342C135.639 3 144 8.19529 144 18.985C144 31.5296 134.956 34.5483 125.974 34.5483H114.164C114.164 34.5483 144 31.5 144 54" />
+                </g>
+            </svg>
+        </div>
+    </div>
 
     <!-- --------------------------------------------------------------------- -->
     <!-- Custom Cursor Background                                              -->
@@ -371,11 +409,11 @@
                     <div class="line-decorator"></div>
                     <p class="summary-text mt-30">
                         I translate complex human needs, technical ambiguity, and dense business
-                        logic into intuitive, scalable solutions that reduce friction and
-                        deliver clear results. I integrate looping agentic workflows into
-                        enterprise tools to help teams automate tasks and make better decisions.
-                        I've 12+ years of pragmatic experience crafting B2B platforms and
-                        SaaS products for oil & energy, retail, fintech, healthcare, and IoT.
+                        logic into intuitive, scalable solutions that cut friction and deliver
+                        clear results. I design looping agentic workflows into enterprise
+                        tools to help teams automate tasks and make smarter decisions. With 12+
+                        years of experience, I have crafted B2B platforms and SaaS products
+                        for oil & energy, retail, fintech, healthcare, and IoT domain.
                     </p>
                     <blockquote class="summary-quote">
                         "Design is a journey from hesitation to satisfaction, where intelligence never replace humanity."

@@ -4082,6 +4082,197 @@ html.page-fallback-enter .details-shell {
     }
 }
 
+/* First-Visit Signature Monoline Draw -> Header Dock Intro Loader */
+.intro-loader {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10002;
+    pointer-events: auto;
+    overflow: hidden;
+    background: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+html.intro-pending .intro-loader,
+html.intro-active .intro-loader {
+    display: block;
+}
+
+html.intro-pending body,
+html.intro-active body {
+    overflow: hidden;
+}
+
+html.intro-pending .floating-header .site-logo,
+html.intro-active .floating-header .site-logo,
+html.intro-docking .floating-header .site-logo {
+    opacity: 0;
+    transition: none;
+}
+
+html.intro-pending .floating-header .logo-link,
+html.intro-active:not(.intro-docking) .floating-header .logo-link {
+    opacity: 0;
+}
+
+html.intro-docking .floating-header .logo-link {
+    opacity: 1;
+    transition: opacity 0.52s ease-out 0.34s;
+}
+
+html.intro-pending .hero-text,
+html.intro-pending .hero-image-col,
+html.intro-active:not(.intro-docking) .hero-text,
+html.intro-active:not(.intro-docking) .hero-image-col {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+}
+
+html.intro-pending .tab-content:not(#about),
+html.intro-pending .site-footer,
+html.intro-pending .hamburger-wrapper,
+html.intro-pending .side-panel,
+html.intro-pending .mobile-nav,
+html.intro-active:not(.intro-docking) .tab-content:not(#about),
+html.intro-active:not(.intro-docking) .site-footer,
+html.intro-active:not(.intro-docking) .hamburger-wrapper,
+html.intro-active:not(.intro-docking) .side-panel,
+html.intro-active:not(.intro-docking) .mobile-nav {
+    opacity: 0;
+    pointer-events: none;
+}
+
+html.intro-docking .hero-text {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition: opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.2s,
+        transform 0.84s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+}
+
+html.intro-docking .hero-image-col {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition: opacity 0.84s cubic-bezier(0.22, 1, 0.36, 1) 0.34s,
+        transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.34s;
+}
+
+html.intro-docking .tab-content:not(#about),
+html.intro-docking .site-footer,
+html.intro-docking .hamburger-wrapper,
+html.intro-docking .side-panel,
+html.intro-docking .mobile-nav {
+    opacity: 1;
+    transition: opacity 0.68s ease-out 0.28s;
+}
+
+html.intro-docking .intro-loader {
+    pointer-events: none;
+}
+
+.intro-loader-stage {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+}
+
+.intro-loader-mark {
+    width: clamp(138px, 24vw, 224px);
+    height: auto;
+    overflow: visible;
+    transform: translate3d(0, 0, 0) scale(1);
+    transform-origin: center center;
+    will-change: transform, opacity;
+}
+
+html.intro-docking .intro-loader-mark {
+    transition: transform 0.88s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.intro-loader-mark .intro-path {
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-miterlimit: 1.5;
+}
+
+.intro-layer-guide .intro-path {
+    stroke: var(--accent-color);
+    stroke-width: 1.6;
+    opacity: 0;
+}
+
+.intro-layer-core .intro-path {
+    stroke: var(--accent-color);
+    stroke-width: 2.5;
+    stroke-dasharray: 1.02 1.06;
+    stroke-dashoffset: 1.04;
+    opacity: 0;
+    transition: stroke-width 0.88s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.intro-docking .intro-layer-core .intro-path {
+    stroke-width: 6;
+}
+
+html.intro-drawing .intro-layer-guide .intro-path {
+    animation: intro-guide-fade 1.85s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+html.intro-drawing .intro-layer-core .intro-path-1 {
+    animation: intro-stroke-draw 1.08s cubic-bezier(0.65, 0, 0.35, 1) 0.12s forwards;
+}
+
+html.intro-drawing .intro-layer-core .intro-path-2 {
+    animation: intro-stroke-draw 0.98s cubic-bezier(0.65, 0, 0.35, 1) 0.34s forwards;
+}
+
+html.intro-drawing .intro-layer-core .intro-path-3 {
+    animation: intro-stroke-draw 1.18s cubic-bezier(0.65, 0, 0.35, 1) 0.52s forwards;
+}
+
+@keyframes intro-stroke-draw {
+    0% {
+        stroke-dashoffset: 1.04;
+        opacity: 0;
+    }
+
+    4% {
+        opacity: 1;
+    }
+
+    100% {
+        stroke-dashoffset: 0;
+        opacity: 1;
+    }
+}
+
+@keyframes intro-guide-fade {
+    0% {
+        opacity: 0;
+    }
+
+    22% {
+        opacity: 0.1;
+    }
+
+    78% {
+        opacity: 0.1;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+html.motion-hidden .intro-loader {
+    display: none !important;
+}
+
 /* Motion Control for Menu Hover Animations, Overlay Motion & Hover Uplifting */
 html.motion-hidden .menu-item,
 html.motion-hidden .menu-toggle-pill,
