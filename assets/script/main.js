@@ -255,12 +255,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     mobileNav.classList.remove('nav-hidden');
                 }
 
-                if (targetId === 'contact') {
-                    const contactLayout = targetContent.querySelector('.contact-layout') || targetContent;
-                    contactLayout.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                } else {
-                    targetContent.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
+                targetContent.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
                 // Auto-close navigation panel on mobile section click
                 if (window.innerWidth <= 768 && sidePanel) {
@@ -317,12 +312,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const hashTarget = hashId ? document.getElementById(hashId) : null;
             if (hashTarget) {
                 setActiveNavTarget(hashId);
-                if (hashId === 'contact') {
-                    const contactLayout = hashTarget.querySelector('.contact-layout') || hashTarget;
-                    contactLayout.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                } else {
-                    hashTarget.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
+                hashTarget.scrollIntoView({ behavior: 'smooth', block: 'start' });
             } else if (!document.body.classList.contains('details-page')) {
                 window.scrollTo({
                     top: 0,
@@ -3537,146 +3527,114 @@ document.addEventListener('DOMContentLoaded', () => {
         );
 
         const TIMING = {
-            initialHold: 1400,
-            typeChar: 68,
-            typeSpace: 44,
-            deleteChar: 38,
-            roleHold: 2200,
-            emptyPause: 350
+            initialHold: 3800,
+            roleHold: 4200,
+            exitBase: 950,
+            exitStagger: 90,
+            swapGap: 180
         };
 
         let roleIndex = 0;
-        let charIndex = roles[0].length;
-        let phase = 'holding'; // 'holding' | 'deleting' | 'paused' | 'typing'
-        let rafId = null;
-        let nextStepAt = 0;
+        let timerId = null;
+        let enterRafId = null;
         let isRunning = false;
 
-        const cancelLoop = () => {
-            if (rafId !== null) {
-                cancelAnimationFrame(rafId);
-                rafId = null;
+        const clearTimers = () => {
+            if (timerId !== null) {
+                clearTimeout(timerId);
+                timerId = null;
+            }
+            if (enterRafId !== null) {
+                cancelAnimationFrame(enterRafId);
+                enterRafId = null;
             }
         };
 
-        const setMovingState = (moving) => {
-            if (roleContainer) {
-                roleContainer.classList.toggle('is-typing-moving', moving);
-            }
-        };
-
-        const renderText = (text) => {
-            // Preserve inline line-box height while empty so the caret never shifts vertically
-            typedEl.textContent = text.length > 0 ? text : '\u200B';
+        const renderRoleWords = (text) => {
+            const words = text.split(' ').filter(Boolean);
+            const fragment = document.createDocumentFragment();
+            words.forEach((word, index) => {
+                const span = document.createElement('span');
+                span.className = 'quote-word';
+                span.style.setProperty('--word-i', index);
+                span.textContent = word;
+                fragment.appendChild(span);
+                if (index < words.length - 1) {
+                    fragment.appendChild(document.createTextNode(' '));
+                }
+            });
+            typedEl.textContent = '';
+            typedEl.appendChild(fragment);
         };
 
         const stop = () => {
             isRunning = false;
-            cancelLoop();
-            const currentRole = roles[roleIndex];
-            charIndex = currentRole.length;
-            phase = 'holding';
+            clearTimers();
+            typedEl.classList.remove('is-visible', 'is-exiting');
             if (roleContainer) {
-                roleContainer.classList.remove('is-typing-active', 'is-typing-moving');
+                roleContainer.classList.remove('is-role-animated');
             }
-            renderText(currentRole);
+            typedEl.textContent = roles[roleIndex];
         };
 
-        const step = (now) => {
-            if (!isRunning || document.hidden || !canAnimate()) {
-                rafId = null;
-                if (!canAnimate()) stop();
-                return;
-            }
-
-            if (now >= nextStepAt) {
-                const currentRole = roles[roleIndex];
-
-                if (phase === 'holding') {
-                    phase = 'deleting';
-                    setMovingState(true);
-                    charIndex = Math.max(0, charIndex - 1);
-                    renderText(currentRole.slice(0, charIndex));
-                    if (charIndex === 0) {
-                        phase = 'paused';
-                        setMovingState(false);
-                        nextStepAt = now + TIMING.emptyPause;
-                    } else {
-                        nextStepAt = now + TIMING.deleteChar;
-                    }
-                } else if (phase === 'deleting') {
-                    if (charIndex > 0) {
-                        charIndex -= 1;
-                        renderText(currentRole.slice(0, charIndex));
-                    }
-                    if (charIndex === 0) {
-                        phase = 'paused';
-                        setMovingState(false);
-                        nextStepAt = now + TIMING.emptyPause;
-                    } else {
-                        nextStepAt = now + TIMING.deleteChar;
-                    }
-                } else if (phase === 'paused') {
-                    roleIndex = (roleIndex + 1) % roles.length;
-                    const nextRole = roles[roleIndex];
-                    phase = 'typing';
-                    setMovingState(true);
-                    charIndex = Math.min(1, nextRole.length);
-                    renderText(nextRole.slice(0, charIndex));
-                    if (charIndex >= nextRole.length) {
-                        phase = 'holding';
-                        setMovingState(false);
-                        nextStepAt = now + TIMING.roleHold;
-                    } else {
-                        const typedChar = nextRole.charAt(charIndex - 1);
-                        nextStepAt = now + (typedChar === ' ' ? TIMING.typeSpace : TIMING.typeChar);
-                    }
-                } else if (phase === 'typing') {
-                    if (charIndex < currentRole.length) {
-                        charIndex += 1;
-                        renderText(currentRole.slice(0, charIndex));
-                    }
-                    if (charIndex >= currentRole.length) {
-                        phase = 'holding';
-                        setMovingState(false);
-                        nextStepAt = now + TIMING.roleHold;
-                    } else {
-                        const typedChar = currentRole.charAt(charIndex - 1);
-                        nextStepAt = now + (typedChar === ' ' ? TIMING.typeSpace : TIMING.typeChar);
-                    }
+        const scheduleExit = (delay) => {
+            clearTimers();
+            timerId = setTimeout(() => {
+                if (!isRunning || document.hidden || !canAnimate()) {
+                    if (!canAnimate()) stop();
+                    return;
                 }
-            }
 
-            rafId = requestAnimationFrame(step);
-        };
+                const currentWords = roles[roleIndex].split(' ').filter(Boolean).length;
+                const exitDuration = TIMING.exitBase + Math.max(0, currentWords - 1) * TIMING.exitStagger + TIMING.swapGap;
 
-        const scheduleLoop = (delay) => {
-            cancelLoop();
-            nextStepAt = performance.now() + delay;
-            rafId = requestAnimationFrame(step);
+                typedEl.classList.remove('is-visible');
+                typedEl.classList.add('is-exiting');
+
+                timerId = setTimeout(() => {
+                    if (!isRunning || document.hidden || !canAnimate()) {
+                        if (!canAnimate()) stop();
+                        return;
+                    }
+
+                    roleIndex = (roleIndex + 1) % roles.length;
+                    typedEl.classList.remove('is-exiting', 'is-visible');
+                    renderRoleWords(roles[roleIndex]);
+
+                    // Trigger blur-to-sharp entrance on next paint
+                    enterRafId = requestAnimationFrame(() => {
+                        enterRafId = requestAnimationFrame(() => {
+                            enterRafId = null;
+                            if (!isRunning || !canAnimate()) return;
+                            typedEl.classList.add('is-visible');
+                            scheduleExit(TIMING.roleHold);
+                        });
+                    });
+                }, exitDuration);
+            }, delay);
         };
 
         const start = () => {
             if (isRunning || !canAnimate()) return;
             isRunning = true;
-            const currentRole = roles[roleIndex];
-            charIndex = currentRole.length;
-            phase = 'holding';
-            renderText(currentRole);
             if (roleContainer) {
-                roleContainer.classList.add('is-typing-active');
-                roleContainer.classList.remove('is-typing-moving');
+                roleContainer.classList.add('is-role-animated');
             }
+            typedEl.classList.remove('is-exiting');
+            renderRoleWords(roles[roleIndex]);
+            typedEl.classList.add('is-visible');
             if (!document.hidden) {
-                scheduleLoop(TIMING.initialHold);
+                scheduleExit(TIMING.initialHold);
             }
         };
 
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) {
-                cancelLoop();
+                clearTimers();
             } else if (isRunning && canAnimate()) {
-                scheduleLoop(350);
+                typedEl.classList.remove('is-exiting');
+                typedEl.classList.add('is-visible');
+                scheduleExit(2000);
             }
         });
 
@@ -3803,6 +3761,50 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     initHeroProfileSpotlight();
+
+    // Contact Quote Word-by-Word Reveal Animation
+    const initContactQuoteAnimation = () => {
+        const quote = document.querySelector('.contact-quote');
+        if (!quote) return;
+
+        const rawText = quote.textContent.replace(/\s+/g, ' ').trim();
+        if (!rawText) return;
+
+        const words = rawText.split(' ');
+        const fragment = document.createDocumentFragment();
+        words.forEach((word, index) => {
+            const span = document.createElement('span');
+            span.className = 'quote-word';
+            span.style.setProperty('--word-i', index);
+            span.textContent = word;
+            fragment.appendChild(span);
+            if (index < words.length - 1) {
+                fragment.appendChild(document.createTextNode(' '));
+            }
+        });
+        quote.textContent = '';
+        quote.appendChild(fragment);
+        quote.classList.add('is-split');
+
+        if (!('IntersectionObserver' in window)) {
+            quote.classList.add('is-visible');
+            return;
+        }
+
+        const quoteObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    quote.classList.add('is-visible');
+                } else {
+                    quote.classList.remove('is-visible');
+                }
+            });
+        }, { threshold: 0.25 });
+
+        quoteObserver.observe(quote);
+    };
+
+    initContactQuoteAnimation();
 
 });
 
