@@ -486,7 +486,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Update Theme Toggle State and Accessible Labels
         if (themeToggle) {
-            const stateLabel = isDark ? 'Theme: Dark theme' : 'Theme: Light theme';
+            const stateLabel = isDark ? 'Theme: Dark Night' : 'Theme: Day Light';
             themeToggle.setAttribute('aria-label', stateLabel);
             themeToggle.setAttribute('title', 'Theme');
             themeToggle.classList.toggle('is-active', !isDark);
@@ -1055,7 +1055,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isHidden) {
             document.documentElement.classList.add('motion-hidden');
             if (animationToggle) {
-                animationToggle.setAttribute('aria-label', 'Motion: Zen Motion');
+                animationToggle.setAttribute('aria-label', 'Motion: Zen Mode');
                 animationToggle.setAttribute('title', 'Motion');
                 animationToggle.classList.remove('is-active');
             }
@@ -1074,14 +1074,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (window.__heroTypedRole && typeof window.__heroTypedRole.stop === 'function') {
                 window.__heroTypedRole.stop();
             }
-
-            if (window.__heroProfileSpotlight && typeof window.__heroProfileSpotlight.disable === 'function') {
-                window.__heroProfileSpotlight.disable();
-            }
         } else {
             document.documentElement.classList.remove('motion-hidden');
             if (animationToggle) {
-                animationToggle.setAttribute('aria-label', 'Motion: Pop Motion');
+                animationToggle.setAttribute('aria-label', 'Motion: Play Pop');
                 animationToggle.setAttribute('title', 'Motion');
                 animationToggle.classList.add('is-active');
             }
@@ -1101,10 +1097,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (window.__heroTypedRole && typeof window.__heroTypedRole.start === 'function') {
                 window.__heroTypedRole.start();
-            }
-
-            if (window.__heroProfileSpotlight && typeof window.__heroProfileSpotlight.enable === 'function') {
-                window.__heroProfileSpotlight.enable();
             }
         }
     };
@@ -2701,6 +2693,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const ctx = canvas.getContext('2d', { alpha: true });
         if (!ctx) return null;
 
+        const overlayCanvas = document.getElementById('hero-pattern-overlay');
+        const overlayCtx = overlayCanvas ? overlayCanvas.getContext('2d', { alpha: true }) : null;
+
         const isDetailsPage = document.body.classList.contains('details-page');
         const mobileDetailsMq = isDetailsPage && window.matchMedia
             ? window.matchMedia('(max-width: 768px)')
@@ -2867,8 +2862,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 lineRGB: styles.getPropertyValue('--topo-line-rgb').trim() || (isDark ? '148, 205, 255' : '11, 30, 62'),
                 lineAlpha: parseFloat(styles.getPropertyValue('--topo-line-alpha')) || 0.04,
                 indexAlpha: parseFloat(styles.getPropertyValue('--topo-index-alpha')) || 0.068,
-                accentRGB: styles.getPropertyValue('--accent-rgb').trim() || (isDark ? '255, 107, 107' : '206, 59, 51'),
-                accentAlpha: parseFloat(styles.getPropertyValue('--topo-accent-alpha')) || (isDark ? 0.16 : 0.14)
+                accentRGB: styles.getPropertyValue('--topo-accent-rgb').trim() || styles.getPropertyValue('--accent-rgb').trim() || (isDark ? '255, 107, 107' : '242, 124, 117'),
+                accentAlpha: parseFloat(styles.getPropertyValue('--topo-accent-alpha')) || 0.16
             };
             lastThemeAttr = attr || (isDark ? 'dark' : 'light');
         };
@@ -2880,11 +2875,67 @@ document.addEventListener('DOMContentLoaded', () => {
             0.13, 0.26, 0.39, 0.52, 0.65, 0.78
         ];
 
+        const clearHeroOverlay = () => {
+            if (overlayCanvas && overlayCtx && overlayCanvas.width > 0 && overlayCanvas.height > 0) {
+                overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+            }
+        };
+
+        const syncHeroOverlay = () => {
+            if (!overlayCanvas || !overlayCtx || width <= 0 || height <= 0 || canvas.width <= 0 || canvas.height <= 0) {
+                return;
+            }
+            if (isBackgroundDisabled()) {
+                clearHeroOverlay();
+                return;
+            }
+
+            const rect = overlayCanvas.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) return;
+
+            const targetW = Math.round(rect.width * dpr);
+            const targetH = Math.round(rect.height * dpr);
+            if (overlayCanvas.width !== targetW || overlayCanvas.height !== targetH) {
+                overlayCanvas.width = targetW;
+                overlayCanvas.height = targetH;
+            }
+
+            overlayCtx.clearRect(0, 0, targetW, targetH);
+
+            const clipLeft = Math.max(0, rect.left);
+            const clipTop = Math.max(0, rect.top);
+            const clipRight = Math.min(width, rect.right);
+            const clipBottom = Math.min(height, rect.bottom);
+            const clipW = clipRight - clipLeft;
+            const clipH = clipBottom - clipTop;
+            if (clipW <= 0 || clipH <= 0) return;
+
+            const srcScaleX = canvas.width / width;
+            const srcScaleY = canvas.height / height;
+            const dstScaleX = targetW / rect.width;
+            const dstScaleY = targetH / rect.height;
+
+            const sx = clipLeft * srcScaleX;
+            const sy = clipTop * srcScaleY;
+            const sw = clipW * srcScaleX;
+            const sh = clipH * srcScaleY;
+            const dx = (clipLeft - rect.left) * dstScaleX;
+            const dy = (clipTop - rect.top) * dstScaleY;
+            const dw = clipW * dstScaleX;
+            const dh = clipH * dstScaleY;
+
+            // Layer 3 passes so the exact contour lines read subtly over the grayscale portrait
+            for (let p = 0; p < 3; p++) {
+                overlayCtx.drawImage(canvas, sx, sy, sw, sh, dx, dy, dw, dh);
+            }
+        };
+
         const resize = () => {
             if (isBackgroundDisabled()) {
                 if (width > 0 && height > 0) {
                     ctx.clearRect(0, 0, width, height);
                 }
+                clearHeroOverlay();
                 return;
             }
 
@@ -3215,6 +3266,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     traceRegionContours(cStart, cEnd, rStart, rEnd, true);
                 }
             }
+
+            syncHeroOverlay();
         };
 
         const loop = (timestamp) => {
@@ -3255,6 +3308,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (width > 0 && height > 0) {
                     ctx.clearRect(0, 0, width, height);
                 }
+                clearHeroOverlay();
             } else {
                 render(0, false);
             }
@@ -3279,6 +3333,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const onScroll = () => {
             targetScrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+            if (!isRunning && !isBackgroundDisabled()) {
+                syncHeroOverlay();
+            }
         };
 
         const onVisibilityChange = () => {
@@ -3665,102 +3722,6 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     initHeroTypedRole();
-
-    // Hero Profile Image Cursor Movement Overlay Removal Spotlight
-    const initHeroProfileSpotlight = () => {
-        const frame = document.querySelector('.hero-profile-frame');
-        if (!frame) return null;
-
-        const reducedMotionMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-        const canReveal = () => (
-            !document.documentElement.classList.contains('motion-hidden') &&
-            !(reducedMotionMq && reducedMotionMq.matches)
-        );
-
-        let rect = frame.getBoundingClientRect();
-        let rectDirty = false;
-        let idleTimerId = null;
-
-        const clearIdleTimer = () => {
-            if (idleTimerId !== null) {
-                clearTimeout(idleTimerId);
-                idleTimerId = null;
-            }
-        };
-
-        const resetReveal = () => {
-            clearIdleTimer();
-            frame.classList.remove('is-cursor-revealing');
-        };
-
-        const markDirty = () => {
-            rectDirty = true;
-        };
-
-        if (typeof ResizeObserver === 'function') {
-            const resizeObserver = new ResizeObserver(() => {
-                rect = frame.getBoundingClientRect();
-                rectDirty = false;
-            });
-            resizeObserver.observe(frame);
-        }
-
-        window.addEventListener('resize', markDirty, { passive: true });
-        window.addEventListener('scroll', markDirty, { passive: true });
-
-        frame.addEventListener('pointerenter', () => {
-            rect = frame.getBoundingClientRect();
-            rectDirty = false;
-        });
-
-        frame.addEventListener('pointermove', (e) => {
-            if (e.pointerType === 'touch' || !canReveal()) {
-                resetReveal();
-                return;
-            }
-
-            if (rectDirty) {
-                rect = frame.getBoundingClientRect();
-                rectDirty = false;
-            }
-
-            if (rect.width <= 0 || rect.height <= 0) return;
-
-            const x = ((e.clientX - rect.left) / rect.width) * 100;
-            const y = ((e.clientY - rect.top) / rect.height) * 100;
-            frame.style.setProperty('--hero-cursor-x', `${Math.max(0, Math.min(100, x)).toFixed(2)}%`);
-            frame.style.setProperty('--hero-cursor-y', `${Math.max(0, Math.min(100, y)).toFixed(2)}%`);
-            frame.classList.add('is-cursor-revealing');
-
-            clearIdleTimer();
-            idleTimerId = setTimeout(resetReveal, 1800);
-        });
-
-        frame.addEventListener('pointerleave', resetReveal);
-        frame.addEventListener('pointercancel', resetReveal);
-
-        if (reducedMotionMq) {
-            const onMotionPrefChange = () => {
-                if (!canReveal()) resetReveal();
-            };
-            if (typeof reducedMotionMq.addEventListener === 'function') {
-                reducedMotionMq.addEventListener('change', onMotionPrefChange);
-            } else if (typeof reducedMotionMq.addListener === 'function') {
-                reducedMotionMq.addListener(onMotionPrefChange);
-            }
-        }
-
-        const controller = {
-            enable: () => {
-                rectDirty = true;
-            },
-            disable: resetReveal
-        };
-        window.__heroProfileSpotlight = controller;
-        return controller;
-    };
-
-    initHeroProfileSpotlight();
 
     // Contact Quote Word-by-Word Reveal Animation
     const initContactQuoteAnimation = () => {
