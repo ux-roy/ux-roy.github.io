@@ -14,24 +14,6 @@
     white-space: nowrap !important;
 }
 
-.skip-link:focus-visible {
-    position: fixed;
-    inset-block-start: 16px;
-    inset-inline-start: 16px;
-    z-index: 100001;
-    padding: 10px 18px;
-    border-radius: 10px;
-    background-color: var(--accent-color);
-    color: var(--accent-contrast);
-    font-family: var(--font-body);
-    font-size: var(--text-sm);
-    font-weight: 600;
-    text-decoration: none;
-    box-shadow: 0 8px 24px rgba(4, 9, 20, 0.35);
-    outline: 2px solid var(--accent-contrast);
-    outline-offset: 2px;
-}
-
 :root:has(.details-page) {
     --toc-height: 81px;
     --toc-section-gap: 48px;
@@ -326,18 +308,6 @@
     color: var(--accent-color);
 }
 
-.sidebar-group-count {
-    font-family: var(--font-body);
-    font-size: var(--text-xs);
-    font-weight: 600;
-    color: var(--text-secondary);
-    font-variant-numeric: tabular-nums;
-}
-
-.sidebar-group[open] .sidebar-group-count {
-    color: var(--accent-color);
-}
-
 .sidebar-group-chevron {
     flex-shrink: 0;
     color: var(--text-secondary);
@@ -370,15 +340,6 @@
     .sidebar-group::details-content {
         transition: block-size 0.26s ease-in-out, content-visibility 0.26s ease-in-out allow-discrete;
     }
-}
-
-.sidebar-group-empty {
-    margin: 0;
-    padding-block: 6px;
-    padding-inline: 2px;
-    font-family: var(--font-body);
-    font-size: var(--text-xs);
-    color: var(--text-secondary);
 }
 
 .studies-nav-list {

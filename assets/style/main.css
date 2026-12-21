@@ -720,18 +720,17 @@ html.has-custom-cursor #project-video {
     justify-content: space-between;
     width: 48px;
     height: 26px;
-    padding: 2px;
+    padding: 3px;
     border-radius: 999px;
     background: rgba(var(--ice-rgb), 0.16);
-    border: 1px solid rgba(var(--ice-rgb), 0.24);
+    border: none;
     flex-shrink: 0;
-    transition: border-color 0.25s ease;
 }
 
 .menu-toggle-circle {
     position: absolute;
-    top: 2px;
-    left: 2px;
+    top: 3px;
+    left: 3px;
     width: 20px;
     height: 20px;
     border-radius: 50%;
@@ -788,11 +787,6 @@ html.has-custom-cursor #project-video {
 .menu-item:focus-visible {
     outline: 2px solid var(--accent-color);
     outline-offset: -2px;
-}
-
-.menu-toggle-item:hover .menu-toggle-pill,
-.menu-toggle-item:focus-visible .menu-toggle-pill {
-    border-color: rgba(var(--ice-rgb), 0.45);
 }
 
 .menu-item:active {
@@ -1164,12 +1158,6 @@ h4 {
     border: 0;
     margin: 28px 0 0;
     background-color: var(--border-color);
-}
-
-.process-subtitle {
-    line-height: 1.3;
-    text-align: center;
-    text-wrap: balance;
 }
 
 .process-diagram-wrapper {
@@ -1735,67 +1723,6 @@ h4 {
 .edu-section--row:last-child {
     padding-bottom: 0;
 }
-
-/* ========================================================================= */
-/* Case Study Header & View Switcher                                         */
-/* ========================================================================= */
-.works-header-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 20px;
-}
-
-.works-title-col {
-    display: flex;
-    flex-direction: column;
-}
-
-.case-study-actions-group {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 20px;
-    flex-wrap: wrap;
-}
-
-.view-all-projects-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-block-size: 42px;
-    padding: 8px 16px;
-    font-size: var(--text-sm);
-    font-weight: 600;
-    line-height: 1.2;
-    text-decoration: none;
-    text-align: center;
-    text-box: trim-both cap alphabetic;
-    border-radius: 9px;
-    color: var(--text-primary);
-    background: rgba(var(--accent-rgb), 0.05);
-    border: 1px solid var(--accent-light);
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-[data-theme="dark"] .view-all-projects-btn {
-    background: #111E36;
-    border-color: rgba(var(--ice-rgb), 0.22);
-}
-
-[data-theme="light"] .view-all-projects-btn {
-    background: #FFFFFF;
-    border-color: rgba(11, 20, 38, 0.12);
-    box-shadow: 0 2px 8px rgba(11, 20, 38, 0.05);
-}
-
-.view-all-projects-btn:hover {
-    transform: translateY(-2px);
-    border-color: var(--accent-color);
-    color: var(--accent-color);
-    background: rgba(var(--accent-rgb), 0.1);
-}
-
 
 /* View switching display rules on desktop */
 .case-study-views-wrapper {
@@ -3261,28 +3188,6 @@ h4 {
         filter: grayscale(0.5) !important;
     }
 
-
-
-    body.menu-open .logo-wrapper {
-        pointer-events: none;
-        opacity: 0.15;
-        filter: blur(10px) grayscale(1);
-        transform: scale(0.92);
-    }
-
-    body.menu-open .floating-header {
-        pointer-events: none;
-        background: transparent !important;
-        border-color: transparent !important;
-        box-shadow: none !important;
-        -webkit-backdrop-filter: none !important;
-        backdrop-filter: none !important;
-    }
-
-    body.menu-open .floating-header>* {
-        pointer-events: auto;
-    }
-
     /* Floating Header Logo & Menu Transparent Rounded Background on Mobile */
     #mobile-header .logo-link {
         display: inline-flex;
@@ -4352,8 +4257,6 @@ html.motion-hidden .logo-wrapper:hover .logo-trigger,
 html.motion-hidden .floating-header.scrolling-up .logo-trigger,
 html.motion-hidden .floating-header.scrolling-up .logo-link,
 html.motion-hidden .btn:hover,
-html.motion-hidden .btn-primary:hover,
-html.motion-hidden .btn-secondary:hover,
 html.motion-hidden .btn-outline:hover,
 html.motion-hidden .nav-btn:hover,
 html.motion-hidden .quick-card:hover,
@@ -4453,8 +4356,6 @@ html.motion-hidden .role-title-typed .quote-word {
     .floating-header.scrolling-up .logo-trigger,
     .floating-header.scrolling-up .logo-link,
     .btn:hover,
-    .btn-primary:hover,
-    .btn-secondary:hover,
     .btn-outline:hover,
     .nav-btn:hover,
     .quick-card:hover,
