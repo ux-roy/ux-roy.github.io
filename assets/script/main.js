@@ -2695,6 +2695,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const overlayCanvas = document.getElementById('hero-pattern-overlay');
         const overlayCtx = overlayCanvas ? overlayCanvas.getContext('2d', { alpha: true }) : null;
+        const heroFrame = overlayCanvas ? overlayCanvas.closest('.hero-profile-frame') : null;
+        const heroImg = heroFrame ? heroFrame.querySelector('.hero-profile-img') : null;
+        const forcedColorsMq = window.matchMedia ? window.matchMedia('(forced-colors: active)') : null;
 
         const isDetailsPage = document.body.classList.contains('details-page');
         const mobileDetailsMq = isDetailsPage && window.matchMedia
@@ -2875,40 +2878,167 @@ document.addEventListener('DOMContentLoaded', () => {
             0.13, 0.26, 0.39, 0.52, 0.65, 0.78
         ];
 
+        const HERO_LOAD_DURATION = 4.2;
+        const HERO_INTRO_DOCK_DELAY = 0.28;
+        let heroLoadElapsed = 0;
+        let heroLoadState = 'done'; // 'waiting-intro' | 'waiting-image' | 'loading' | 'done'
+        let heroIntroWaitElapsed = 0;
+        let heroImgReady = Boolean(heroImg && heroImg.complete && heroImg.naturalWidth > 0);
+        let heroImgFailed = false;
+        let smoothHeroScrollVis = 1;
+        let heroScrollInit = false;
+
+        // Reusable offscreen canvases for contour-masked hero image loader & scroll dissolve
+        const heroMaskCanvas = document.createElement('canvas');
+        const heroMaskCtx = heroMaskCanvas.getContext('2d', { alpha: true });
+        const heroPortraitCanvas = document.createElement('canvas');
+        const heroPortraitCtx = heroPortraitCanvas.getContext('2d', { alpha: true });
+        let heroMaskImageData = null;
+        let heroElevGrid = new Float32Array(0);
+        let heroGridW = 0;
+        let heroGridH = 0;
+
+        const clearHeroClasses = () => {
+            if (!heroFrame) return;
+            heroFrame.classList.remove('is-topo-active', 'is-topo-dissolved', 'is-topo-masked');
+        };
+
         const clearHeroOverlay = () => {
             if (overlayCanvas && overlayCtx && overlayCanvas.width > 0 && overlayCanvas.height > 0) {
                 overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
             }
         };
 
-        const syncHeroOverlay = () => {
-            if (!overlayCanvas || !overlayCtx || width <= 0 || height <= 0 || canvas.width <= 0 || canvas.height <= 0) {
-                return;
+        const sampleTopoField = (vx, vy) => {
+            if (cols < 2 || rows < 2 || field.length === 0) return 0;
+            const gx = vx / cellSize;
+            const gy = vy / cellSize;
+            const c0 = Math.max(0, Math.min(cols - 2, Math.floor(gx)));
+            const r0 = Math.max(0, Math.min(rows - 2, Math.floor(gy)));
+            const tx = Math.max(0, Math.min(1, gx - c0));
+            const ty = Math.max(0, Math.min(1, gy - r0));
+            const row0 = r0 * cols;
+            const row1 = (r0 + 1) * cols;
+            const v00 = field[row0 + c0];
+            const v10 = field[row0 + c0 + 1];
+            const v01 = field[row1 + c0];
+            const v11 = field[row1 + c0 + 1];
+            const top = v00 + (v10 - v00) * tx;
+            const bot = v01 + (v11 - v01) * tx;
+            return top + (bot - top) * ty;
+        };
+
+        const traceHeroContourLevel = (targetCtx, grid, gw, gh, rectW, rectH, level) => {
+            const sx = rectW / (gw - 1);
+            const sy = rectH / (gh - 1);
+            targetCtx.beginPath();
+
+            const seg = (x0, y0, v0, v1, v2, v3, eA, eB) => {
+                const x1 = x0 + sx;
+                const y1 = y0 + sy;
+                let ax, ay, bx, by;
+                if (eA === 0) { ax = x0 + interpEdge(v0, v1, level) * sx; ay = y0; }
+                else if (eA === 1) { ax = x1; ay = y0 + interpEdge(v1, v2, level) * sy; }
+                else if (eA === 2) { ax = x0 + interpEdge(v3, v2, level) * sx; ay = y1; }
+                else { ax = x0; ay = y0 + interpEdge(v0, v3, level) * sy; }
+
+                if (eB === 0) { bx = x0 + interpEdge(v0, v1, level) * sx; by = y0; }
+                else if (eB === 1) { bx = x1; by = y0 + interpEdge(v1, v2, level) * sy; }
+                else if (eB === 2) { bx = x0 + interpEdge(v3, v2, level) * sx; by = y1; }
+                else { bx = x0; by = y0 + interpEdge(v0, v3, level) * sy; }
+
+                targetCtx.moveTo(ax, ay);
+                targetCtx.lineTo(bx, by);
+            };
+
+            for (let r = 0; r < gh - 1; r++) {
+                const rOff = r * gw;
+                const nOff = (r + 1) * gw;
+                const y0 = r * sy;
+                for (let c = 0; c < gw - 1; c++) {
+                    const v0 = grid[rOff + c];
+                    const v1 = grid[rOff + c + 1];
+                    const v2 = grid[nOff + c + 1];
+                    const v3 = grid[nOff + c];
+                    const minV = Math.min(v0, v1, v2, v3);
+                    if (level < minV) continue;
+                    const maxV = Math.max(v0, v1, v2, v3);
+                    if (level > maxV) continue;
+
+                    const idx =
+                        (v0 >= level ? 8 : 0) |
+                        (v1 >= level ? 4 : 0) |
+                        (v2 >= level ? 2 : 0) |
+                        (v3 >= level ? 1 : 0);
+                    if (idx === 0 || idx === 15) continue;
+
+                    const x0 = c * sx;
+                    switch (idx) {
+                        case 1: case 14: seg(x0, y0, v0, v1, v2, v3, 3, 2); break;
+                        case 2: case 13: seg(x0, y0, v0, v1, v2, v3, 2, 1); break;
+                        case 3: case 12: seg(x0, y0, v0, v1, v2, v3, 3, 1); break;
+                        case 4: case 11: seg(x0, y0, v0, v1, v2, v3, 0, 1); break;
+                        case 6: case 9: seg(x0, y0, v0, v1, v2, v3, 0, 2); break;
+                        case 7: case 8: seg(x0, y0, v0, v1, v2, v3, 0, 3); break;
+                        case 5: {
+                            if ((v0 + v1 + v2 + v3) * 0.25 >= level) {
+                                seg(x0, y0, v0, v1, v2, v3, 0, 3);
+                                seg(x0, y0, v0, v1, v2, v3, 2, 1);
+                            } else {
+                                seg(x0, y0, v0, v1, v2, v3, 0, 1);
+                                seg(x0, y0, v0, v1, v2, v3, 3, 2);
+                            }
+                            break;
+                        }
+                        case 10: {
+                            if ((v0 + v1 + v2 + v3) * 0.25 >= level) {
+                                seg(x0, y0, v0, v1, v2, v3, 0, 1);
+                                seg(x0, y0, v0, v1, v2, v3, 3, 2);
+                            } else {
+                                seg(x0, y0, v0, v1, v2, v3, 0, 3);
+                                seg(x0, y0, v0, v1, v2, v3, 2, 1);
+                            }
+                            break;
+                        }
+                    }
+                }
             }
-            if (isBackgroundDisabled()) {
-                clearHeroOverlay();
-                return;
+            targetCtx.stroke();
+        };
+
+        const computeHeroScrollVisibility = (rect) => {
+            const winScrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+            const docTop = rect.top + winScrollY;
+            const vh = window.innerHeight || height || 1;
+            const dissolveStart = Math.max(16, docTop - vh * 0.14);
+            const dissolveDist = Math.max(420, Math.min(rect.height * 1.15, vh * 0.85));
+            const rawP = (winScrollY - dissolveStart) / dissolveDist;
+            const clampedP = rawP < 0 ? 0 : (rawP > 1 ? 1 : rawP);
+            const easedP = clampedP * clampedP * (3 - 2 * clampedP);
+            return 1 - easedP;
+        };
+
+        const ensureHeroElevGrid = (rectW, rectH) => {
+            const gw = Math.max(44, Math.min(84, Math.ceil(rectW / 7)));
+            const gh = Math.max(54, Math.min(108, Math.ceil(rectH / 7)));
+            if (gw !== heroGridW || gh !== heroGridH) {
+                heroGridW = gw;
+                heroGridH = gh;
+                heroElevGrid = new Float32Array(gw * gh);
+                heroMaskCanvas.width = gw;
+                heroMaskCanvas.height = gh;
+                heroMaskImageData = heroMaskCtx ? heroMaskCtx.createImageData(gw, gh) : null;
             }
+        };
 
-            const rect = overlayCanvas.getBoundingClientRect();
-            if (rect.width <= 0 || rect.height <= 0) return;
-
-            const targetW = Math.round(rect.width * dpr);
-            const targetH = Math.round(rect.height * dpr);
-            if (overlayCanvas.width !== targetW || overlayCanvas.height !== targetH) {
-                overlayCanvas.width = targetW;
-                overlayCanvas.height = targetH;
-            }
-
-            overlayCtx.clearRect(0, 0, targetW, targetH);
-
+        const copyBgContoursToHero = (rect, targetW, targetH, passes, alphaScale) => {
             const clipLeft = Math.max(0, rect.left);
             const clipTop = Math.max(0, rect.top);
             const clipRight = Math.min(width, rect.right);
             const clipBottom = Math.min(height, rect.bottom);
             const clipW = clipRight - clipLeft;
             const clipH = clipBottom - clipTop;
-            if (clipW <= 0 || clipH <= 0) return;
+            if (clipW <= 0 || clipH <= 0 || alphaScale <= 0.005) return;
 
             const srcScaleX = canvas.width / width;
             const srcScaleY = canvas.height / height;
@@ -2924,9 +3054,236 @@ document.addEventListener('DOMContentLoaded', () => {
             const dw = clipW * dstScaleX;
             const dh = clipH * dstScaleY;
 
-            // Layer 3 passes so the exact contour lines read subtly over the grayscale portrait
-            for (let p = 0; p < 3; p++) {
+            overlayCtx.save();
+            overlayCtx.globalAlpha = Math.max(0, Math.min(1, alphaScale));
+            for (let p = 0; p < passes; p++) {
                 overlayCtx.drawImage(canvas, sx, sy, sw, sh, dx, dy, dw, dh);
+            }
+            overlayCtx.restore();
+        };
+
+        const syncHeroOverlay = (delta = 0, advance = false) => {
+            if (!overlayCanvas || !overlayCtx || width <= 0 || height <= 0 || canvas.width <= 0 || canvas.height <= 0) {
+                return;
+            }
+            if (isBackgroundDisabled() || (forcedColorsMq && forcedColorsMq.matches)) {
+                clearHeroOverlay();
+                clearHeroClasses();
+                return;
+            }
+
+            const rect = overlayCanvas.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) return;
+
+            const isMotionHidden = document.documentElement.classList.contains('motion-hidden');
+            const targetW = Math.round(rect.width * dpr);
+            const targetH = Math.round(rect.height * dpr);
+            if (overlayCanvas.width !== targetW || overlayCanvas.height !== targetH) {
+                overlayCanvas.width = targetW;
+                overlayCanvas.height = targetH;
+            }
+
+            const canUseEffect = !isMotionHidden && heroImg && !heroImgFailed;
+
+            // Compute scroll visibility directly from frame's viewport position
+            const targetScrollVis = canUseEffect ? computeHeroScrollVisibility(rect) : 1;
+            if (!heroScrollInit || !advance) {
+                smoothHeroScrollVis = targetScrollVis;
+                heroScrollInit = true;
+            } else {
+                smoothHeroScrollVis += (targetScrollVis - smoothHeroScrollVis) * Math.min(1, delta * 2.2);
+                if (Math.abs(targetScrollVis - smoothHeroScrollVis) < 0.002) {
+                    smoothHeroScrollVis = targetScrollVis;
+                }
+            }
+
+            // Advance the hero topographic contour image loader state machine
+            if (!canUseEffect) {
+                heroLoadState = 'done';
+            } else if (advance && heroLoadState !== 'done') {
+                const html = document.documentElement;
+                if (heroLoadState === 'waiting-intro') {
+                    const introHolding = (html.classList.contains('intro-pending') || html.classList.contains('intro-active')) &&
+                        !html.classList.contains('intro-docking');
+                    if (!introHolding) {
+                        heroIntroWaitElapsed += delta;
+                        if (heroIntroWaitElapsed >= HERO_INTRO_DOCK_DELAY) {
+                            heroLoadState = heroImgReady ? 'loading' : 'waiting-image';
+                        }
+                    }
+                } else if (heroLoadState === 'waiting-image') {
+                    if (heroImgReady) {
+                        heroLoadState = 'loading';
+                    }
+                } else if (heroLoadState === 'loading') {
+                    heroLoadElapsed += delta;
+                    if (heroLoadElapsed >= HERO_LOAD_DURATION) {
+                        heroLoadElapsed = HERO_LOAD_DURATION;
+                        heroLoadState = 'done';
+                    }
+                }
+            }
+
+            // Compute eased loader progress (0 -> 1)
+            let loadProgress = 1;
+            if (canUseEffect && heroLoadState !== 'done') {
+                if (heroLoadState === 'loading') {
+                    const rawP = Math.max(0, Math.min(1, heroLoadElapsed / HERO_LOAD_DURATION));
+                    loadProgress = rawP * rawP * (3 - 2 * rawP);
+                } else {
+                    loadProgress = 0;
+                }
+            }
+
+            const reveal = loadProgress * smoothHeroScrollVis;
+            overlayCtx.clearRect(0, 0, targetW, targetH);
+
+            // Static mode / reduced motion / image error: show crisp native <img> + matching bg contour lines
+            if (!canUseEffect || (heroLoadState === 'done' && smoothHeroScrollVis >= 0.997)) {
+                clearHeroClasses();
+                copyBgContoursToHero(rect, targetW, targetH, 3, 1);
+                return;
+            }
+
+            // Completely scrolled past hero: disappear cleanly into the background contours
+            if (smoothHeroScrollVis <= 0.005) {
+                if (heroFrame) {
+                    heroFrame.classList.remove('is-topo-active', 'is-topo-masked');
+                    heroFrame.classList.add('is-topo-dissolved');
+                }
+                return;
+            }
+
+            // Active contour loader reveal OR scroll-driven topographic dissolve
+            if (heroFrame) {
+                heroFrame.classList.remove('is-topo-dissolved');
+                heroFrame.classList.add('is-topo-active');
+                heroFrame.classList.toggle('is-topo-masked', heroImgReady);
+            }
+
+            ensureHeroElevGrid(rect.width, rect.height);
+            const gw = heroGridW;
+            const gh = heroGridH;
+
+            // Blend exact background simplex topographic heightfield with soft portrait radial focus
+            const thresh = 1.14 - reveal * 1.32; // 1.14 (hidden) -> -0.18 (fully revealed)
+            const soft = 0.06;
+            const data = heroMaskImageData ? heroMaskImageData.data : null;
+
+            for (let r = 0; r < gh; r++) {
+                const v = r / (gh - 1);
+                const vy = rect.top + v * rect.height;
+                const dy = (v - 0.36) * 0.92;
+                const rOff = r * gw;
+
+                for (let c = 0; c < gw; c++) {
+                    const u = c / (gw - 1);
+                    const vx = rect.left + u * rect.width;
+                    const dx = (u - 0.5) * 1.12;
+                    const dist = Math.hypot(dx, dy);
+                    const radial = Math.max(0, 1 - dist / 0.94);
+
+                    const topo = sampleTopoField(vx, vy);
+                    const topoNorm = Math.max(0, Math.min(1, (topo + 0.82) / 1.64));
+                    const elev = topoNorm * 0.48 + radial * 0.52;
+                    heroElevGrid[rOff + c] = elev;
+
+                    if (data) {
+                        const tEdge = Math.max(0, Math.min(1, (elev - (thresh - soft)) / (soft * 2)));
+                        const alpha = tEdge * tEdge * (3 - 2 * tEdge);
+                        const pIdx = (rOff + c) * 4;
+                        data[pIdx] = 255;
+                        data[pIdx + 1] = 255;
+                        data[pIdx + 2] = 255;
+                        data[pIdx + 3] = Math.round(alpha * 255);
+                    }
+                }
+            }
+
+            // 1. Copy exact matching background contour lines across the portrait silhouette
+            const contourVisScale = Math.min(1, smoothHeroScrollVis / 0.28);
+            const basePasses = reveal < 0.85 ? 4 : 3;
+            overlayCtx.globalCompositeOperation = 'source-over';
+            copyBgContoursToHero(rect, targetW, targetH, basePasses, contourVisScale);
+
+            // 2. Draw crisp topographic contour lines tracing the exact active reveal/dissolve elevation front
+            const isWaitingLoader = !heroImgReady || heroLoadState === 'waiting-intro' || heroLoadState === 'waiting-image';
+            const edgeFade = isWaitingLoader
+                ? contourVisScale * 0.72
+                : Math.pow(Math.sin(Math.max(0, Math.min(1, reveal)) * Math.PI), 0.65) * contourVisScale;
+
+            if (edgeFade > 0.015) {
+                overlayCtx.save();
+                overlayCtx.scale(dpr, dpr);
+                overlayCtx.lineCap = 'round';
+                overlayCtx.lineJoin = 'round';
+
+                if (isWaitingLoader) {
+                    // Subtle animated topographic wireframe rings while profile image decodes
+                    const phase = (time * 0.45) % 0.14;
+                    overlayCtx.lineWidth = 1.05;
+                    overlayCtx.strokeStyle = `rgba(${themeColors.lineRGB}, ${(0.24 * edgeFade).toFixed(4)})`;
+                    for (let lv = 0.22 + phase; lv < 0.96; lv += 0.14) {
+                        traceHeroContourLevel(overlayCtx, heroElevGrid, gw, gh, rect.width, rect.height, lv);
+                    }
+                    const pulseLv = 0.25 + ((Math.sin(time * 2.2) * 0.5 + 0.5) * 0.58);
+                    overlayCtx.lineWidth = 1.25;
+                    overlayCtx.strokeStyle = `rgba(${themeColors.accentRGB}, ${(0.34 * edgeFade).toFixed(4)})`;
+                    traceHeroContourLevel(overlayCtx, heroElevGrid, gw, gh, rect.width, rect.height, pulseLv);
+                } else {
+                    // Subtle companion contour lines flanking the active reveal/dissolve boundary (matching bg spacing)
+                    overlayCtx.lineWidth = 0.95;
+                    overlayCtx.strokeStyle = `rgba(${themeColors.lineRGB}, ${(0.28 * edgeFade).toFixed(4)})`;
+                    traceHeroContourLevel(overlayCtx, heroElevGrid, gw, gh, rect.width, rect.height, thresh - 0.13);
+                    traceHeroContourLevel(overlayCtx, heroElevGrid, gw, gh, rect.width, rect.height, thresh + 0.13);
+
+                    // Primary matching topographic ridge line in theme contour color
+                    overlayCtx.lineWidth = 1.15;
+                    overlayCtx.strokeStyle = `rgba(${themeColors.lineRGB}, ${(0.42 * edgeFade).toFixed(4)})`;
+                    traceHeroContourLevel(overlayCtx, heroElevGrid, gw, gh, rect.width, rect.height, thresh);
+
+                    // Subtle accent crest right on the active elevation boundary (matches background radial formation)
+                    overlayCtx.lineWidth = 1.25;
+                    overlayCtx.strokeStyle = `rgba(${themeColors.accentRGB}, ${(0.42 * edgeFade).toFixed(4)})`;
+                    traceHeroContourLevel(overlayCtx, heroElevGrid, gw, gh, rect.width, rect.height, thresh);
+                }
+
+                overlayCtx.restore();
+            }
+
+            // 3. Clip contour lines once to the brush-stroke alpha silhouette of profile.webp
+            if (heroImgReady) {
+                overlayCtx.globalCompositeOperation = 'destination-in';
+                overlayCtx.drawImage(heroImg, 0, 0, targetW, targetH);
+
+                // 4. Composite contour-masked portrait UNDER the contour lines with single native alpha (no alpha^2 blink)
+                if (heroMaskCtx && heroMaskImageData && heroPortraitCtx && reveal > 0.004) {
+                    heroMaskCtx.putImageData(heroMaskImageData, 0, 0);
+
+                    if (heroPortraitCanvas.width !== targetW || heroPortraitCanvas.height !== targetH) {
+                        heroPortraitCanvas.width = targetW;
+                        heroPortraitCanvas.height = targetH;
+                    }
+
+                    heroPortraitCtx.globalCompositeOperation = 'source-over';
+                    heroPortraitCtx.clearRect(0, 0, targetW, targetH);
+                    heroPortraitCtx.imageSmoothingEnabled = true;
+                    heroPortraitCtx.imageSmoothingQuality = 'high';
+                    heroPortraitCtx.drawImage(heroMaskCanvas, 0, 0, targetW, targetH);
+                    heroPortraitCtx.globalCompositeOperation = 'source-in';
+                    heroPortraitCtx.drawImage(heroImg, 0, 0, targetW, targetH);
+                    heroPortraitCtx.globalCompositeOperation = 'source-over';
+
+                    // Gentle final opacity whisper as scroll dissolve reaches zero
+                    const portraitOpacity = smoothHeroScrollVis < 0.22 ? (smoothHeroScrollVis / 0.22) : 1;
+                    overlayCtx.save();
+                    overlayCtx.globalCompositeOperation = 'destination-over';
+                    overlayCtx.globalAlpha = portraitOpacity;
+                    overlayCtx.drawImage(heroPortraitCanvas, 0, 0, targetW, targetH);
+                    overlayCtx.restore();
+                }
+
+                overlayCtx.globalCompositeOperation = 'source-over';
             }
         };
 
@@ -3097,9 +3454,10 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         const render = (timestamp, advance = isRunning) => {
+            let delta = 0;
             if (advance) {
                 if (lastTimestamp === 0) lastTimestamp = timestamp;
-                const delta = Math.min((timestamp - lastTimestamp) / 1000, 0.1);
+                delta = Math.min((timestamp - lastTimestamp) / 1000, 0.1);
                 lastTimestamp = timestamp;
                 time += delta;
 
@@ -3267,7 +3625,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
-            syncHeroOverlay();
+            syncHeroOverlay(delta, advance);
         };
 
         const loop = (timestamp) => {
@@ -3298,6 +3656,8 @@ document.addEventListener('DOMContentLoaded', () => {
             // Reset transient pointer ripple and render the paused static surface
             formationActive = false;
             formationElapsed = FORMATION_DURATION;
+            heroLoadState = 'done';
+            heroLoadElapsed = HERO_LOAD_DURATION;
             mouse.active = false;
             cursorStrength = 0;
             if (mouseInactivityTimer) {
@@ -3309,6 +3669,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     ctx.clearRect(0, 0, width, height);
                 }
                 clearHeroOverlay();
+                clearHeroClasses();
             } else {
                 render(0, false);
             }
@@ -3334,7 +3695,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const onScroll = () => {
             targetScrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
             if (!isRunning && !isBackgroundDisabled()) {
-                syncHeroOverlay();
+                syncHeroOverlay(0, false);
             }
         };
 
@@ -3372,8 +3733,44 @@ document.addEventListener('DOMContentLoaded', () => {
         // Initialize dimensions and bind events
         updateTheme();
         const runOnLoad = !isBackgroundDisabled() && shouldRunAnimation();
+        const hasIntroActive = document.documentElement.classList.contains('intro-active') ||
+            document.documentElement.classList.contains('intro-pending');
         formationActive = runOnLoad && document.documentElement.classList.contains('intro-active');
         formationElapsed = 0;
+
+        // Configure hero profile topographic contour loader on initial load
+        if (overlayCanvas && heroImg && runOnLoad && !(forcedColorsMq && forcedColorsMq.matches)) {
+            const initRect = overlayCanvas.getBoundingClientRect();
+            const initiallyVisible = initRect.height > 0 && computeHeroScrollVisibility(initRect) > 0.25;
+            if (initiallyVisible) {
+                heroLoadElapsed = 0;
+                heroIntroWaitElapsed = 0;
+                heroLoadState = hasIntroActive ? 'waiting-intro' : (heroImgReady ? 'loading' : 'waiting-image');
+            } else {
+                heroLoadState = 'done';
+            }
+
+            if (!heroImgReady) {
+                heroImg.addEventListener('load', () => {
+                    heroImgReady = Boolean(heroImg.naturalWidth > 0);
+                    if (heroLoadState === 'waiting-image') {
+                        heroLoadState = 'loading';
+                    }
+                    if (!isRunning && !isBackgroundDisabled()) {
+                        render(lastTimestamp, false);
+                    }
+                }, { once: true });
+                heroImg.addEventListener('error', () => {
+                    heroImgFailed = true;
+                    heroLoadState = 'done';
+                    clearHeroClasses();
+                    clearHeroOverlay();
+                }, { once: true });
+            }
+        } else {
+            heroLoadState = 'done';
+            clearHeroClasses();
+        }
 
         if (!isBackgroundDisabled()) {
             resize();
