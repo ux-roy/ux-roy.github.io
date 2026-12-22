@@ -1524,6 +1524,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const openModal = (videoUrl, triggerEl = null) => {
         if (modal && projectVideo) {
             lastModalTrigger = triggerEl || document.activeElement;
+            const cardTitle = triggerEl?.closest?.('.quick-card')?.querySelector?.('.quick-card-title')?.textContent?.trim();
+            const detailTitle = triggerEl?.id === 'insight-watch-btn'
+                ? document.getElementById('insight-title')?.textContent?.trim()
+                : '';
+            const projectTitle = cardTitle || detailTitle;
+            modal.setAttribute('aria-label', projectTitle ? `${projectTitle} video preview` : 'Project video preview');
             if (videoSource) {
                 videoSource.src = videoUrl;
             }
@@ -1544,6 +1550,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const closeModal = () => {
         if (modal) {
             modal.classList.remove('open');
+            modal.setAttribute('aria-label', 'Project video preview');
         }
         if (projectVideo) {
             projectVideo.pause();
