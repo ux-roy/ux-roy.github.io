@@ -3816,8 +3816,8 @@ html.page-fallback-enter .details-shell {
 .pwa-install-modal {
     position: fixed;
     inset: 0;
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
+    height: 100%;
     border: none;
     padding: 0;
     margin: 0;
@@ -4024,23 +4024,27 @@ html.page-fallback-enter .details-shell {
     transform: scale(0.97);
 }
 
-/* Mobile Responsiveness: Floating sheet docked towards bottom for natural thumb reach */
+/* Mobile Responsiveness: Centered in the middle of the viewport */
 @media (max-width: 640px) {
 
     .pwa-install-modal {
-        align-items: flex-end;
-        padding-bottom: max(20px, env(safe-area-inset-bottom, 20px));
+        justify-content: center;
+        align-items: center;
+        padding: max(16px, env(safe-area-inset-top, 16px))
+                 max(14px, env(safe-area-inset-right, 14px))
+                 max(16px, env(safe-area-inset-bottom, 16px))
+                 max(14px, env(safe-area-inset-left, 14px));
     }
 
     .pwa-install-content {
-        width: min(calc(100vw - 28px), 400px);
+        width: min(100%, 400px);
         padding: 28px 22px 22px;
         border-radius: 20px;
-        transform: translateY(24px) scale(0.96);
+        transform: scale(0.94) translateY(8px);
     }
 
     .pwa-install-modal.open .pwa-install-content {
-        transform: translateY(0) scale(1);
+        transform: scale(1) translateY(0);
     }
 }
 
