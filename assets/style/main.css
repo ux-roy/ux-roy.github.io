@@ -385,7 +385,7 @@ html.has-custom-cursor #project-video {
 }
 
 /* Topographic Contour Background Canvas */
-.bg-abstract-canvas {
+.bg-canvas {
     position: fixed;
     top: 0;
     left: 0;
@@ -2974,7 +2974,7 @@ html.motion-hidden .hero-profile-frame .hero-profile-img {
         display: none !important;
     }
 
-    .bg-abstract-canvas {
+    .bg-canvas {
         display: block;
     }
 
@@ -3813,7 +3813,7 @@ html.page-fallback-enter .details-shell {
 }
 
 /* PWA Install Modal */
-.pwa-install-modal {
+.install-app {
     position: fixed;
     inset: 0;
     width: 100%;
@@ -3833,11 +3833,11 @@ html.page-fallback-enter .details-shell {
     transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-[data-theme="dark"] .pwa-install-modal {
+[data-theme="dark"] .install-app {
     background-color: rgba(4, 9, 20, 0.74);
 }
 
-.pwa-install-modal.open {
+.install-app.open {
     display: flex;
     opacity: 1;
     pointer-events: auto;
@@ -3869,7 +3869,7 @@ html.page-fallback-enter .details-shell {
     pointer-events: none;
 }
 
-.pwa-install-modal.open .pwa-install-content {
+.install-app.open .pwa-install-content {
     transform: scale(1) translateY(0);
     opacity: 1;
 }
@@ -4027,7 +4027,7 @@ html.page-fallback-enter .details-shell {
 /* Mobile Responsiveness: Centered in the middle of the viewport */
 @media (max-width: 640px) {
 
-    .pwa-install-modal {
+    .install-app {
         justify-content: center;
         align-items: center;
         padding: max(16px, env(safe-area-inset-top, 16px))
@@ -4043,7 +4043,7 @@ html.page-fallback-enter .details-shell {
         transform: scale(0.94) translateY(8px);
     }
 
-    .pwa-install-modal.open .pwa-install-content {
+    .install-app.open .pwa-install-content {
         transform: scale(1) translateY(0);
     }
 }
@@ -4348,7 +4348,7 @@ html.motion-hidden .role-title-typed .quote-word {
     .mobile-nav-btn,
     .mobile-nav-icon,
     .modal-content,
-    .pwa-install-modal,
+    .install-app,
     .pwa-install-content {
         transition: none !important;
         animation: none !important;

@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             ],
             specs: [
-                { label: 'Role', value: 'User Experience Designer' },
+                { label: 'Role', value: 'Usability Design Engineer' },
                 { label: 'Team', value: 'PM, 2 UX, 5 Engineers' },
                 { label: 'Duration', value: '4 Months (2025)' },
                 { label: 'Domain', value: 'Retail & E-Commerce' },
@@ -65,7 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
             kpis: [
                 { value: '+ 25%', label: 'Target Adoption' },
                 { value: '+ 15%', label: 'Productivity Uplift' },
-                { value: '35%', label: 'User Engagement' }
+                { value: '+ 20%', label: 'User Engagement' }
             ],
             coverImage: 'assets/image/cover-1.webp',
             coverAlt: 'Omni P3 retail warehouse interface showcase',
@@ -317,7 +317,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         'Improved team-wise visibility.',
                         'Faster risk & action identification.',
                         'Role based unified navigation.',
-                        'Enhanced productivity by 20%.'
+                        'Enhanced productivity by 30%.'
                     ]
                 }
             ],
@@ -741,7 +741,7 @@ document.addEventListener('DOMContentLoaded', () => {
             coverImage: 'assets/image/cover-6.webp',
             coverAlt: 'Hype and Vibe intentional local social community app preview',
             videoUrl: 'assets/video/Case-Study-6_Hype&Vibe.mp4',
-            demoUrl: 'https://xd.adobe.com/view/6f2db149-662e-45cf-9a78-014a693affc7-3a7e/',
+            demoUrl: 'https://darsanam.netlify.app/',
             contextLead:
                 'Modern social platforms reward endless scrolling and curated performance, leaving urban newcomers and hobbyists fatigued and struggling to form genuine local friendships.',
             painPoints: [

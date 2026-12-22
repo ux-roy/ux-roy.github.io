@@ -1516,7 +1516,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // Modal Logic for multiple projects
-    const modal = document.getElementById('project-modal');
+    const modal = document.getElementById('play-video');
     const projectVideo = document.getElementById('project-video');
     const videoSource = projectVideo ? projectVideo.querySelector('source') : null;
     const closeModalBtn = document.querySelector('.close-modal');
@@ -2687,7 +2687,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Topographic Contour Background Canvas Animation (Theme-Adaptive)
     // -------------------------------------------------------------------------
     const initTopographicBackground = () => {
-        const canvas = document.getElementById('bg-abstract-canvas');
+        const canvas = document.getElementById('bg-canvas');
         if (!canvas) return null;
 
         const ctx = canvas.getContext('2d', { alpha: true });
@@ -4265,23 +4265,23 @@ const initPWAInstallModal = (modal) => {
 };
 
 // Initialize modal listeners if already present in DOM
-const existingModal = document.getElementById('pwa-install-modal');
+const existingModal = document.getElementById('install-app');
 if (existingModal) {
     initPWAInstallModal(existingModal);
 }
 
 // Function to show PWA installation instructions or browser prompt modal
 const showPWAInstallModal = (triggerEl = null) => {
-    const projectModal = document.getElementById('project-modal');
+    const projectModal = document.getElementById('play-video');
     if (projectModal && projectModal.classList.contains('open')) return;
 
-    let modal = document.getElementById('pwa-install-modal');
+    let modal = document.getElementById('install-app');
 
     if (!modal) {
         // Create modal container
         modal = document.createElement('div');
-        modal.id = 'pwa-install-modal';
-        modal.className = 'pwa-install-modal';
+        modal.id = 'install-app';
+        modal.className = 'install-app';
         modal.setAttribute('role', 'dialog');
         modal.setAttribute('aria-modal', 'true');
         modal.setAttribute('aria-labelledby', 'pwa-install-title');
