@@ -2527,12 +2527,14 @@ html.motion-hidden .hero-profile-frame .hero-profile-img {
     justify-content: center;
     text-decoration: none;
     border: none;
-    background: transparent;
+    background-color: var(--bg-color);
     padding: 0;
     width: 48px;
     height: 48px;
-    border-radius: 9px;
-    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 18.75%;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+        box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+        background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .social-asset-icon {
@@ -2549,6 +2551,7 @@ html.motion-hidden .hero-profile-frame .hero-profile-img {
 
 .social-icon-btn:hover {
     transform: translateY(-2px);
+    background-color: var(--card-bg);
     box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.22);
 }
 
@@ -3787,6 +3790,17 @@ html.page-fallback-enter .details-shell {
     box-shadow: 0 8px 24px var(--shadow-color);
     pointer-events: none;
     z-index: 100;
+}
+
+/* Give footer icon tooltips slightly more clearance */
+.back-to-top[data-tooltip]::before,
+.pwa-install[data-tooltip]::before {
+    bottom: calc(100% + 13px);
+}
+
+.back-to-top[data-tooltip]::after,
+.pwa-install[data-tooltip]::after {
+    bottom: calc(100% + 18px);
 }
 
 @media (hover: hover) {
