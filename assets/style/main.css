@@ -3841,7 +3841,7 @@ html.page-fallback-enter .details-shell {
     display: none;
     justify-content: center;
     align-items: center;
-    z-index: 2000;
+    z-index: 10001;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -3886,6 +3886,18 @@ html.page-fallback-enter .details-shell {
 .install-app.open .pwa-install-content {
     transform: scale(1) translateY(0);
     opacity: 1;
+}
+
+.install-app.is-manual-install .pwa-install-guide {
+    display: block;
+}
+
+.install-app.is-manual-install .pwa-install-actions {
+    grid-template-columns: 1fr;
+}
+
+.install-app.is-manual-install .pwa-btn-install {
+    display: none;
 }
 
 .pwa-install-close {
@@ -3968,6 +3980,7 @@ html.page-fallback-enter .details-shell {
     color: var(--text-primary);
     line-height: var(--leading-normal);
     text-align: center;
+    text-wrap: pretty;
 }
 
 .pwa-install-guide strong {
@@ -4442,6 +4455,12 @@ html.motion-hidden .role-title-typed .quote-word {
 body.nav-menu-open,
 body.modal-open {
     overflow: hidden !important;
+}
+
+body.pwa-modal-open .floating-header {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
 }
 
 :where(.hamburger-menu, .panel-link, .btn-outline, .nav-btn, .social-icon-btn, .back-to-top, .pwa-install, .close-modal, .pwa-btn-dismiss, .pwa-btn-install):focus-visible {

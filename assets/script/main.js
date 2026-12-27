@@ -4185,13 +4185,36 @@ if ('serviceWorker' in navigator) {
 // PWA Installation Handling
 let deferredPrompt;
 const pwaInstallBtn = document.getElementById('pwa-install');
-const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const isMac = /Mac/i.test(navigator.userAgent) && !isIOS;
+const isAndroid = /Android/i.test(navigator.userAgent);
+const isFirefox = /Firefox|FxiOS/i.test(navigator.userAgent);
+const isSafari = /^((?!chrome|crios|fxios|edgios|opios|android|edg|opr|firefox).)*safari/i.test(navigator.userAgent);
+const isWebKitMac = isMac && /AppleWebKit/i.test(navigator.userAgent) && !/Chrome|Chromium|Edg|OPR|Firefox/i.test(navigator.userAgent);
 const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+
+const getPwaInstallGuideHtml = () => {
+    if (isSafari && isMac || isWebKitMac) {
+        return 'Go to <strong>File &gt; Add to Dock</strong>, or click the <strong>Share</strong> icon and select <strong>Add to Dock</strong>.';
+    }
+    if (isIOS) {
+        return 'Tap the <strong>Share</strong> icon and select <strong>Add to Home Screen</strong>.';
+    }
+    if (isFirefox && !isAndroid) {
+        return 'Open your browser menu or bookmark this page for quick access.';
+    }
+    if (isMac) {
+        return 'Click the <strong>Install</strong> icon in the address bar (or menu <strong>⋮</strong>) to install.';
+    }
+    return 'Open your browser menu (<strong>⋮</strong>) and tap <strong>Install App</strong> or <strong>Add to Home Screen</strong>.';
+};
 
 // Function to initialize PWA install modal event listeners
 let lastPwaTrigger = null;
 const setPwaBackgroundInert = (isOpen) => {
     document.body.classList.toggle('modal-open', isOpen);
+    document.body.classList.toggle('pwa-modal-open', isOpen);
     ['mobile-header', 'side-panel', 'mobile-nav'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.inert = isOpen;
@@ -4213,9 +4236,12 @@ const initPWAInstallModal = (modal) => {
 
     const closeModal = () => {
         modal.classList.remove('open');
+        modal.classList.remove('is-manual-install');
         if (guideEl) {
-            guideEl.style.display = 'none';
             guideEl.innerHTML = '';
+        }
+        if (installBtn) {
+            installBtn.hidden = false;
         }
         setPwaBackgroundInert(false);
         if (lastPwaTrigger && typeof lastPwaTrigger.focus === 'function' && lastPwaTrigger.isConnected) {
@@ -4250,22 +4276,11 @@ const initPWAInstallModal = (modal) => {
                     pwaInstallBtn.style.display = 'none';
                 }
                 closeModal();
-            } else {
-                const isMac = /Mac/i.test(navigator.userAgent) && !/iPhone|iPad|iPod/i.test(navigator.userAgent);
-                const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-
-                if (guideEl) {
-                    if (isSafari && isMac) {
-                        guideEl.innerHTML = 'In Safari, click the <strong>Share</strong> icon (or File menu) and select <strong>Add to Dock</strong>.';
-                    } else if (isSafari && isIOS) {
-                        guideEl.innerHTML = 'Tap the <strong>Share</strong> icon in Safari toolbar and select <strong>Add to Home Screen</strong>.';
-                    } else if (!isSafari && isMac) {
-                        guideEl.innerHTML = 'Click the <strong>Install</strong> icon in the address bar (or menu ⋮) to install.';
-                    } else {
-                        guideEl.innerHTML = 'Open your browser menu (⋮) and tap <strong>Install App</strong> or <strong>Add to Home Screen</strong>.';
-                    }
-                    guideEl.style.display = 'block';
-                }
+            } else if (guideEl) {
+                guideEl.innerHTML = getPwaInstallGuideHtml();
+                installBtn.hidden = true;
+                modal.classList.add('is-manual-install');
+                if (dismissBtn) dismissBtn.focus();
             }
         });
     }
@@ -4291,7 +4306,7 @@ const showPWAInstallModal = (triggerEl = null) => {
         modal.className = 'install-app';
         modal.setAttribute('role', 'dialog');
         modal.setAttribute('aria-modal', 'true');
-        modal.setAttribute('aria-labelledby', 'pwa-install-title');
+        modal.setAttribute('aria-label', 'Install app');
 
         modal.innerHTML = `
             <div class="pwa-install-content">
@@ -4299,11 +4314,10 @@ const showPWAInstallModal = (triggerEl = null) => {
                     <div class="pwa-install-icon-wrapper">
                         <img src="assets/image/pwa-icon.png" alt="Portfolio Icon" class="pwa-app-icon" width="56" height="56">
                     </div>
-                    <h3 id="pwa-install-title" class="pwa-install-title">Install this Portfolio</h3>
                 </div>
                 <div class="pwa-install-body">
-                    <p class="pwa-install-desc">Quick home-screen access and offline browsing.</p>
-                    <div id="pwa-install-guide" class="pwa-install-guide" style="display: none;"></div>
+                    <p class="pwa-install-desc">Stay Connected Anytime, Even Offline</p>
+                    <div id="pwa-install-guide" class="pwa-install-guide"></div>
                 </div>
                 <div class="pwa-install-actions">
                     <button type="button" class="btn pwa-btn-dismiss" id="pwa-dismiss-btn">Dismiss</button>
@@ -4315,11 +4329,35 @@ const showPWAInstallModal = (triggerEl = null) => {
         document.body.appendChild(modal);
     }
 
+    const useManualGuide = isSafari || isWebKitMac || !deferredPrompt;
+    const guideEl = modal.querySelector('#pwa-install-guide');
+    const installBtn = modal.querySelector('#pwa-install-action-btn');
+
+    if (useManualGuide) {
+        if (guideEl) {
+            guideEl.innerHTML = getPwaInstallGuideHtml();
+        }
+        if (installBtn) {
+            installBtn.hidden = true;
+        }
+        modal.classList.add('is-manual-install');
+    } else {
+        if (guideEl) {
+            guideEl.innerHTML = '';
+        }
+        if (installBtn) {
+            installBtn.hidden = false;
+        }
+        modal.classList.remove('is-manual-install');
+    }
+
     lastPwaTrigger = triggerEl || document.activeElement;
     initPWAInstallModal(modal);
     modal.classList.add('open');
     setPwaBackgroundInert(true);
-    const focusTarget = modal.querySelector('#pwa-install-action-btn') || modal.querySelector('#pwa-dismiss-btn');
+    const focusTarget = useManualGuide
+        ? modal.querySelector('#pwa-dismiss-btn')
+        : (modal.querySelector('#pwa-install-action-btn') || modal.querySelector('#pwa-dismiss-btn'));
     if (focusTarget) focusTarget.focus();
 };
 
