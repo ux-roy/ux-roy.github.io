@@ -142,7 +142,9 @@
         function gtag() { dataLayer.push(arguments); }
         gtag('js', new Date());
 
-        gtag('config', 'G-75585JRV2G');
+        gtag('config', 'G-75585JRV2G', {
+            debug_mode: /[?&]ga_debug=1(?:&|$)/.test(window.location.search)
+        });
     </script>
 
     <!-- --------------------------------------------------------------------- -->
@@ -170,6 +172,7 @@
     <!-- --------------------------------------------------------------------- -->
     <!-- Local System Scripts                                                  -->
     <!-- --------------------------------------------------------------------- -->
+    <script src="assets/script/analytics.js?v=1" defer></script>
     <script src="assets/script/main.js?v=77" defer></script>
 </head>
 
