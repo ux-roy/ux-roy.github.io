@@ -1055,7 +1055,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isHidden) {
             document.documentElement.classList.add('motion-hidden');
             if (animationToggle) {
-                animationToggle.setAttribute('aria-label', 'Motion: Zen Mode');
+                animationToggle.setAttribute('aria-label', 'Motion: Mild');
                 animationToggle.setAttribute('title', 'Motion');
                 animationToggle.classList.remove('is-active');
             }
@@ -1077,7 +1077,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             document.documentElement.classList.remove('motion-hidden');
             if (animationToggle) {
-                animationToggle.setAttribute('aria-label', 'Motion: Play Pop');
+                animationToggle.setAttribute('aria-label', 'Motion: Chill');
                 animationToggle.setAttribute('title', 'Motion');
                 animationToggle.classList.add('is-active');
             }
