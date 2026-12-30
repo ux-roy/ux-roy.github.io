@@ -427,30 +427,40 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (themeToggle) {
-        themeToggle.addEventListener('click', () => {
-            const runner = () => {
-                const currentTheme = document.documentElement.getAttribute('data-theme');
-                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        let activeThemeTransition = null;
 
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            const flipClass = newTheme === 'light' ? 'theme-flip-to-light' : 'theme-flip-to-dark';
+
+            const runner = () => {
                 document.documentElement.setAttribute('data-theme', newTheme);
                 safeStorage.setItem('theme', newTheme);
                 updateThemeAppearance(newTheme);
             };
 
-            // SMOOTH THEME CHANGE REVEAL
-            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !document.startViewTransition) {
+            const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            // SMOOTH THEME CHANGE REVEAL WITH BOOK-PAGE ICON FLIP
+            if (prefersReduced || !document.startViewTransition) {
                 runner();
                 return;
             }
 
-            // Suppress all existing transitions during capture to avoid "ghosting"
-            document.documentElement.classList.add('theme-transitioning');
+            // Suppress existing transitions during capture and apply flip direction
+            document.documentElement.classList.remove('theme-flip-to-light', 'theme-flip-to-dark');
+            document.documentElement.classList.add('theme-transitioning', flipClass);
 
             const transition = document.startViewTransition(runner);
+            activeThemeTransition = transition;
 
-            // Clean up when transition finishes
+            // Clean up only if this is still the latest active transition
             transition.finished.finally(() => {
-                document.documentElement.classList.remove('theme-transitioning');
+                if (activeThemeTransition === transition) {
+                    activeThemeTransition = null;
+                    document.documentElement.classList.remove('theme-transitioning', 'theme-flip-to-light', 'theme-flip-to-dark');
+                }
             });
         });
     }

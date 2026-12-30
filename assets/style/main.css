@@ -725,23 +725,8 @@ html.has-custom-cursor #project-video {
     backdrop-filter: blur(12px) saturate(180%);
     box-shadow: var(--header-shadow);
     border: 1px solid var(--border-color);
-    overflow: hidden;
     flex-shrink: 0;
     transition: box-shadow 0.25s ease, border-color 0.25s ease;
-}
-
-.menu-toggle-circle {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 50%;
-    height: 100%;
-    border-radius: 999px 0 0 999px;
-    background: var(--accent-color);
-    border: none;
-    box-shadow: none;
-    transform: translateX(0);
-    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.42s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
 }
 
 .menu-toggle-slot {
@@ -752,40 +737,76 @@ html.has-custom-cursor #project-video {
     justify-content: center;
     width: 50%;
     height: 100%;
-    transition: color 0.32s ease, opacity 0.32s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.menu-toggle-slot--off {
-    color: var(--accent-contrast);
-    opacity: 1;
-    transform: scale(1);
-}
-
-.menu-toggle-slot--on {
     color: var(--text-secondary);
-    opacity: 0.78;
-    transform: scale(0.92);
+    opacity: 0.72;
+    transition: color 0.28s ease, opacity 0.28s ease;
 }
 
 .menu-toggle-icon {
     display: block;
 }
 
-.theme-toggle-btn.is-active .menu-toggle-circle {
-    transform: translateX(100%);
-    border-radius: 0 999px 999px 0;
+.menu-toggle-spine {
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    left: 50%;
+    width: 1px;
+    transform: translateX(-0.5px);
+    background: var(--border-color);
+    opacity: 0.65;
+    pointer-events: none;
+    z-index: 1;
 }
 
-.theme-toggle-btn.is-active .menu-toggle-slot--off {
-    color: var(--text-secondary);
-    opacity: 0.78;
-    transform: scale(0.92);
+.menu-toggle-page {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    perspective: 400px;
+    transform-style: preserve-3d;
 }
 
-.theme-toggle-btn.is-active .menu-toggle-slot--on {
+.menu-toggle-leaf {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 50%;
+    height: 100%;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transform: rotateY(-180deg);
+    transition: transform 0.5s cubic-bezier(0.45, 0.05, 0.25, 1);
+}
+
+.theme-toggle-btn.is-active .menu-toggle-leaf {
+    transform: rotateY(0deg);
+}
+
+.menu-toggle-leaf-face {
+    position: absolute;
+    inset: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-color);
     color: var(--accent-contrast);
-    opacity: 1;
-    transform: scale(1);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.menu-toggle-leaf-face--front {
+    border-radius: 0 999px 999px 0;
+    box-shadow: inset 1px 0 3px rgba(0, 0, 0, 0.14);
+    transform: rotateY(0deg);
+}
+
+.menu-toggle-leaf-face--back {
+    border-radius: 999px 0 0 999px;
+    box-shadow: inset -1px 0 3px rgba(0, 0, 0, 0.14);
+    transform: rotateY(180deg);
 }
 
 @media (hover: hover) {
@@ -799,7 +820,7 @@ html.has-custom-cursor #project-video {
         opacity: 1;
     }
 
-    .theme-toggle-btn:hover .menu-toggle-circle {
+    .theme-toggle-btn:hover .menu-toggle-leaf-face {
         background: var(--accent-hover);
     }
 }
@@ -818,18 +839,18 @@ html.has-custom-cursor #project-video {
         border: 1px solid ButtonText;
     }
 
-    .menu-toggle-circle {
-        background: Highlight;
+    .menu-toggle-spine {
+        background: ButtonText;
     }
 
-    .menu-toggle-slot--off,
-    .theme-toggle-btn.is-active .menu-toggle-slot--on {
-        color: HighlightText;
-    }
-
-    .menu-toggle-slot--on,
-    .theme-toggle-btn.is-active .menu-toggle-slot--off {
+    .menu-toggle-slot {
         color: ButtonText;
+        opacity: 1;
+    }
+
+    .menu-toggle-leaf-face {
+        background: Highlight;
+        color: HighlightText;
     }
 
     .audio-toggle-shell {
@@ -3485,43 +3506,123 @@ html.theme-transitioning::view-transition-new(root) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+    /* Lock button scale to 1:1 during capture so :active press never causes snapshot jitter */
+    html.theme-transitioning .theme-toggle-btn {
+        transform: none !important;
+    }
+
     html.theme-transitioning .menu-toggle-pill {
         view-transition-name: theme-toggle-pill;
     }
 
-    html.theme-transitioning .menu-toggle-circle {
-        view-transition-name: theme-toggle-thumb;
+    html.theme-transitioning .menu-toggle-page {
+        view-transition-name: theme-toggle-page;
+        perspective: none;
+        transform-style: flat;
     }
 
-    html.theme-transitioning .menu-toggle-slot--off {
-        view-transition-name: theme-toggle-sun;
+    /* Flatten turning leaf into clean 2D half-snapshots for crisp cross-browser VT capture */
+    html.theme-transitioning .menu-toggle-leaf {
+        transform: none !important;
+        transform-style: flat;
     }
 
-    html.theme-transitioning .menu-toggle-slot--on {
-        view-transition-name: theme-toggle-moon;
+    html.theme-transitioning .theme-toggle-btn.is-active .menu-toggle-leaf-face--back,
+    html.theme-transitioning .theme-toggle-btn:not(.is-active) .menu-toggle-leaf-face--front {
+        visibility: hidden;
+    }
+
+    html.theme-transitioning .theme-toggle-btn:not(.is-active) .menu-toggle-leaf-face--back {
+        left: -100%;
+        right: 100%;
+        transform: none;
     }
 
     html.theme-transitioning::view-transition-group(theme-toggle-pill) {
         z-index: 10000;
-        animation-duration: 0.42s;
-        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        animation: none;
     }
 
-    html.theme-transitioning::view-transition-group(theme-toggle-thumb) {
-        z-index: 10001;
-        animation-duration: 0.42s;
-        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    html.theme-transitioning::view-transition-old(theme-toggle-pill),
+    html.theme-transitioning::view-transition-new(theme-toggle-pill) {
+        animation-duration: 0.45s;
+        animation-timing-function: ease;
     }
 
-    html.theme-transitioning::view-transition-image-pair(theme-toggle-thumb) {
-        isolation: isolate;
-    }
-
-    html.theme-transitioning::view-transition-group(theme-toggle-sun),
-    html.theme-transitioning::view-transition-group(theme-toggle-moon) {
+    html.theme-transitioning::view-transition-group(theme-toggle-page) {
         z-index: 10002;
-        animation-duration: 0.36s;
-        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        animation: none;
+    }
+
+    html.theme-transitioning::view-transition-image-pair(theme-toggle-page) {
+        isolation: auto;
+        overflow: visible;
+    }
+
+    html.theme-transitioning::view-transition-old(theme-toggle-page),
+    html.theme-transitioning::view-transition-new(theme-toggle-page) {
+        mix-blend-mode: normal;
+        transform-origin: center center;
+        -webkit-backface-visibility: hidden;
+        backface-visibility: hidden;
+    }
+
+    /* Dark -> Light: right page (moon) turns backward to left page (sun) */
+    html.theme-transitioning.theme-flip-to-light::view-transition-old(theme-toggle-page) {
+        animation: book-page-old-backward 0.5s cubic-bezier(0.45, 0.05, 0.25, 1) both;
+    }
+
+    html.theme-transitioning.theme-flip-to-light::view-transition-new(theme-toggle-page) {
+        animation: book-page-new-backward 0.5s cubic-bezier(0.45, 0.05, 0.25, 1) both;
+    }
+
+    /* Light -> Dark: left page (sun) turns forward to right page (moon) */
+    html.theme-transitioning.theme-flip-to-dark::view-transition-old(theme-toggle-page) {
+        animation: book-page-old-forward 0.5s cubic-bezier(0.45, 0.05, 0.25, 1) both;
+    }
+
+    html.theme-transitioning.theme-flip-to-dark::view-transition-new(theme-toggle-page) {
+        animation: book-page-new-forward 0.5s cubic-bezier(0.45, 0.05, 0.25, 1) both;
+    }
+}
+
+@keyframes book-page-old-backward {
+    from {
+        transform: perspective(400px) rotateY(0deg);
+    }
+
+    to {
+        transform: perspective(400px) rotateY(-180deg);
+    }
+}
+
+@keyframes book-page-new-backward {
+    from {
+        transform: perspective(400px) rotateY(180deg);
+    }
+
+    to {
+        transform: perspective(400px) rotateY(0deg);
+    }
+}
+
+@keyframes book-page-old-forward {
+    from {
+        transform: perspective(400px) rotateY(0deg);
+    }
+
+    to {
+        transform: perspective(400px) rotateY(180deg);
+    }
+}
+
+@keyframes book-page-new-forward {
+    from {
+        transform: perspective(400px) rotateY(-180deg);
+    }
+
+    to {
+        transform: perspective(400px) rotateY(0deg);
     }
 }
 
@@ -4397,13 +4498,17 @@ html.intro-drawing .intro-layer-core .intro-path-3 {
     }
 
     .menu-toggle-pill,
-    .menu-toggle-circle,
     .menu-toggle-slot,
+    .menu-toggle-spine,
+    .menu-toggle-page,
+    .menu-toggle-leaf,
+    .menu-toggle-leaf-face,
     .audio-toggle-shell,
     .audio-toggle-icon,
     .quick-card-inner,
     .quick-card-img {
         transition: none !important;
+        animation: none !important;
     }
 
     .contact-quote .quote-word,
