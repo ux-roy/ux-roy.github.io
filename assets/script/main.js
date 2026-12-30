@@ -486,7 +486,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Update Theme Toggle State and Accessible Labels
         if (themeToggle) {
-            const stateLabel = isDark ? 'Theme: Dark Night' : 'Theme: Day Light';
+            const stateLabel = isDark ? 'Dark Mode' : 'Light Mode';
             themeToggle.setAttribute('aria-label', stateLabel);
             themeToggle.setAttribute('title', 'Theme');
             themeToggle.classList.toggle('is-active', !isDark);
@@ -1055,7 +1055,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isHidden) {
             document.documentElement.classList.add('motion-hidden');
             if (animationToggle) {
-                animationToggle.setAttribute('aria-label', 'Motion: Mild');
+                animationToggle.setAttribute('aria-label', 'Mild Effect');
                 animationToggle.setAttribute('title', 'Motion');
                 animationToggle.classList.remove('is-active');
             }
@@ -1077,7 +1077,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             document.documentElement.classList.remove('motion-hidden');
             if (animationToggle) {
-                animationToggle.setAttribute('aria-label', 'Motion: Chill');
+                animationToggle.setAttribute('aria-label', 'Fluid Effect');
                 animationToggle.setAttribute('title', 'Motion');
                 animationToggle.classList.add('is-active');
             }

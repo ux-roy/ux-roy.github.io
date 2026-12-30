@@ -713,6 +713,12 @@ html.has-custom-cursor #project-video {
     position: relative;
 }
 
+.menu-toggle-item {
+    justify-content: center;
+    gap: 0;
+    padding: 6px;
+}
+
 .menu-toggle-pill {
     position: relative;
     display: inline-flex;
