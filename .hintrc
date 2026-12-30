@@ -37,7 +37,8 @@
           "font-size-adjust",
           "font-size-adjust: from-font",
           "text-box",
-          "text-box: trim-both cap alphabetic"
+          "text-box: trim-both cap alphabetic",
+          "view-transition-name"
         ]
       }
     ]

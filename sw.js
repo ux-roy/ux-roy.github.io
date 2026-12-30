@@ -1,9 +1,9 @@
-const CACHE_NAME = 'ux-roy-portfolio-v157';
+const CACHE_NAME = 'ux-roy-portfolio-v159';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './details.html',
-  './assets/style/main.css?v=119',
+  './assets/style/main.css?v=121',
   './assets/style/page.css?v=32',
   './assets/script/analytics.js?v=1',
   './assets/script/main.js?v=88',
