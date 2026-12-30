@@ -3253,21 +3253,20 @@ h4 {
         filter: grayscale(0.5) !important;
     }
 
-    /* Floating Header Logo & Menu Transparent Rounded Background on Mobile */
+    /* Floating Header Logo on Mobile */
     #mobile-header .logo-link {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         height: 48px;
         width: auto;
-        padding: 0 14px;
-        background-color: var(--header-glass-bg);
-        -webkit-backdrop-filter: blur(12px) saturate(180%);
-        backdrop-filter: blur(12px) saturate(180%);
+        padding: 0;
+        background: transparent;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
         border: none !important;
-        border-radius: 12px;
-        box-shadow: var(--header-shadow);
-        transition: transform 0.2s ease, opacity 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+        box-shadow: none;
+        transition: transform 0.2s ease, opacity 0.3s ease;
     }
 
     #mobile-header .logo-link:active {
@@ -3294,8 +3293,8 @@ h4 {
 
     @media (hover: hover) {
         #mobile-header .logo-link:hover {
-            opacity: 1;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            opacity: 0.85;
+            box-shadow: none;
         }
     }
 }
