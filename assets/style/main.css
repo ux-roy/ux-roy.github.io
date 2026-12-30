@@ -482,10 +482,6 @@ html.has-custom-cursor #project-video {
     transform-origin: center;
 }
 
-.hamburger-line:nth-child(2) {
-    width: 12px;
-}
-
 .hamburger-menu:hover .hamburger-line,
 .hamburger-menu.open .hamburger-line {
     background-color: var(--accent-color);
@@ -507,7 +503,6 @@ html.has-custom-cursor #project-video {
 }
 
 .hamburger-menu.open .hamburger-line:nth-child(2) {
-    left: calc(50% - 6px);
     opacity: 0 !important;
     transform: scale(0) !important;
 }
