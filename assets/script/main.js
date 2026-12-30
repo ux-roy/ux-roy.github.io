@@ -428,11 +428,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (themeToggle) {
         let activeThemeTransition = null;
+        let fallbackFlipTimer = null;
 
         themeToggle.addEventListener('click', () => {
             const currentTheme = document.documentElement.getAttribute('data-theme');
             const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
             const flipClass = newTheme === 'light' ? 'theme-flip-to-light' : 'theme-flip-to-dark';
+            const fallbackClass = newTheme === 'light' ? 'is-flipping-to-light' : 'is-flipping-to-dark';
 
             const runner = () => {
                 document.documentElement.setAttribute('data-theme', newTheme);
@@ -444,9 +446,37 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // SMOOTH THEME CHANGE REVEAL WITH BOOK-PAGE ICON FLIP
             if (prefersReduced || !document.startViewTransition) {
+                if (!prefersReduced) {
+                    themeToggle.classList.remove('is-flipping-to-light', 'is-flipping-to-dark');
+                    void themeToggle.offsetWidth;
+                    themeToggle.classList.add(fallbackClass);
+                    if (fallbackFlipTimer) clearTimeout(fallbackFlipTimer);
+                    fallbackFlipTimer = setTimeout(() => {
+                        themeToggle.classList.remove('is-flipping-to-light', 'is-flipping-to-dark');
+                        fallbackFlipTimer = null;
+                    }, 500);
+                }
                 runner();
                 return;
             }
+
+            // Anchor feathered circular page reveal to the exact center of the theme toggle button
+            const rect = themeToggle.getBoundingClientRect();
+            const originX = Math.round(rect.left + rect.width / 2);
+            const originY = Math.round(rect.top + rect.height / 2);
+            const maxRadius = Math.ceil(Math.hypot(
+                Math.max(originX, window.innerWidth - originX),
+                Math.max(originY, window.innerHeight - originY)
+            ));
+            // Start at 2px (non-degenerate gradient box) and scale so the farthest corner sits inside the solid 80% core
+            const endHalf = Math.ceil(maxRadius / 0.79);
+            const endSize = endHalf * 2;
+            const rootStyle = document.documentElement.style;
+            rootStyle.setProperty('--theme-reveal-start-x', `${originX - 1}px`);
+            rootStyle.setProperty('--theme-reveal-start-y', `${originY - 1}px`);
+            rootStyle.setProperty('--theme-reveal-size', `${endSize}px`);
+            rootStyle.setProperty('--theme-reveal-end-x', `${originX - endHalf}px`);
+            rootStyle.setProperty('--theme-reveal-end-y', `${originY - endHalf}px`);
 
             // Suppress existing transitions during capture and apply flip direction
             document.documentElement.classList.remove('theme-flip-to-light', 'theme-flip-to-dark');
