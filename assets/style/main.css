@@ -312,6 +312,8 @@ html.has-custom-cursor #project-video {
     .process-node *,
     .theme-toggle-btn,
     .theme-toggle-btn *,
+    .audio-toggle-btn,
+    .audio-toggle-btn *,
     .panel-link,
     .panel-link *,
     .mobile-nav-btn,
@@ -436,11 +438,24 @@ html.has-custom-cursor #project-video {
     transform: translateY(-150px);
 }
 
+.header-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.header-controls-divider {
+    width: 1px;
+    height: 20px;
+    background: var(--border-color);
+    flex-shrink: 0;
+}
+
 .theme-toggle-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 68px;
+    width: 68px;
     height: 48px;
     padding: 0;
     background: transparent;
@@ -453,6 +468,105 @@ html.has-custom-cursor #project-video {
 
 .theme-toggle-btn:active {
     transform: scale(0.95);
+}
+
+.audio-toggle-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 48px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.audio-toggle-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0 -6px;
+}
+
+.audio-toggle-btn:active {
+    transform: scale(0.95);
+}
+
+.audio-toggle-shell {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--header-glass-bg);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    backdrop-filter: blur(12px) saturate(180%);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--header-shadow);
+    color: var(--text-secondary);
+    flex-shrink: 0;
+    transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+}
+
+.audio-toggle-icon {
+    position: absolute;
+    display: block;
+    transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.audio-toggle-icon--play {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.audio-toggle-icon--pause {
+    opacity: 0;
+    transform: scale(0.75);
+}
+
+.audio-toggle-btn.is-playing .audio-toggle-shell {
+    background: var(--accent-color);
+    border-color: var(--border-color);
+    color: var(--accent-contrast);
+}
+
+.audio-toggle-btn.is-playing .audio-toggle-icon--play {
+    opacity: 0;
+    transform: scale(0.75);
+}
+
+.audio-toggle-btn.is-playing .audio-toggle-icon--pause {
+    opacity: 1;
+    transform: scale(1);
+}
+
+@media (hover: hover) {
+    .audio-toggle-btn:hover .audio-toggle-shell {
+        box-shadow: 0 6px 20px var(--shadow-color);
+    }
+
+    .audio-toggle-btn:not(.is-playing):hover .audio-toggle-shell {
+        color: var(--text-primary);
+    }
+
+    .audio-toggle-btn.is-playing:hover .audio-toggle-shell {
+        background: var(--accent-hover);
+    }
+}
+
+.audio-toggle-btn:focus-visible {
+    outline: none;
+}
+
+.audio-toggle-btn:focus-visible .audio-toggle-shell {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 3px;
 }
 
 
@@ -588,7 +702,7 @@ html.has-custom-cursor #project-video {
 /* Hover styles moved to consolidated block */
 
 .site-logo {
-    width: 46px;
+    width: 54px;
     height: auto;
     transition: opacity 0.3s ease;
 }
@@ -622,11 +736,12 @@ html.has-custom-cursor #project-video {
     left: 0;
     width: 50%;
     height: 100%;
-    border-radius: 0;
+    border-radius: 999px 0 0 999px;
     background: var(--accent-color);
     border: none;
     box-shadow: none;
-    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+    transform: translateX(0);
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.42s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
 }
 
 .menu-toggle-slot {
@@ -637,18 +752,16 @@ html.has-custom-cursor #project-video {
     justify-content: center;
     width: 50%;
     height: 100%;
-    transition: color 0.25s ease, opacity 0.25s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: color 0.32s ease, opacity 0.32s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .menu-toggle-slot--off {
-    border-radius: 999px 0 0 999px;
     color: var(--accent-contrast);
     opacity: 1;
     transform: scale(1);
 }
 
 .menu-toggle-slot--on {
-    border-radius: 0 999px 999px 0;
     color: var(--text-secondary);
     opacity: 0.78;
     transform: scale(0.92);
@@ -660,6 +773,7 @@ html.has-custom-cursor #project-video {
 
 .theme-toggle-btn.is-active .menu-toggle-circle {
     transform: translateX(100%);
+    border-radius: 0 999px 999px 0;
 }
 
 .theme-toggle-btn.is-active .menu-toggle-slot--off {
@@ -716,6 +830,16 @@ html.has-custom-cursor #project-video {
     .menu-toggle-slot--on,
     .theme-toggle-btn.is-active .menu-toggle-slot--off {
         color: ButtonText;
+    }
+
+    .audio-toggle-shell {
+        border: 1px solid ButtonText;
+        color: ButtonText;
+    }
+
+    .audio-toggle-btn.is-playing .audio-toggle-shell {
+        background: Highlight;
+        color: HighlightText;
     }
 }
 
@@ -3151,7 +3275,7 @@ h4 {
     }
 
     #mobile-header .site-logo {
-        width: 40px;
+        width: 46px;
     }
 
     #mobile-header .theme-toggle-btn,
@@ -3183,7 +3307,7 @@ h4 {
     }
 
     .site-logo {
-        width: 40px;
+        width: 46px;
     }
 
     .theme-toggle-wrapper {
@@ -3359,6 +3483,47 @@ html.theme-transitioning::view-transition-new(root) {
 .theme-transitioning * {
     transition: none !important;
     animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html.theme-transitioning .menu-toggle-pill {
+        view-transition-name: theme-toggle-pill;
+    }
+
+    html.theme-transitioning .menu-toggle-circle {
+        view-transition-name: theme-toggle-thumb;
+    }
+
+    html.theme-transitioning .menu-toggle-slot--off {
+        view-transition-name: theme-toggle-sun;
+    }
+
+    html.theme-transitioning .menu-toggle-slot--on {
+        view-transition-name: theme-toggle-moon;
+    }
+
+    html.theme-transitioning::view-transition-group(theme-toggle-pill) {
+        z-index: 10000;
+        animation-duration: 0.42s;
+        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html.theme-transitioning::view-transition-group(theme-toggle-thumb) {
+        z-index: 10001;
+        animation-duration: 0.42s;
+        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html.theme-transitioning::view-transition-image-pair(theme-toggle-thumb) {
+        isolation: isolate;
+    }
+
+    html.theme-transitioning::view-transition-group(theme-toggle-sun),
+    html.theme-transitioning::view-transition-group(theme-toggle-moon) {
+        z-index: 10002;
+        animation-duration: 0.36s;
+        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
 }
 
 /* Cross-Document Page Slide / Push Transition (index.html <-> details.html) */
@@ -4192,6 +4357,9 @@ html.intro-drawing .intro-layer-core .intro-path-3 {
     .theme-toggle-btn,
     .theme-toggle-btn:hover,
     .theme-toggle-btn:active,
+    .audio-toggle-btn,
+    .audio-toggle-btn:hover,
+    .audio-toggle-btn:active,
     .logo-trigger,
     .logo-trigger:hover,
     .logo-trigger:active,
@@ -4232,6 +4400,8 @@ html.intro-drawing .intro-layer-core .intro-path-3 {
     .menu-toggle-pill,
     .menu-toggle-circle,
     .menu-toggle-slot,
+    .audio-toggle-shell,
+    .audio-toggle-icon,
     .quick-card-inner,
     .quick-card-img {
         transition: none !important;
@@ -4264,7 +4434,7 @@ body.pwa-modal-open .floating-header {
     pointer-events: none !important;
 }
 
-:where(.theme-toggle-btn, .panel-link, .btn-outline, .nav-btn, .social-icon-btn, .back-to-top, .pwa-install, .close-modal, .pwa-btn-dismiss, .pwa-btn-install):focus-visible {
+:where(.theme-toggle-btn, .audio-toggle-btn, .panel-link, .btn-outline, .nav-btn, .social-icon-btn, .back-to-top, .pwa-install, .close-modal, .pwa-btn-dismiss, .pwa-btn-install):focus-visible {
     outline: 2px solid var(--accent-color);
     outline-offset: 3px;
 }
