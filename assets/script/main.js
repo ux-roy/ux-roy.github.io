@@ -406,7 +406,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Update Theme Toggle State and Accessible Labels
         if (themeToggle) {
-            const actionLabel = isDark ? 'Switch to Daylight' : 'Switch to Midnight';
+            const actionLabel = isDark ? 'Daylight' : 'Midnight';
             themeToggle.setAttribute('aria-label', actionLabel);
             themeToggle.removeAttribute('title');
             themeToggle.classList.toggle('is-active', isDark);
