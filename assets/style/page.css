@@ -1713,24 +1713,6 @@
 }
 
 /* Reduced Motion */
-html.motion-hidden .details-back-link,
-html.motion-hidden .details-back-link:hover,
-html.motion-hidden .details-back-link:active,
-html.motion-hidden .details-back-tooltip,
-html.motion-hidden .sidebar-back-btn,
-html.motion-hidden .sidebar-back-btn:active,
-html.motion-hidden .insight-hero-actions .btn-outline:hover {
-    transform: none !important;
-    transition: none !important;
-}
-
-html.motion-hidden .sidebar-group-chevron,
-html.motion-hidden .sidebar-group::details-content,
-html.motion-hidden .mobile-studies-toggle,
-html.motion-hidden .mobile-studies-toggle svg {
-    transition: none !important;
-}
-
 @media (prefers-reduced-motion: reduce) {
 
     .insights-article,

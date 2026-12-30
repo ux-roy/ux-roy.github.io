@@ -150,7 +150,6 @@
     }
 
     function getMotionMode() {
-        if (document.documentElement.classList.contains('motion-hidden')) return 'hidden';
         try {
             if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                 return 'reduced';
@@ -572,22 +571,6 @@
                         // Ignore
                     }
                     track('theme_toggle', { to_theme: nextTheme, page_type: pageType });
-                }, 0);
-                return;
-            }
-
-            // Motion / animation toggle
-            const animBtn = target.closest('#animation-toggle');
-            if (animBtn) {
-                interactionsCount += 1;
-                window.setTimeout(() => {
-                    const nextMotion = getMotionMode();
-                    try {
-                        window.gtag && window.gtag('set', 'user_properties', { motion_mode: nextMotion });
-                    } catch {
-                        // Ignore
-                    }
-                    track('motion_toggle', { to_state: nextMotion, page_type: pageType });
                 }, 0);
                 return;
             }

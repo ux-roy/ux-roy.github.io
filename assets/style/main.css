@@ -195,10 +195,6 @@ body {
     transition: opacity 0.25s ease;
 }
 
-html.motion-hidden #custom-cursor-fx {
-    display: none !important;
-}
-
 @media (prefers-reduced-motion: reduce) {
     #custom-cursor-fx {
         display: none !important;
@@ -207,7 +203,7 @@ html.motion-hidden #custom-cursor-fx {
 
 /* Pop Mode Cursor Enhancements (Physics-based spring in lighter coral, glare-free) */
 @media (prefers-reduced-motion: no-preference) {
-    html:not(.motion-hidden) {
+    :root {
         --cursor-spring-easing: linear(0, 0.016 0.5%, 0.06 1%, 0.226 2%, 1.116 5.4%, 1.375 6.6%,
                 1.527 7.7%, 1.565 8.2%, 1.585 8.8%, 1.581 9.3%, 1.559 9.8%,
                 1.458 10.9%, 0.937 14.3%, 0.784 15.5%, 0.693 16.6%, 0.67 17.1%,
@@ -220,17 +216,17 @@ html.motion-hidden #custom-cursor-fx {
     }
 
     @supports not (transition-timing-function: linear(0, 1)) {
-        html:not(.motion-hidden) {
+        :root {
             --cursor-spring-easing: cubic-bezier(0.34, 1.56, 0.64, 1);
         }
     }
 
-    html:not(.motion-hidden) #custom-cursor-dot {
+    #custom-cursor-dot {
         box-shadow: none;
         transition: opacity 0.2s ease, transform 0.36s var(--cursor-spring-easing);
     }
 
-    html:not(.motion-hidden) #custom-cursor-ring {
+    #custom-cursor-ring {
         width: 18px;
         height: 18px;
         border-color: rgba(var(--cursor-light-rgb), 0.75);
@@ -243,12 +239,12 @@ html.motion-hidden #custom-cursor-fx {
             background-color 0.2s ease;
     }
 
-    html:not(.motion-hidden) body.cursor-click:not(.cursor-hover) #custom-cursor-dot {
+    body.cursor-click:not(.cursor-hover) #custom-cursor-dot {
         -webkit-transform: translate(-50%, -50%) scale(1.45);
         transform: translate(-50%, -50%) scale(1.45);
     }
 
-    html:not(.motion-hidden) body.cursor-click:not(.cursor-hover) #custom-cursor-ring {
+    body.cursor-click:not(.cursor-hover) #custom-cursor-ring {
         width: 11px;
         height: 11px;
         border-width: 2px;
@@ -314,16 +310,14 @@ html.has-custom-cursor #project-video {
     .process-hotspot *,
     .process-node,
     .process-node *,
-    .menu-item,
-    .menu-item *,
+    .theme-toggle-btn,
+    .theme-toggle-btn *,
     .panel-link,
     .panel-link *,
     .mobile-nav-btn,
     .mobile-nav-btn *,
     .logo-trigger,
     .logo-trigger *,
-    .hamburger-menu,
-    .hamburger-menu *,
     .btn,
     .btn *,
     .btn-outline,
@@ -410,7 +404,7 @@ html.has-custom-cursor #project-video {
     transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.hamburger-wrapper,
+.theme-toggle-wrapper,
 .logo-wrapper {
     pointer-events: auto;
 }
@@ -430,7 +424,7 @@ html.has-custom-cursor #project-video {
     opacity: 0;
 }
 
-.hamburger-wrapper {
+.theme-toggle-wrapper {
     position: absolute;
     top: 30px;
     right: 40px;
@@ -438,77 +432,27 @@ html.has-custom-cursor #project-video {
     transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.hamburger-wrapper.header-hidden {
+.theme-toggle-wrapper.header-hidden {
     transform: translateY(-150px);
 }
 
-.hamburger-menu {
-    position: relative;
-    top: 0;
-    right: 0;
-    width: 48px;
-    height: 48px;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 12px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+.theme-toggle-btn {
+    display: inline-flex;
     align-items: center;
-    gap: 5px;
+    justify-content: center;
+    min-width: 68px;
+    height: 48px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 999px;
     cursor: pointer;
-    z-index: 1000;
-    transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
 }
 
-.hamburger-menu:active {
+.theme-toggle-btn:active {
     transform: scale(0.95);
-}
-
-.hamburger-menu.open {
-    background-color: var(--glass-bg);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    backdrop-filter: blur(20px) saturate(180%);
-    border-color: var(--glass-border);
-    box-shadow: 0 15px 40px var(--shadow-color), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-}
-
-.hamburger-line {
-    width: 20px;
-    height: 2px;
-    background-color: var(--accent-color);
-    border-radius: 2px;
-    transition: all 0.3s cubic-bezier(0.77, 0, 0.175, 1);
-    transform-origin: center;
-}
-
-.hamburger-menu:hover .hamburger-line,
-.hamburger-menu.open .hamburger-line {
-    background-color: var(--accent-color);
-    opacity: 1;
-}
-
-/* Open state - Cross Icon */
-.hamburger-menu.open .hamburger-line {
-    animation: none !important;
-    position: absolute;
-    top: calc(50% - 1px);
-    left: calc(50% - 10px);
-    margin: 0;
-    transform-origin: center !important;
-}
-
-.hamburger-menu.open .hamburger-line:nth-child(1) {
-    transform: rotate(45deg) !important;
-}
-
-.hamburger-menu.open .hamburger-line:nth-child(2) {
-    opacity: 0 !important;
-    transform: scale(0) !important;
-}
-
-.hamburger-menu.open .hamburger-line:nth-child(3) {
-    transform: rotate(-45deg) !important;
 }
 
 
@@ -639,10 +583,6 @@ html.has-custom-cursor #project-video {
     .logo-link:hover .site-logo {
         transform: none;
     }
-
-    .hamburger-menu:hover {
-        transform: none;
-    }
 }
 
 /* Hover styles moved to consolidated block */
@@ -658,80 +598,22 @@ html.has-custom-cursor #project-video {
     stroke-dashoffset: 0;
 }
 
-.logo-menu {
-    position: absolute;
-    top: calc(100% + 15px);
-    right: 0;
-    left: auto;
-    transform-origin: top right;
-    width: max-content;
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid var(--glass-border);
-    border-radius: 12px;
-    box-shadow: 0 15px 40px var(--shadow-color), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-    padding: 8px;
-    margin: 0;
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(15px);
-    transition: all 0.3s cubic-bezier(0.19, 1, 0.22, 1);
-    z-index: 1001;
-}
-
-.hamburger-wrapper.active .logo-menu {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-}
-
-.menu-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 10px 14px;
-    width: 100%;
-    white-space: nowrap;
-    background: transparent;
-    border: none;
-    border-radius: 8px;
-    color: var(--text-primary);
-    font-family: var(--font-body);
-    font-size: var(--text-sm);
-    letter-spacing: 0.02em;
-    font-weight: 500;
-    text-align: left;
-    text-decoration: none;
-    cursor: pointer;
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    position: relative;
-}
-
-.menu-toggle-item {
-    justify-content: center;
-    gap: 0;
-    padding: 6px;
-}
-
 .menu-toggle-pill {
     position: relative;
     display: inline-flex;
     align-items: stretch;
-    width: 56px;
-    height: 26px;
+    width: 68px;
+    height: 34px;
     padding: 0;
     border-radius: 999px;
-    clip-path: inset(0 round 999px);
-    background: rgba(var(--ice-rgb), 0.16);
-    border: none;
+    background: var(--header-glass-bg);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    backdrop-filter: blur(12px) saturate(180%);
+    box-shadow: var(--header-shadow);
+    border: 1px solid var(--border-color);
     overflow: hidden;
     flex-shrink: 0;
+    transition: box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .menu-toggle-circle {
@@ -741,10 +623,10 @@ html.has-custom-cursor #project-video {
     width: 50%;
     height: 100%;
     border-radius: 0;
-    background: var(--text-primary);
+    background: var(--accent-color);
     border: none;
     box-shadow: none;
-    transition: transform 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
 }
 
 .menu-toggle-slot {
@@ -755,52 +637,86 @@ html.has-custom-cursor #project-video {
     justify-content: center;
     width: 50%;
     height: 100%;
-    transition: color 0.25s ease, opacity 0.25s ease;
+    transition: color 0.25s ease, opacity 0.25s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .menu-toggle-slot--off {
     border-radius: 999px 0 0 999px;
-    color: var(--bg-color);
+    color: var(--accent-contrast);
     opacity: 1;
+    transform: scale(1);
 }
 
 .menu-toggle-slot--on {
     border-radius: 0 999px 999px 0;
     color: var(--text-secondary);
-    opacity: 0.6;
+    opacity: 0.78;
+    transform: scale(0.92);
 }
 
 .menu-toggle-icon {
     display: block;
 }
 
-.menu-toggle-item.is-active .menu-toggle-circle {
+.theme-toggle-btn.is-active .menu-toggle-circle {
     transform: translateX(100%);
 }
 
-.menu-toggle-item.is-active .menu-toggle-slot--off {
+.theme-toggle-btn.is-active .menu-toggle-slot--off {
     color: var(--text-secondary);
-    opacity: 0.6;
+    opacity: 0.78;
+    transform: scale(0.92);
 }
 
-.menu-toggle-item.is-active .menu-toggle-slot--on {
-    color: var(--bg-color);
+.theme-toggle-btn.is-active .menu-toggle-slot--on {
+    color: var(--accent-contrast);
     opacity: 1;
+    transform: scale(1);
 }
 
-.menu-item:hover,
-.menu-item:focus-visible {
-    background: transparent;
-    color: var(--accent-color);
+@media (hover: hover) {
+    .theme-toggle-btn:hover .menu-toggle-pill {
+        box-shadow: 0 6px 20px var(--shadow-color);
+    }
+
+    .theme-toggle-btn:not(.is-active):hover .menu-toggle-slot--on,
+    .theme-toggle-btn.is-active:hover .menu-toggle-slot--off {
+        color: var(--text-primary);
+        opacity: 1;
+    }
+
+    .theme-toggle-btn:hover .menu-toggle-circle {
+        background: var(--accent-hover);
+    }
 }
 
-.menu-item:focus-visible {
+.theme-toggle-btn:focus-visible {
+    outline: none;
+}
+
+.theme-toggle-btn:focus-visible .menu-toggle-pill {
     outline: 2px solid var(--accent-color);
-    outline-offset: -2px;
+    outline-offset: 3px;
 }
 
-.menu-item:active {
-    transform: none;
+@media (forced-colors: active) {
+    .menu-toggle-pill {
+        border: 1px solid ButtonText;
+    }
+
+    .menu-toggle-circle {
+        background: Highlight;
+    }
+
+    .menu-toggle-slot--off,
+    .theme-toggle-btn.is-active .menu-toggle-slot--on {
+        color: HighlightText;
+    }
+
+    .menu-toggle-slot--on,
+    .theme-toggle-btn.is-active .menu-toggle-slot--off {
+        color: ButtonText;
+    }
 }
 
 .content-container {
@@ -951,7 +867,7 @@ h4 {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    html:not(.motion-hidden) .role-title.is-role-animated .role-title-typed .quote-word {
+    .role-title.is-role-animated .role-title-typed .quote-word {
         opacity: 0;
         transform: translateY(12px);
         filter: blur(5px);
@@ -962,7 +878,7 @@ h4 {
         transition-delay: calc(var(--word-i, 0) * 125ms + 60ms);
     }
 
-    html:not(.motion-hidden) .role-title.is-role-animated .role-title-typed.is-visible .quote-word {
+    .role-title.is-role-animated .role-title-typed.is-visible .quote-word {
         opacity: 1;
         transform: translateY(0);
         filter: blur(0);
@@ -970,7 +886,7 @@ h4 {
         animation-delay: calc(var(--word-i, 0) * 240ms + 1.6s);
     }
 
-    html:not(.motion-hidden) .role-title.is-role-animated .role-title-typed.is-exiting .quote-word {
+    .role-title.is-role-animated .role-title-typed.is-exiting .quote-word {
         opacity: 0;
         transform: translateY(-10px);
         filter: blur(5px);
@@ -1038,10 +954,6 @@ h4 {
     mask-repeat: no-repeat;
     -webkit-mask-position: center;
     mask-position: center;
-}
-
-html.motion-hidden .hero-profile-frame .hero-profile-img {
-    opacity: 1 !important;
 }
 
 .summary-text {
@@ -2320,7 +2232,7 @@ html.motion-hidden .hero-profile-frame .hero-profile-img {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    html:not(.motion-hidden) .contact-quote.is-split .quote-word {
+    .contact-quote.is-split .quote-word {
         opacity: 0;
         transform: translateY(14px);
         filter: blur(5px);
@@ -2331,7 +2243,7 @@ html.motion-hidden .hero-profile-frame .hero-profile-img {
         transition-delay: calc(var(--word-i, 0) * 125ms + 180ms);
     }
 
-    html:not(.motion-hidden) .contact-quote.is-split.is-visible .quote-word {
+    .contact-quote.is-split.is-visible .quote-word {
         opacity: 1;
         transform: translateY(0);
         filter: blur(0);
@@ -3211,7 +3123,7 @@ html.motion-hidden .hero-profile-frame .hero-profile-img {
     }
 
     body.nav-menu-open .logo-wrapper,
-    body.nav-menu-open .hamburger-wrapper {
+    body.nav-menu-open .theme-toggle-wrapper {
         pointer-events: none !important;
         opacity: 0.6 !important;
         filter: grayscale(0.5) !important;
@@ -3242,37 +3154,23 @@ html.motion-hidden .hero-profile-frame .hero-profile-img {
         width: 40px;
     }
 
-    #mobile-header .hamburger-menu,
-    #mobile-header.scrolling-up .hamburger-menu {
-        background-color: var(--header-glass-bg);
-        -webkit-backdrop-filter: blur(12px) saturate(180%);
-        backdrop-filter: blur(12px) saturate(180%);
+    #mobile-header .theme-toggle-btn,
+    #mobile-header.scrolling-up .theme-toggle-btn {
+        height: 48px;
+        padding: 0;
+        background: transparent;
         border: none !important;
-        border-radius: 12px;
-        box-shadow: var(--header-shadow);
+        border-radius: 999px;
+        box-shadow: none;
     }
 
-    #mobile-header .hamburger-menu.open,
-    #mobile-header.scrolling-up .hamburger-menu.open {
-        background-color: var(--glass-bg);
-        -webkit-backdrop-filter: blur(20px) saturate(180%);
-        backdrop-filter: blur(20px) saturate(180%);
-        border: 1px solid var(--glass-border) !important;
-        box-shadow: 0 15px 40px var(--shadow-color), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-    }
-
-    #mobile-header .hamburger-menu:active {
+    #mobile-header .theme-toggle-btn:active {
         transform: scale(0.95);
     }
 
     @media (hover: hover) {
         #mobile-header .logo-link:hover {
             opacity: 1;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-        }
-
-        #mobile-header .hamburger-menu:not(.open):hover {
-            transform: none;
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
         }
     }
@@ -3288,15 +3186,9 @@ html.motion-hidden .hero-profile-frame .hero-profile-img {
         width: 40px;
     }
 
-    .hamburger-wrapper {
+    .theme-toggle-wrapper {
         right: 20px;
         left: auto;
-    }
-
-    .hamburger-menu {
-        width: 48px;
-        height: 48px;
-        gap: 4px;
     }
 
     .logo-wrapper {
@@ -3308,7 +3200,7 @@ html.motion-hidden .hero-profile-frame .hero-profile-img {
         pointer-events: auto;
     }
 
-    .hamburger-wrapper.header-hidden,
+    .theme-toggle-wrapper.header-hidden,
     .logo-wrapper.header-hidden {
         transform: none !important;
     }
@@ -3582,9 +3474,7 @@ html.page-fallback-enter .details-shell {
     }
 }
 
-/* Remove menu and panel outer stroke globally (both light and dark modes) */
-.hamburger-menu:not(.open),
-.floating-header.scrolling-up .hamburger-menu:not(.open),
+/* Remove panel outer stroke globally (both light and dark modes) */
 .side-panel {
     border-color: transparent !important;
 }
@@ -4135,12 +4025,12 @@ html.intro-active:not(.intro-docking) .hero-image-col {
 
 html.intro-pending .tab-content:not(#about),
 html.intro-pending .site-footer,
-html.intro-pending .hamburger-wrapper,
+html.intro-pending .theme-toggle-wrapper,
 html.intro-pending .side-panel,
 html.intro-pending .mobile-nav,
 html.intro-active:not(.intro-docking) .tab-content:not(#about),
 html.intro-active:not(.intro-docking) .site-footer,
-html.intro-active:not(.intro-docking) .hamburger-wrapper,
+html.intro-active:not(.intro-docking) .theme-toggle-wrapper,
 html.intro-active:not(.intro-docking) .side-panel,
 html.intro-active:not(.intro-docking) .mobile-nav {
     opacity: 0;
@@ -4163,7 +4053,7 @@ html.intro-docking .hero-image-col {
 
 html.intro-docking .tab-content:not(#about),
 html.intro-docking .site-footer,
-html.intro-docking .hamburger-wrapper,
+html.intro-docking .theme-toggle-wrapper,
 html.intro-docking .side-panel,
 html.intro-docking .mobile-nav {
     opacity: 1;
@@ -4272,111 +4162,15 @@ html.intro-drawing .intro-layer-core .intro-path-3 {
     }
 }
 
-html.motion-hidden .intro-loader {
-    display: none !important;
-}
-
-/* Motion Control for Menu Hover Animations, Overlay Motion & Hover Uplifting */
-html.motion-hidden .menu-item,
-html.motion-hidden .menu-toggle-pill,
-html.motion-hidden .menu-toggle-circle,
-html.motion-hidden .menu-toggle-slot,
-html.motion-hidden .panel-link,
-html.motion-hidden .panel-link::after,
-html.motion-hidden .logo-menu,
-html.motion-hidden .side-panel,
-html.motion-hidden .panel-nav,
-html.motion-hidden .hamburger-menu,
-html.motion-hidden .hamburger-line,
-html.motion-hidden .social-icon-btn,
-html.motion-hidden .logo-trigger,
-html.motion-hidden .site-logo,
-html.motion-hidden .back-to-top,
-html.motion-hidden .pwa-install,
-html.motion-hidden .mobile-nav-btn,
-html.motion-hidden .mobile-nav-icon {
-    animation: none !important;
-}
-
-/* Disable Hover & Click Transformations when Motion is Disabled */
-html.motion-hidden .social-icon-btn,
-html.motion-hidden .social-icon-btn:hover,
-html.motion-hidden .social-icon-btn:active,
-html.motion-hidden .logo-trigger,
-html.motion-hidden .logo-trigger:hover,
-html.motion-hidden .logo-trigger:active,
-html.motion-hidden .logo-link,
-html.motion-hidden .logo-link:hover,
-html.motion-hidden .logo-link:active,
-html.motion-hidden .logo-wrapper.active .logo-trigger,
-html.motion-hidden .logo-wrapper.active:hover .logo-trigger,
-html.motion-hidden .logo-wrapper:hover .logo-trigger,
-html.motion-hidden .floating-header.scrolling-up .logo-trigger,
-html.motion-hidden .floating-header.scrolling-up .logo-link,
-html.motion-hidden .btn:hover,
-html.motion-hidden .btn-outline:hover,
-html.motion-hidden .nav-btn:hover,
-html.motion-hidden .quick-card:hover,
-html.motion-hidden .meta-pill:hover,
-html.motion-hidden .skill-category:hover,
-html.motion-hidden .process-node:hover,
-html.motion-hidden .process-node.hovered,
-html.motion-hidden .process-node.active,
-html.motion-hidden .qr-code-card:hover,
-html.motion-hidden .back-to-top,
-html.motion-hidden .back-to-top:hover,
-html.motion-hidden .back-to-top:active,
-html.motion-hidden .pwa-install,
-html.motion-hidden .pwa-install:hover,
-html.motion-hidden .pwa-install:active {
-    transform: none !important;
-}
-
-html.motion-hidden .process-hotspot.active .process-tooltip {
-    opacity: 0 !important;
-    visibility: hidden !important;
-}
-
-html.motion-hidden .process-pulse-ring,
-html.motion-hidden .process-forward-ripple {
-    animation: none !important;
-    opacity: 0 !important;
-}
-
-html.motion-hidden .process-traveler-layer {
-    display: none !important;
-}
-
-html.motion-hidden .menu-toggle-pill,
-html.motion-hidden .menu-toggle-circle,
-html.motion-hidden .menu-toggle-slot,
-html.motion-hidden .quick-card-inner,
-html.motion-hidden .quick-card-img {
-    transition: none !important;
-}
-
-html.motion-hidden .contact-quote .quote-word,
-html.motion-hidden .role-title-typed .quote-word {
-    transition: none !important;
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-    filter: none !important;
-}
-
-
 @media (prefers-reduced-motion: reduce) {
 
-    .menu-item,
+    .theme-toggle-btn,
     .contact-value,
     .contact-action-icon,
     .panel-link,
     .panel-link::after,
-    .logo-menu,
     .side-panel,
     .panel-nav,
-    .hamburger-menu,
-    .hamburger-line,
     .social-icon-btn,
     .logo-trigger,
     .site-logo,
@@ -4395,12 +4189,9 @@ html.motion-hidden .role-title-typed .quote-word {
     .social-icon-btn,
     .social-icon-btn:hover,
     .social-icon-btn:active,
-    .hamburger-menu,
-    .hamburger-menu:hover,
-    .hamburger-menu:active,
-    .hamburger-menu.open,
-    .hamburger-menu.open:hover,
-    .floating-header.scrolling-up .hamburger-menu,
+    .theme-toggle-btn,
+    .theme-toggle-btn:hover,
+    .theme-toggle-btn:active,
     .logo-trigger,
     .logo-trigger:hover,
     .logo-trigger:active,
@@ -4473,7 +4264,7 @@ body.pwa-modal-open .floating-header {
     pointer-events: none !important;
 }
 
-:where(.hamburger-menu, .panel-link, .btn-outline, .nav-btn, .social-icon-btn, .back-to-top, .pwa-install, .close-modal, .pwa-btn-dismiss, .pwa-btn-install):focus-visible {
+:where(.theme-toggle-btn, .panel-link, .btn-outline, .nav-btn, .social-icon-btn, .back-to-top, .pwa-install, .close-modal, .pwa-btn-dismiss, .pwa-btn-install):focus-visible {
     outline: 2px solid var(--accent-color);
     outline-offset: 3px;
 }

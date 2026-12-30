@@ -47,9 +47,6 @@
             if (themeColorMeta) themeColorMeta.content = isDark ? '#0B1426' : '#F0F7FF';
             const statusBarMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
             if (statusBarMeta) statusBarMeta.content = isDark ? 'black-translucent' : 'default';
-            const isMotionHidden = localStorage.getItem('pop_motion_initialized') === 'v3' &&
-                localStorage.getItem('animation_hidden') === 'true';
-            document.documentElement.classList.toggle('motion-hidden', isMotionHidden);
         } catch {
             // Ignore storage errors when site data is restricted
         }
@@ -70,14 +67,7 @@
 
         window.addEventListener('pagereveal', (e) => {
             if (!e.viewTransition) return;
-            let motionDisabled = false;
-            try {
-                motionDisabled = localStorage.getItem('pop_motion_initialized') === 'v3' &&
-                    localStorage.getItem('animation_hidden') === 'true';
-            } catch {
-                // Ignore storage errors
-            }
-            if (motionDisabled || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                 e.viewTransition.skipTransition();
                 return;
             }

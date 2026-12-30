@@ -1032,8 +1032,7 @@ document.addEventListener('DOMContentLoaded', () => {
         stopKpisAnimation();
 
         const isReducedMotion =
-            (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
-            document.documentElement.classList.contains('motion-hidden');
+            window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         const kpiEls = Array.from(els.kpis.querySelectorAll('.kpi-value'));
         if (kpiEls.length === 0) return;
@@ -1121,24 +1120,6 @@ document.addEventListener('DOMContentLoaded', () => {
             },
             { threshold: 0.25 }
         );
-    }
-
-    if ('MutationObserver' in window) {
-        const kpiMotionObserver = new MutationObserver((mutations) => {
-            for (const mutation of mutations) {
-                if (
-                    mutation.attributeName === 'class' &&
-                    document.documentElement.classList.contains('motion-hidden')
-                ) {
-                    stopKpisAnimation();
-                    break;
-                }
-            }
-        });
-        kpiMotionObserver.observe(document.documentElement, {
-            attributes: true,
-            attributeFilter: ['class']
-        });
     }
 
     /* ====================================================================== */
@@ -1362,8 +1343,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const isReducedMotion =
-            (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
-            document.documentElement.classList.contains('motion-hidden');
+            window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         // Cancel any pending fade-out swap when switching rapidly
         if (switchTimer) {
@@ -1620,8 +1600,7 @@ document.addEventListener('DOMContentLoaded', () => {
             let pendingOpenState = detailsEl.open;
             summaryEl.addEventListener('click', (e) => {
                 const reduceMotion =
-                    (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
-                    document.documentElement.classList.contains('motion-hidden');
+                    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
                 if (reduceMotion) return;
 
                 e.preventDefault();
@@ -1699,8 +1678,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (Math.abs(insightToc.scrollLeft - clampedLeft) < 2) return;
 
             const reduceMotion =
-                (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
-                document.documentElement.classList.contains('motion-hidden');
+                window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
             insightToc.scrollTo({
                 left: clampedLeft,
