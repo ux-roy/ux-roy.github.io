@@ -531,9 +531,7 @@ html.has-custom-cursor #project-video {
 }
 
 .audio-toggle-btn.is-playing .audio-toggle-shell {
-    background: var(--accent-color);
-    border-color: var(--border-color);
-    color: var(--accent-contrast);
+    color: var(--text-primary);
 }
 
 .audio-toggle-btn.is-playing .audio-toggle-icon--play {
@@ -549,14 +547,7 @@ html.has-custom-cursor #project-video {
 @media (hover: hover) {
     .audio-toggle-btn:hover .audio-toggle-shell {
         box-shadow: 0 6px 20px var(--shadow-color);
-    }
-
-    .audio-toggle-btn:not(.is-playing):hover .audio-toggle-shell {
         color: var(--text-primary);
-    }
-
-    .audio-toggle-btn.is-playing:hover .audio-toggle-shell {
-        background: var(--accent-hover);
     }
 }
 
@@ -2367,45 +2358,6 @@ h4 {
     margin: 0 auto;
 }
 
-.contact-quote {
-    margin: 56px auto 0;
-    font-family: var(--font-section);
-    font-size: clamp(1.15rem, 0.95rem + 0.9vw, 1.7rem);
-    font-weight: 400;
-    color: var(--text-secondary);
-    line-height: var(--leading-normal);
-    text-align: center;
-    max-inline-size: 90%;
-    overflow-wrap: break-word;
-    text-wrap: balance;
-}
-
-.contact-quote .quote-word {
-    display: inline-block;
-    will-change: opacity, transform, filter;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .contact-quote.is-split .quote-word {
-        opacity: 0;
-        transform: translateY(14px);
-        filter: blur(5px);
-        transition:
-            opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1),
-            transform 1.25s cubic-bezier(0.22, 1, 0.36, 1),
-            filter 1.25s cubic-bezier(0.22, 1, 0.36, 1);
-        transition-delay: calc(var(--word-i, 0) * 125ms + 180ms);
-    }
-
-    .contact-quote.is-split.is-visible .quote-word {
-        opacity: 1;
-        transform: translateY(0);
-        filter: blur(0);
-        animation: quote-word-sheen 11s ease-in-out infinite;
-        animation-delay: calc(var(--word-i, 0) * 240ms + 2.4s);
-    }
-}
-
 @keyframes quote-word-sheen {
     0%,
     74%,
@@ -2847,10 +2799,6 @@ h4 {
         flex-direction: column;
         gap: 40px;
         text-align: center;
-    }
-
-    .contact-quote {
-        margin-top: 40px;
     }
 
     .thank-you-col {
@@ -4303,8 +4251,8 @@ html.intro-docking .hero-text {
 html.intro-docking .hero-image-col {
     opacity: 1;
     transform: translate3d(0, 0, 0);
-    transition: opacity 0.84s cubic-bezier(0.22, 1, 0.36, 1) 0.34s,
-        transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.34s;
+    transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.2s,
+        transform 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
 }
 
 html.intro-docking .tab-content:not(#about),
@@ -4339,6 +4287,62 @@ html.intro-docking .intro-loader {
 
 html.intro-docking .intro-loader-mark {
     transition: transform 0.88s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.intro-loader-quote {
+    position: absolute;
+    top: calc(50% + clamp(54px, 7vw, 78px));
+    left: 50%;
+    transform: translate3d(-50%, 0, 0);
+    width: max-content;
+    max-width: calc(100vw - 48px);
+    padding-inline: 12px;
+    margin: 0;
+    font-family: var(--font-section);
+    font-size: clamp(1.08rem, 0.48rem + 1.32vw, 2.15rem);
+    font-weight: 400;
+    line-height: var(--leading-normal);
+    letter-spacing: 0.01em;
+    color: var(--text-secondary);
+    text-align: center;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.intro-quote-word {
+    display: inline-block;
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+    filter: blur(4px);
+    will-change: opacity, transform, filter;
+}
+
+html.intro-drawing .intro-quote-word {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+    transition:
+        opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.74s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--word-i, 0) * 95ms + 420ms);
+}
+
+html.intro-docking .intro-loader-quote {
+    opacity: 0;
+    transform: translate3d(-50%, 8px, 0);
+    transition:
+        opacity 0.42s ease-out,
+        transform 0.48s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media screen and (max-width: 680px) {
+    .intro-loader-quote {
+        width: calc(100vw - 40px);
+        max-width: 440px;
+        white-space: normal;
+        text-wrap: balance;
+    }
 }
 
 .intro-loader-mark .intro-path {
@@ -4500,7 +4504,8 @@ html.intro-drawing .intro-layer-core .intro-path-3 {
         animation: none !important;
     }
 
-    .contact-quote .quote-word,
+    .intro-loader-quote,
+    .intro-quote-word,
     .role-title-typed .quote-word {
         transition: none !important;
         animation: none !important;
@@ -4538,7 +4543,8 @@ body.pwa-modal-open .floating-header {
         background-color: Highlight;
     }
 
-    .contact-quote .quote-word,
+    .intro-loader-quote,
+    .intro-quote-word,
     .role-title-typed .quote-word {
         animation: none !important;
         color: CanvasText;

@@ -1010,7 +1010,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const updateAudioToggleUI = (playing) => {
         if (!audioToggle) return;
-        const label = playing ? 'Pause audio' : 'Play audio';
+        const label = playing ? 'Audio Off' : 'Audio On';
         audioToggle.classList.toggle('is-playing', playing);
         audioToggle.setAttribute('aria-pressed', String(playing));
         audioToggle.setAttribute('aria-label', label);
@@ -2772,8 +2772,8 @@ document.addEventListener('DOMContentLoaded', () => {
             0.13, 0.26, 0.39, 0.52, 0.65, 0.78
         ];
 
-        const HERO_LOAD_DURATION = 4.2;
-        const HERO_INTRO_DOCK_DELAY = 0.28;
+        const HERO_LOAD_DURATION = 1.2;
+        const HERO_INTRO_DOCK_DELAY = 0;
         let heroLoadElapsed = 0;
         let heroLoadState = 'done'; // 'waiting-intro' | 'waiting-image' | 'loading' | 'done'
         let heroIntroWaitElapsed = 0;
@@ -3746,15 +3746,6 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // Mark as shown for this browsing session so navigating back from case studies skips it
-        try {
-            if (window.sessionStorage) {
-                window.sessionStorage.setItem('skr_intro_shown', '1');
-            }
-        } catch {
-            // Ignore storage errors when site data is restricted
-        }
-
         let finished = false;
         let raf1 = null;
         let raf2 = null;
@@ -3762,9 +3753,9 @@ document.addEventListener('DOMContentLoaded', () => {
         let endTimer = null;
         let safetyTimer = null;
 
-        const DRAW_HOLD_MS = 2150;
+        const DRAW_HOLD_MS = 5200;
         const DOCK_DURATION_MS = 920;
-        const MAX_TOTAL_MS = 4200;
+        const MAX_TOTAL_MS = 7600;
 
         const finish = () => {
             if (finished) return;
@@ -3990,50 +3981,6 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     initHeroTypedRole();
-
-    // Contact Quote Word-by-Word Reveal Animation
-    const initContactQuoteAnimation = () => {
-        const quote = document.querySelector('.contact-quote');
-        if (!quote) return;
-
-        const rawText = quote.textContent.replace(/\s+/g, ' ').trim();
-        if (!rawText) return;
-
-        const words = rawText.split(' ');
-        const fragment = document.createDocumentFragment();
-        words.forEach((word, index) => {
-            const span = document.createElement('span');
-            span.className = 'quote-word';
-            span.style.setProperty('--word-i', index);
-            span.textContent = word;
-            fragment.appendChild(span);
-            if (index < words.length - 1) {
-                fragment.appendChild(document.createTextNode(' '));
-            }
-        });
-        quote.textContent = '';
-        quote.appendChild(fragment);
-        quote.classList.add('is-split');
-
-        if (!('IntersectionObserver' in window)) {
-            quote.classList.add('is-visible');
-            return;
-        }
-
-        const quoteObserver = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    quote.classList.add('is-visible');
-                } else {
-                    quote.classList.remove('is-visible');
-                }
-            });
-        }, { threshold: 0.25 });
-
-        quoteObserver.observe(quote);
-    };
-
-    initContactQuoteAnimation();
 
 });
 

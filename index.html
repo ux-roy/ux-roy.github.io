@@ -48,18 +48,20 @@
             const statusBarMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
             if (statusBarMeta) statusBarMeta.content = isDark ? 'black-translucent' : 'default';
             const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const navEntry = window.performance && window.performance.getEntriesByType
+                ? window.performance.getEntriesByType('navigation')[0]
+                : null;
+            const isReload = navEntry ? navEntry.type === 'reload' : false;
             const fromDetails = /details\.html/i.test(document.referrer || '') ||
                 Boolean(window.navigation?.activation?.from?.url && /details\.html/i.test(window.navigation.activation.from.url));
             let isBackNav = false;
-            let introAlreadyShown = false;
             try {
                 isBackNav = sessionStorage.getItem('vt_nav') === 'backward';
-                introAlreadyShown = sessionStorage.getItem('skr_intro_shown') === '1';
             } catch {
                 // Ignore sessionStorage errors when site data is restricted
             }
             const hasHash = Boolean(window.location.hash && window.location.hash.length > 1);
-            if (!prefersReduced && !introAlreadyShown && !fromDetails && !isBackNav && !hasHash && !document.hidden) {
+            if (!prefersReduced && (isReload || (!fromDetails && !isBackNav)) && !hasHash && !document.hidden) {
                 document.documentElement.classList.add('intro-pending');
             }
         } catch {
@@ -119,7 +121,7 @@
     <!-- --------------------------------------------------------------------- -->
     <!-- Site Stylesheet                                                       -->
     <!-- --------------------------------------------------------------------- -->
-    <link rel="stylesheet" href="assets/style/main.css?v=114">
+    <link rel="stylesheet" href="assets/style/main.css?v=119">
 
     <!-- --------------------------------------------------------------------- -->
     <!-- Analytics & Tracking Tag                                              -->
@@ -161,13 +163,13 @@
     <!-- Local System Scripts                                                  -->
     <!-- --------------------------------------------------------------------- -->
     <script src="assets/script/analytics.js?v=1" defer></script>
-    <script src="assets/script/main.js?v=83" defer></script>
+    <script src="assets/script/main.js?v=88" defer></script>
 </head>
 
 <body>
 
     <!-- --------------------------------------------------------------------- -->
-    <!-- Animated Monoline Loading                                             -->
+    <!-- Animated Monogram & Quote                                             -->
     <!-- --------------------------------------------------------------------- -->
     <div class="intro-loader" id="intro-loader" aria-hidden="true">
         <div class="intro-loader-stage">
@@ -184,6 +186,17 @@
                     <path class="intro-path intro-path-3" pathLength="1" d="M126.483 19.846H98.758V54L67 28.7184L94.3086 3H124.342C135.639 3 144 8.19529 144 18.985C144 31.5296 134.956 34.5483 125.974 34.5483H114.164C114.164 34.5483 144 31.5 144 54" />
                 </g>
             </svg>
+            <p class="intro-loader-quote" aria-hidden="true">
+                <span class="intro-quote-word" style="--word-i:0">Every</span>
+                <span class="intro-quote-word" style="--word-i:1">design</span>
+                <span class="intro-quote-word" style="--word-i:2">is</span>
+                <span class="intro-quote-word" style="--word-i:3">a</span>
+                <span class="intro-quote-word" style="--word-i:4">journey</span>
+                <span class="intro-quote-word" style="--word-i:5">from</span>
+                <span class="intro-quote-word" style="--word-i:6">hesitation</span>
+                <span class="intro-quote-word" style="--word-i:7">to</span>
+                <span class="intro-quote-word" style="--word-i:8">satisfaction</span>
+            </p>
         </div>
     </div>
 
@@ -218,6 +231,7 @@
                 </svg>
             </a>
         </div>
+
         <!-- Theme & Audio -->
         <div class="theme-toggle-wrapper">
             <div class="header-controls">
@@ -274,18 +288,19 @@
                 </button>
                 <span class="header-controls-divider" aria-hidden="true"></span>
                 <button type="button" class="audio-toggle-btn" id="audio-toggle"
-                    aria-label="Play audio" title="Play audio" aria-pressed="false">
+                    aria-label="Audio On" title="Audio On" aria-pressed="false">
                     <span class="audio-toggle-shell" aria-hidden="true">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                             class="audio-toggle-icon audio-toggle-icon--play" aria-hidden="true">
-                            <polygon points="6.5 3.5 19.5 12 6.5 20.5 6.5 3.5"></polygon>
+                            <path d="M6 4.75a1.5 1.5 0 0 1 2.29-1.27l11.25 7.25a1.5 1.5 0 0 1 0 2.54l-11.25 7.25A1.5 1.5 0 0 1 6 19.25Z"></path>
                         </svg>
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                             class="audio-toggle-icon audio-toggle-icon--pause" aria-hidden="true">
-                            <line x1="8.5" y1="4.5" x2="8.5" y2="19.5"></line>
-                            <line x1="15.5" y1="4.5" x2="15.5" y2="19.5"></line>
+                            <line x1="2.5" y1="2.5" x2="21.5" y2="21.5"></line>
+                            <path d="M6 6v13.25a1.5 1.5 0 0 0 2.29 1.27l7.44-4.79"></path>
+                            <path d="M11.66 5.65l7.88 5.08a1.5 1.5 0 0 1 0 2.54l-.68.44"></path>
                         </svg>
                     </span>
                 </button>
@@ -1526,26 +1541,26 @@
         <section id="contact" class="tab-content" aria-label="Contact Info">
             <div class="contact-layout">
 
-                <!-- 5.1 Thank You & QR Code -->
+                <!-- 5.1 Thanks & QR Code -->
                 <div class="thank-you-col">
                     <div class="contact-qr-wrapper">
                         <div class="qr-code-card">
                             <img src="assets/icons/QR%20Code.svg" alt="QR Code - Experience on mobile"
                                 class="qr-code-img" width="120" height="120" loading="lazy" decoding="async">
                         </div>
-                        <p class="qr-code-text">Scan to Visit</p>
+                        <p class="qr-code-text">Scan For Mobile Edition</p>
                     </div>
                     <h2 class="thank-you-text">Thank You</h2>
                 </div>
 
                 <div class="contact-divider"></div>
 
-                <!-- 5.2 All Other Details -->
+                <!-- 5.2 All Other Info -->
                 <div class="contact-info-col">
-                    <!-- Mobile -->
+                    <!-- Phone -->
                     <div class="contact-item">
                         <div class="contact-details">
-                            <span class="contact-label">Mobile</span>
+                            <span class="contact-label">Phone</span>
                             <a href="tel:+917411940354" class="contact-value">
                                 <span>+91 7411940354</span>
                                 <svg class="contact-action-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
@@ -1634,12 +1649,7 @@
                         </div>
                     </div>
                 </div>
-
             </div>
-
-            <blockquote class="contact-quote">
-                &ldquo; Every design is a journey from hesitation to satisfaction &rdquo;
-            </blockquote>
         </section>
 
     </main>
