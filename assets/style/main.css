@@ -695,7 +695,6 @@ html.has-custom-cursor #project-video {
 .site-logo {
     width: 54px;
     height: auto;
-    transition: opacity 0.3s ease;
 }
 
 .site-logo path {
@@ -1006,13 +1005,15 @@ h4 {
     display: inline-block;
 }
 
-.role-title-typed .quote-word {
+.role-title-typed .quote-word,
+.intro-loader-quote .quote-word {
     display: inline-block;
     will-change: opacity, transform, filter;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .role-title.is-role-animated .role-title-typed .quote-word {
+    .role-title.is-role-animated .role-title-typed .quote-word,
+    .intro-loader-quote.is-split .quote-word {
         opacity: 0;
         transform: translateY(12px);
         filter: blur(5px);
@@ -1023,7 +1024,8 @@ h4 {
         transition-delay: calc(var(--word-i, 0) * 125ms + 60ms);
     }
 
-    .role-title.is-role-animated .role-title-typed.is-visible .quote-word {
+    .role-title.is-role-animated .role-title-typed.is-visible .quote-word,
+    html.intro-drawing .intro-loader-quote.is-split .quote-word {
         opacity: 1;
         transform: translateY(0);
         filter: blur(0);
@@ -1031,7 +1033,8 @@ h4 {
         animation-delay: calc(var(--word-i, 0) * 240ms + 1.6s);
     }
 
-    .role-title.is-role-animated .role-title-typed.is-exiting .quote-word {
+    .role-title.is-role-animated .role-title-typed.is-exiting .quote-word,
+    html.intro-docking .intro-loader-quote.is-split .quote-word {
         opacity: 0;
         transform: translateY(-10px);
         filter: blur(5px);
@@ -3766,6 +3769,15 @@ html.page-fallback-enter .details-shell {
         padding: 0;
     }
 
+    .footer-text::before {
+        content: '✦';
+        display: block;
+        color: var(--accent-color);
+        font-size: var(--text-base);
+        line-height: 1;
+        margin-bottom: 10px;
+    }
+
     .footer-break {
         display: block;
     }
@@ -4211,7 +4223,6 @@ html.intro-active:not(.intro-docking) .floating-header .logo-link {
 
 html.intro-docking .floating-header .logo-link {
     opacity: 1;
-    transition: opacity 0.52s ease-out 0.34s;
 }
 
 html.intro-pending .hero-text,
@@ -4293,52 +4304,20 @@ html.intro-docking .intro-loader-mark {
     max-width: calc(100vw - 48px);
     padding: 0 12px;
     margin: 0;
-    font-family: var(--font-section);
+    font-family: var(--font-body);
     font-size: clamp(1.08rem, 0.48rem + 1.32vw, 2.15rem);
-    font-weight: 400;
-    line-height: var(--leading-normal);
-    letter-spacing: 0.01em;
+    font-weight: 500;
+    line-height: var(--leading-snug);
+    letter-spacing: 0.02em;
     color: var(--text-secondary);
     text-align: center;
     white-space: nowrap;
     pointer-events: none;
 }
 
-.intro-quote-word {
-    display: inline-block;
-    opacity: 0;
-    transform: translate3d(0, 12px, 0);
-    filter: blur(4px);
-    will-change: opacity, transform, filter;
-}
-
-.intro-quote-word:nth-child(1) { --word-i: 0; }
-.intro-quote-word:nth-child(2) { --word-i: 1; }
-.intro-quote-word:nth-child(3) { --word-i: 2; }
-.intro-quote-word:nth-child(4) { --word-i: 3; }
-.intro-quote-word:nth-child(5) { --word-i: 4; }
-.intro-quote-word:nth-child(6) { --word-i: 5; }
-.intro-quote-word:nth-child(7) { --word-i: 6; }
-.intro-quote-word:nth-child(8) { --word-i: 7; }
-.intro-quote-word:nth-child(9) { --word-i: 8; }
-
-html.intro-drawing .intro-quote-word {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-    filter: blur(0);
-    transition:
-        opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.74s cubic-bezier(0.22, 1, 0.36, 1),
-        filter 0.72s cubic-bezier(0.22, 1, 0.36, 1);
-    transition-delay: calc(var(--word-i, 0) * 95ms + 420ms);
-}
-
-html.intro-docking .intro-loader-quote {
-    opacity: 0;
-    transform: translate3d(-50%, 8px, 0);
-    transition:
-        opacity 0.42s ease-out,
-        transform 0.48s cubic-bezier(0.4, 0, 0.2, 1);
+html.intro-docking .intro-loader-quote.is-split .quote-word {
+    transition-duration: 0.45s, 0.5s, 0.5s;
+    transition-delay: calc(var(--word-i, 0) * 40ms);
 }
 
 @media screen and (max-width: 680px) {
@@ -4374,23 +4353,23 @@ html.intro-docking .intro-loader-quote {
 }
 
 html.intro-docking .intro-layer-core .intro-path {
-    stroke-width: 6;
+    stroke-width: 4;
 }
 
 html.intro-drawing .intro-layer-guide .intro-path {
-    animation: intro-guide-fade 1.85s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    animation: intro-guide-fade 3.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 html.intro-drawing .intro-layer-core .intro-path-1 {
-    animation: intro-stroke-draw 1.08s cubic-bezier(0.65, 0, 0.35, 1) 0.12s forwards;
+    animation: intro-stroke-draw 2.1s cubic-bezier(0.65, 0, 0.35, 1) 0.2s forwards;
 }
 
 html.intro-drawing .intro-layer-core .intro-path-2 {
-    animation: intro-stroke-draw 0.98s cubic-bezier(0.65, 0, 0.35, 1) 0.34s forwards;
+    animation: intro-stroke-draw 1.9s cubic-bezier(0.65, 0, 0.35, 1) 0.65s forwards;
 }
 
 html.intro-drawing .intro-layer-core .intro-path-3 {
-    animation: intro-stroke-draw 1.18s cubic-bezier(0.65, 0, 0.35, 1) 0.52s forwards;
+    animation: intro-stroke-draw 2.3s cubic-bezier(0.65, 0, 0.35, 1) 1.05s forwards;
 }
 
 @keyframes intro-stroke-draw {
@@ -4510,7 +4489,7 @@ html.intro-drawing .intro-layer-core .intro-path-3 {
     }
 
     .intro-loader-quote,
-    .intro-quote-word,
+    .intro-loader-quote .quote-word,
     .role-title-typed .quote-word {
         transition: none !important;
         animation: none !important;
@@ -4549,7 +4528,7 @@ body.pwa-modal-open .floating-header {
     }
 
     .intro-loader-quote,
-    .intro-quote-word,
+    .intro-loader-quote .quote-word,
     .role-title-typed .quote-word {
         animation: none !important;
         color: CanvasText;

@@ -3724,6 +3724,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const mark = loader.querySelector('.intro-loader-mark');
+        const introQuote = loader.querySelector('.intro-loader-quote');
         const targetLogo = document.querySelector('.floating-header .site-logo');
 
         const cleanupClasses = () => {
@@ -3801,6 +3802,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
             endTimer = setTimeout(finish, DOCK_DURATION_MS);
         };
+
+        if (introQuote) {
+            const words = introQuote.textContent.replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+            const fragment = document.createDocumentFragment();
+            words.forEach((word, index) => {
+                const span = document.createElement('span');
+                span.className = 'quote-word';
+                span.style.setProperty('--word-i', index);
+                span.textContent = word;
+                fragment.appendChild(span);
+                if (index < words.length - 1) {
+                    fragment.appendChild(document.createTextNode(' '));
+                }
+            });
+            introQuote.textContent = '';
+            introQuote.appendChild(fragment);
+            introQuote.classList.add('is-split');
+        }
 
         html.classList.add('intro-active');
         loader.addEventListener('pointerdown', onSkip, { passive: true });
