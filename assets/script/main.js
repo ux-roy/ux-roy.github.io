@@ -1004,13 +1004,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const calmAudio = createCalmAudioEngine();
 
-    // Calm Audio Play / Pause Toggle Logic
+    // Calm Audio Play / Pause Toggle Logic (ON by default)
     const audioToggle = document.getElementById('audio-toggle');
-    let isCalmAudioPlaying = false;
+    let isCalmAudioPlaying = true;
 
     const updateAudioToggleUI = (playing) => {
         if (!audioToggle) return;
-        const label = playing ? 'Audio Off' : 'Audio On';
+        const label = playing ? 'Audio On' : 'Audio Off';
         audioToggle.classList.toggle('is-playing', playing);
         audioToggle.setAttribute('aria-pressed', String(playing));
         audioToggle.setAttribute('aria-label', label);
@@ -1018,7 +1018,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     if (audioToggle) {
-        updateAudioToggleUI(false);
+        updateAudioToggleUI(true);
+        calmAudio.setEffectEnabled(true, false);
         audioToggle.addEventListener('click', () => {
             isCalmAudioPlaying = !isCalmAudioPlaying;
             updateAudioToggleUI(isCalmAudioPlaying);
