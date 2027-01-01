@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ux-roy-portfolio-v163';
+const CACHE_NAME = 'ux-roy-portfolio-v164';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -9,10 +9,13 @@ const ASSETS_TO_CACHE = [
   './assets/script/main.js?v=90',
   './assets/script/page.js?v=18',
   './manifest.json',
+  './favicon.ico?v=3',
+  './assets/image/favicon-32x32.png?v=3',
+  './assets/image/apple-touch-icon.png?v=3',
+  './assets/image/icon-192.png',
+  './assets/image/icon-maskable-512.png',
   './assets/image/pwa-icon.png',
-  './assets/image/pwa-icon.png?v=2',
-  './assets/icons/logo.svg',
-  './assets/icons/logo.svg?v=2',
+  './assets/icons/logo.svg?v=3',
   './assets/icons/process.svg',
   './assets/icons/QR Code.svg',
   './assets/icons/Social_1.svg',

@@ -12,7 +12,7 @@
   "categories": ["portfolio", "design"],
   "icons": [
     {
-      "src": "assets/image/pwa-icon.png",
+      "src": "assets/image/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
@@ -21,7 +21,13 @@
       "src": "assets/image/pwa-icon.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "assets/image/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
