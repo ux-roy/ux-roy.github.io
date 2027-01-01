@@ -1010,7 +1010,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const updateAudioToggleUI = (playing) => {
         if (!audioToggle) return;
-        const label = playing ? 'Audio On' : 'Audio Off';
+        const label = playing ? 'Play' : 'Stop';
         audioToggle.classList.toggle('is-playing', playing);
         audioToggle.setAttribute('aria-pressed', String(playing));
         audioToggle.setAttribute('aria-label', label);
