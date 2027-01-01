@@ -4143,7 +4143,7 @@ const showPWAInstallModal = (triggerEl = null) => {
             <div class="pwa-install-content">
                 <div class="pwa-install-header">
                     <div class="pwa-install-icon-wrapper">
-                        <img src="assets/image/pwa-icon.png?v=4" alt="Portfolio Icon" class="pwa-app-icon" width="56" height="56">
+                        <img src="assets/image/pwa-icon.png?v=5" alt="Portfolio Icon" class="pwa-app-icon" width="56" height="56">
                     </div>
                 </div>
                 <div class="pwa-install-body">
