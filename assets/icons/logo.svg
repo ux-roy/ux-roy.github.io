@@ -1,20 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
-  <style>
-    path {
-      stroke: #FF6B6B;
-      stroke-width: 6;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      stroke-miterlimit: 1.5;
-    }
-    @media (prefers-color-scheme: light) {
-      path {
-        stroke: #CE3B33;
-      }
-    }
-  </style>
-  <g transform="translate(2 3.5)">
-    <path d="M29 36L21.5655 36.2619C9.5 36.2619 3 29.0378 3 19.5C3 10.502 8.5 3.50195 21.5655 3H57V54"/>
-    <path d="M3 54.002H10H29.5C38.6127 54.002 46 46.6147 46 37.502C46 28.3893 38.6127 21.002 29.5 21.002H20"/>
-  </g>
+  <mask id="s-cutout">
+    <rect width="64" height="64" rx="12.5" fill="#fff"/>
+    <g transform="translate(12.62 13.75) scale(0.6438)" stroke="#000" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="1.5">
+      <path d="M29 36L21.5655 36.2619C9.5 36.2619 3 29.0378 3 19.5C3 10.502 8.5 3.50195 21.5655 3H57V54"/>
+      <path d="M3 54.002H10H29.5C38.6127 54.002 46 46.6147 46 37.502C46 28.3893 38.6127 21.002 29.5 21.002H20"/>
+    </g>
+  </mask>
+  <rect width="64" height="64" rx="12.5" fill="#FF6B6B" mask="url(#s-cutout)"/>
 </svg>
