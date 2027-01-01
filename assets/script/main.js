@@ -3755,9 +3755,9 @@ document.addEventListener('DOMContentLoaded', () => {
         let endTimer = null;
         let safetyTimer = null;
 
-        const DRAW_HOLD_MS = 5200;
+        const DRAW_HOLD_MS = 9500;
         const DOCK_DURATION_MS = 920;
-        const MAX_TOTAL_MS = 7600;
+        const MAX_TOTAL_MS = 12000;
 
         const finish = () => {
             if (finished) return;

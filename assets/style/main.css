@@ -4313,6 +4313,23 @@ html.intro-docking .intro-loader-mark {
     text-align: center;
     white-space: nowrap;
     pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+}
+
+.intro-loader-quote.is-split {
+    visibility: visible;
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .intro-loader-quote.is-split .quote-word {
+        transition-delay: calc(var(--word-i, 0) * 125ms + 3s);
+    }
+
+    html.intro-drawing .intro-loader-quote.is-split .quote-word {
+        animation-delay: calc(var(--word-i, 0) * 240ms + 5s);
+    }
 }
 
 html.intro-docking .intro-loader-quote.is-split .quote-word {
