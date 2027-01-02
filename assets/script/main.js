@@ -569,12 +569,28 @@ document.addEventListener('DOMContentLoaded', () => {
             return impulse;
         };
 
+        const handleStateChange = () => {
+            if (!ctx || !isEffectEnabled || isMediaPaused) return;
+            if (ctx.state === 'running') {
+                detachUnlockListeners();
+                if (!currentSession) {
+                    startSession();
+                }
+            }
+        };
+
         const ensureGraph = () => {
             if (ctx) return true;
             try {
                 ctx = new AudioCtx();
             } catch (err) {
                 return false;
+            }
+
+            if (typeof ctx.addEventListener === 'function') {
+                ctx.addEventListener('statechange', handleStateChange);
+            } else {
+                ctx.onstatechange = handleStateChange;
             }
 
             masterGain = ctx.createGain();
@@ -844,8 +860,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!unlockListenersAttached) return;
             unlockListenersAttached = false;
             document.removeEventListener('pointerdown', handleGestureUnlock, true);
+            document.removeEventListener('pointerup', handleGestureUnlock, true);
+            document.removeEventListener('touchend', handleGestureUnlock, true);
+            document.removeEventListener('click', handleGestureUnlock, true);
             document.removeEventListener('keydown', handleGestureUnlock, true);
-            document.removeEventListener('touchstart', handleGestureUnlock, true);
         };
 
         const handleGestureUnlock = (e) => {
@@ -853,18 +871,25 @@ document.addEventListener('DOMContentLoaded', () => {
             if (e && e.target && e.target.closest && e.target.closest('#audio-toggle')) {
                 return;
             }
-            detachUnlockListeners();
-            if (isEffectEnabled && !isMediaPaused && !currentSession) {
-                startSession();
+            if (!isEffectEnabled || isMediaPaused) {
+                detachUnlockListeners();
+                return;
             }
+            if (currentSession && ctx && ctx.state === 'running') {
+                detachUnlockListeners();
+                return;
+            }
+            startSession();
         };
 
         const attachUnlockListeners = () => {
             if (unlockListenersAttached) return;
             unlockListenersAttached = true;
-            document.addEventListener('pointerdown', handleGestureUnlock, true);
-            document.addEventListener('keydown', handleGestureUnlock, true);
-            document.addEventListener('touchstart', handleGestureUnlock, true);
+            document.addEventListener('pointerdown', handleGestureUnlock, { capture: true, passive: true });
+            document.addEventListener('pointerup', handleGestureUnlock, { capture: true, passive: true });
+            document.addEventListener('touchend', handleGestureUnlock, { capture: true, passive: true });
+            document.addEventListener('click', handleGestureUnlock, { capture: true, passive: true });
+            document.addEventListener('keydown', handleGestureUnlock, { capture: true, passive: true });
         };
 
         const stopSession = (fadeSeconds = FADE_OUT_SECONDS) => {
@@ -923,7 +948,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const beginPlayback = () => {
-                if (!isEffectEnabled || isMediaPaused || currentSession) return;
+                if (!isEffectEnabled || isMediaPaused || currentSession || !ctx || ctx.state !== 'running') return;
 
                 const now = ctx.currentTime;
                 const sDry = ctx.createGain();
@@ -963,26 +988,34 @@ document.addEventListener('DOMContentLoaded', () => {
                 scheduleBar(session);
             };
 
-            if (ctx.state === 'suspended') {
-                ctx.resume().then(() => {
-                    detachUnlockListeners();
-                    beginPlayback();
-                }).catch(() => {
-                    attachUnlockListeners();
-                });
+            if (ctx.state !== 'running') {
+                // Keep unlock listeners active until the context is actually running,
+                // since browsers often leave resume() pending without a user gesture.
+                attachUnlockListeners();
+                const resumePromise = ctx.resume();
+                if (resumePromise && typeof resumePromise.then === 'function') {
+                    resumePromise.then(() => {
+                        if (ctx && ctx.state === 'running') {
+                            detachUnlockListeners();
+                            beginPlayback();
+                        } else if (isEffectEnabled && !isMediaPaused) {
+                            attachUnlockListeners();
+                        }
+                    }).catch(() => {
+                        if (isEffectEnabled && !isMediaPaused) {
+                            attachUnlockListeners();
+                        }
+                    });
+                }
             } else {
                 detachUnlockListeners();
                 beginPlayback();
             }
         };
 
-        const syncPlayback = (fromUserGesture = false) => {
+        const syncPlayback = () => {
             const shouldPlay = isEffectEnabled && !isMediaPaused;
             if (shouldPlay) {
-                if (!fromUserGesture && (!ctx || ctx.state === 'suspended')) {
-                    attachUnlockListeners();
-                    return;
-                }
                 startSession();
             } else {
                 detachUnlockListeners();
@@ -991,13 +1024,13 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         return {
-            setEffectEnabled: (enabled, fromUserGesture = false) => {
+            setEffectEnabled: (enabled) => {
                 isEffectEnabled = Boolean(enabled);
-                syncPlayback(fromUserGesture);
+                syncPlayback();
             },
-            setMediaPaused: (paused, fromUserGesture = true) => {
+            setMediaPaused: (paused) => {
                 isMediaPaused = Boolean(paused);
-                syncPlayback(fromUserGesture);
+                syncPlayback();
             }
         };
     };
